@@ -22,7 +22,7 @@
     var isIsolation = $("#chkIsolation").is(":checked") ? "1" : "0";
     var IsolationReason = (($("#txtIsolationReason").val() || "") + "").trim();
     var isUrgentDiet = $("#chkUrgentDiet").is(":checked") ? "1" : "0";
-
+    var nationality = $("#txtNationality").val();
     var allergies = [];
     $(".allergy-pill.active").each(function () {
         var val = $(this).attr("data-value");
@@ -102,6 +102,7 @@
             "&ISURGENTDIET=" + encodeURIComponent(Encrypt(isUrgentDiet)) +
             "&ISACTIVE=" + encodeURIComponent(Encrypt(isActive)) +
             "&ISDISCHARGED=" + encodeURIComponent(Encrypt(isDischarged)) +
+            "&NATIONALITY=" + encodeURIComponent(Encrypt(nationality)) +
             "&ID=" + encodeURIComponent(Encrypt(id)) +
             "&ACTION=" + encodeURIComponent(Encrypt(action));
     } catch (e) {
@@ -143,6 +144,7 @@ var EXCEL_COLUMN_MAP = {
     'DATEOFBIRTH': 'dob',
     'COUNTRY': 'country',
     'COUNTRYID': 'country',
+    'NATIONALITY': 'nationality',
     'ROOMNUMBER': 'room',
     'ROOM': 'room',
     'BED': 'bed',
@@ -376,6 +378,7 @@ function importPatientRowsSequentially(rows, btn, countryMap) {
             "&PASSPORTNO=" + encodeURIComponent(Encrypt(row.passportNo || '')) +
             "&DOB=" + encodeURIComponent(Encrypt(normalizedDob)) +
             "&COUNTRYID=" + encodeURIComponent(Encrypt(resolvedCountryId)) +
+            "&NATIONALITY=" + encodeURIComponent(Encrypt(row.nationality || '')) +
             "&ROOM=" + encodeURIComponent(Encrypt(row.room)) +
             "&BED=" + encodeURIComponent(Encrypt(row.bed || '')) +
             "&WARD=" + encodeURIComponent(Encrypt(row.ward)) +
@@ -461,6 +464,7 @@ function downloadImportTemplate() {
         'PASSPORTNO',
         'DOB',
         'COUNTRY',
+        'NATIONALITY',
         'ROOMNUMBER',
         'BED',
         'WARD',
@@ -881,10 +885,10 @@ function LoadWardDropdown() {
             $("#ddlWardFilter").append('<option value="">--select--</option>');
             $.each(res || [], function (i, item) {
                 $("#ddlWard").append(
-                    $('<option></option>').val(item.WARDNAME).text(item.WARDNAME)
+                    $('<option></option>').val(item.ID).text(item.WARDNAME)
                 );
                 $("#ddlWardFilter").append(
-                    $('<option></option>').val(item.WARDNAME).text(item.WARDNAME)
+                    $('<option></option>').val(item.ID).text(item.WARDNAME)
                 );
             });
             refreshSumoSelect("#ddlWard", "--select--", "");
@@ -1016,6 +1020,7 @@ function LoadPatientDietAssignments() {
                         "</div></td>" +
                         "<td>" + escapeHtml(item.WARD || '-') + "</td>" +
                         "<td class='nowrap-cell'>" + (item.CountryName ? escapeHtml(item.CountryName) : "<span class='no-allergy'>-</span>") + "</td>" +
+                        "<td class='nowrap-cell'>" + (item.NATIONALITY ? escapeHtml(item.NATIONALITY) : "<span class='no-allergy'>-</span>") + "</td>" +
                         "<td class='nowrap-cell'>" + ((item.IS_ISOLATION == 1 || item.IS_ISOLATION === true)
                             ? "<span class='isolation-yes'>Yes</span>"
                             : "<span class='isolation-no'>No</span>") + "</td>" +
@@ -1543,7 +1548,7 @@ function EditPatient(id) {
                 $("#txtAge").val(item.AGE || '');
                 $("#txtMedicalNotes").val(item.MEDICALNOTES || '');
                 $("#txtDietaryNotes").val(item.DIETARYNOTES || '');
-
+                $("#txtNationality").val(item.NATIONALITY || '');
                 var isActiveFlag = (item.ISACTIVE === undefined || item.ISACTIVE === null)
                     ? !(item.ISDISCHARGED == 1 || item.ISDISCHARGED === true)
                     : (item.ISACTIVE == 1 || item.ISACTIVE === true);

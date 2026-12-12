@@ -1716,7 +1716,7 @@
 
                                                                                             <div class="col-md-5">
 
-                                                                                                <fieldset>
+<%--                                                                                                <fieldset>
                                                                                                     <legend style="margin: -25px 0px 25px 15px; width: 230px;">Task Actioning Fields</legend>
                                                                                                     <div class="row">
                                                                                                         <div class="col-md-4"  style="display:none">
@@ -1848,7 +1848,7 @@
 
                                                                                                         </div>
                                                                                                     </div>
-                                                                                                </fieldset>
+                                                                                                </fieldset>--%>
                                                                                             </div>
                                                                                         </div>
 

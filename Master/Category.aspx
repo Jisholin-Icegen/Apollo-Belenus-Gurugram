@@ -1,14 +1,12 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Category.aspx.cs" Inherits="Master_Category" EnableEventValidation="false" %>
-  
+
 <html lang="en">
 
 <head>
     <title>Category | TRACZO</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Favicon -->
     <link rel="icon" href="../favicon.png" />
-    <!-- CSS -->
     <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css" />
     <link rel="stylesheet" type="text/css" href="../css/sumoselect.min.css">
     <link rel="stylesheet" type="text/css" href="../css/style.css" />
@@ -22,8 +20,8 @@
     <telerik:RadCodeBlock ID="RadCodeBlock" runat="server">
 
         <script type="text/javascript">
-            var dataSet = [], hurl =  '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>' + '://' +'<%=ConfigurationManager.AppSettings["EPEServer"].ToString() %>' + ':' + '<%=ConfigurationManager.AppSettings["AppPort"].ToString() %>' + "/Master/",
-                urlPageValidation =  '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>' + '://' +'<%=ConfigurationManager.AppSettings["EPEServer"].ToString() %>' + ':' + '<%=ConfigurationManager.AppSettings["AppPort"].ToString() %>' + "/MasterPage/Service/Service.aspx?",
+            var dataSet = [], hurl = '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>' + '://' + '<%=ConfigurationManager.AppSettings["EPEServer"].ToString() %>' + ':' + '<%=ConfigurationManager.AppSettings["AppPort"].ToString() %>' + "/Master/",
+                urlPageValidation = '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>' + '://' + '<%=ConfigurationManager.AppSettings["EPEServer"].ToString() %>' + ':' + '<%=ConfigurationManager.AppSettings["AppPort"].ToString() %>' + "/MasterPage/Service/Service.aspx?",
                 CryptoKey = '<%=ConfigurationManager.AppSettings["CryptoKey"].ToString() %>',
                 CryptoPwd = '<%=ConfigurationManager.AppSettings["CryptoIV"].ToString() %>',
                 ConProtocol = '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>',
@@ -38,7 +36,6 @@
             var EUserID = '', EUserName = '', ERoleID = '', EDefaultLocation = '', Erolename = '', EIsActive = '', ERoleName = '', ENearByZoneArr = '', ENearByZoneIDs = '', EMId = '';
 
             var grid, gridMasterTable, pageSize = 15, pageIndex = 0;
-
 
             $(document).ready(function () {
                 var $searchFloorSelect = $('#search_floorName');
@@ -71,32 +68,23 @@
 
                         $searchFloorSelect[0].sumo.reload();
                     }
-                } else {
-
                 }
 
                 InitChangePassword();
                 ServiceCode = sessionStorage.getItem('ServiceCode');
 
                 $('.services-btn-icon').click(function () {
-                    // Remove 'active' class from all buttons
                     $('.services-btn-icon').removeClass('active');
-
-                    // Add 'active' class to the clicked button
                     $(this).addClass('active');
 
                     ServiceCode = $(this).attr('id').replace("divService", "");
                     sessionStorage.setItem('ServiceCode', ServiceCode);
-                    // setServiceUpdates(ServiceCode);
                     LoadProcess();
 
-                    // Get the rgb color of the clicked button
                     var rgbColor = $(this).data('color');
                     sessionStorage.setItem('ServiceCode', ServiceCode);
 
-                    // Convert rgb to rgba by appending the opacity
                     var rgbaColor = rgbColor.replace('rgb', 'rgba').replace(')', ', 0.1)');
-                    // Set the new rgba color to the CSS variable
                     $(':root').css('--active-color', rgbColor);
                     $(':root').css('--active-bg-color', rgbaColor);
                 });
@@ -132,7 +120,6 @@
             });
 
             function LoadProcess() {
-                //sessionStorage.getItem('ROLE', 'CONTROL ROOM');
                 grid = $find('<%= GridUser.ClientID %>');
                 gridMasterTable = $find('<%= GridUser.ClientID %>').get_masterTableView();
                 LoadGrid();
@@ -146,12 +133,9 @@
                 setTimeout('HideModalPopUp("modalAlertExport");', 3000);
                 return true;
             }
-
-
         </script>
     </telerik:RadCodeBlock>
     <style type="text/css">
-
         .category-master .category-master-item .card.card-top .btn.btn-tertiary {
             background-color: #2196f3 !important;
             color: #303537;
@@ -211,7 +195,6 @@
         .RadGrid .rgClipCells .rgHeader, .RadGrid .rgClipCells .rgFilterRow > td, .RadGrid .rgClipCells .rgRow > td, .RadGrid .rgClipCells .rgAltRow > td, .RadGrid .rgClipCells .rgEditRow > td, .RadGrid .rgClipCells .rgFooter > td {
             overflow: hidden !important;
             vertical-align: middle !important;
-            /*text-align: center !important;*/
             font-size: 14px !important;
             padding: 10px !important;
             font-family: monospace !important;
@@ -222,7 +205,6 @@
         }
 
         .RadGrid_Metro {
-            border-color: #ffffff !important;
             border-color: #ffffff !important;
             padding: 15px;
             border-radius: 10px;
@@ -263,7 +245,6 @@
                 display: table;
             }
 
-
         .time-right {
             float: right;
             color: gray;
@@ -275,7 +256,6 @@
             font-size: 14px;
             font-weight: bold;
         }
-
 
         .LocationList {
             z-index: 100;
@@ -299,13 +279,13 @@
                     background: #ece3d2;
                     cursor: pointer;
                 }
-                 .error-message {
-     color: red;
-     font-size: 12px;
-     margin-top: 5px;
-     display: block;
- }
 
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -314,15 +294,13 @@
         </telerik:RadScriptManager>
         <asp:HiddenField ID="HFCancelReqID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="HFERID" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="HFERNO" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="HFStatusID" runat="server" ClientIDMode="Static" />
-        
         <asp:HiddenField ID="HFDWExportHeader" runat="server" ClientIDMode="Static" />
-         <asp:HiddenField ID="HFDsvc" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="HFDsvc" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="HFDWSearchQuery" runat="server" ClientIDMode="Static" />
 
-                <style>
+        <style>
             @keyframes tutorialBlink {
                 0%, 100% {
                     opacity: 1;
@@ -335,7 +313,6 @@
                 }
             }
         </style>
-
 
         <div id="tutorialPopup"
              style="position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 100001;">
@@ -421,7 +398,6 @@
             <div class="main-screen-wrap">
                 <div class="main-screen-inner">
 
-                    <!-- Left Panel -->
                     <div class="screen-left-panel">
                         <div class="screen-left-sticky">
                             <div>
@@ -435,7 +411,8 @@
                                 </div>
                                 <div class="hospital-title">
                                     <h5>Welcome</h5>
-                                     <h6>Burjeel Medical City (BMC) </h6><p>  Mohamed Bin Zayed City - Abu Dhabi - United Arab Emirates</p>
+                                    <h6>Burjeel Medical City (BMC) </h6>
+                                    <p>Mohamed Bin Zayed City - Abu Dhabi - United Arab Emirates</p>
                                 </div>
                                 <div class="left-panel-menu">
                                     <ul>
@@ -475,7 +452,6 @@
                                                     <img src="../images/spiral-calendar.png" alt="Planner"></span> Planner
                                             </a>
                                         </li>
-
                                         <li>
                                             <a href="../Master/Category.aspx">
                                                 <span>
@@ -488,14 +464,13 @@
                                                     <img src="../images/porter-master.png" alt="Porter Master"></span> Porter Master
                                             </a>
                                         </li>
-
                                         <li class="current-menu-item">
                                             <a href="../Master/Users.aspx">
                                                 <span>
                                                     <img src="../images/porter-master.png" alt="Location Master"></span> User Master
                                             </a>
                                         </li>
-                                          <li>
+                                        <li>
                                             <a href="../Master/Equipment.aspx">
                                                 <span>
                                                     <img src="../images/Equipment.png" alt="Location Master"></span> Equipment Master
@@ -507,20 +482,18 @@
                                                     <img src="../images/location.png" alt="Location Master"></span> Location Master
                                             </a>
                                         </li>
-                                          <li>
+                                        <li>
                                             <a href="../Master/Department.aspx">
                                                 <span>
                                                     <img src="../images/Equipment.png" alt="Location Master"></span> Department Master
                                             </a>
                                         </li>
-
                                         <li>
                                             <a href="../Master/PerformLogs.aspx">
                                                 <span>
                                                     <img src="../images/priority.png" alt="Location Master"></span> P3rform Logs
                                             </a>
                                         </li>
-
                                         <li>
                                             <a onclick="javascript:Bulk();" href="#">
                                                 <span>
@@ -548,68 +521,55 @@
                             <div>
                                 <div class="profile-link" onmouseover="HoverOpenSideBar()" onmouseout="OutOpenSideBar()">
                                     <div class="profile-img">
-                                        <%--<img src="../images/User.png" class="ImgUser" alt="Profile">--%>
                                     </div>
                                     <div class="profile-designation">
-                                        <h6><span id="spanUserName"> </span> <br /> <br /> <span style="text-decoration: underline; font-size: 12px;">Log out</span></h6>
+                                        <h6><span id="spanUserName"></span>
+                                            <br />
+                                            <br />
+                                            <span style="text-decoration: underline; font-size: 12px;">Log out</span></h6>
                                     </div>
                                     <a href="../login.aspx" class="stretched-link"></a>
                                     <img src="../images/User.png" class="ImgUser" onmouseover="HoverOpenSideBar()" alt="Profile" />
 
-
                                     <div class="DivPassword" id="DivPassword" style="display: none" align="left">
                                         <ul class='Pmenu'>
                                             <li><a onclick="ChangePassword();">Change Password </a></li>
-
                                         </ul>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
-
-
                     </div>
 
-
-                    <!-- /Left Panel -->
-
-                    <!-- Right Panel -->
                     <div class="screen-right-panel">
-                       <div class="navigation-tabs-wrapper">
+                        <div class="navigation-tabs-wrapper">
                             <div>
-                                <h5 style="width:125px">Task Type</h5>
-
+                                <h5 style="width: 125px">Task Type</h5>
                             </div>
 
                             <div style="display: flex; justify-content: flex-start; padding: 4px 0 10px 2px;">
-                                            <button type="button" id="watchTutorial"
-                                                title="Diet Type Management Info"
-                                                onmouseover="this.style.background='rgba(100,116,139,.18)';"
-                                                onmouseout="this.style.background='rgba(100,116,139,.10)';"
-                                                style="background: rgba(100,116,139,.10); border: 1px solid rgba(100,116,139,.18); border-radius: 20px; height: 30px; padding: 0 11px 0 8px; display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; font-weight: 600; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: .2s;">
-
-                                                <svg viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    style="width: 16px; height: 16px; flex-shrink: 0;">
-                                                    <circle cx="12" cy="12" r="9"
-                                                        stroke="currentColor"
-                                                        stroke-width="2.5" />
-                                                    <path d="M12 10.5V16"
-                                                        stroke="currentColor"
-                                                        stroke-width="2.5"
-                                                        stroke-linecap="round" />
-                                                    <circle cx="12" cy="7.5" r="1.4"
-                                                        fill="currentColor" />
-                                                </svg>
-
-                                                <span>Info</span>
-
-                                            </button>
-                        </div>
-                            <div class="services-tabs-wrapper"  style=" visibility:hidden;">
-
-                               
+                                <button type="button" id="watchTutorial"
+                                        title="Diet Type Management Info"
+                                        onmouseover="this.style.background='rgba(100,116,139,.18)';"
+                                        onmouseout="this.style.background='rgba(100,116,139,.10)';"
+                                        style="background: rgba(100,116,139,.10); border: 1px solid rgba(100,116,139,.18); border-radius: 20px; height: 30px; padding: 0 11px 0 8px; display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; font-weight: 600; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: .2s;">
+                                    <svg viewBox="0 0 24 24"
+                                         fill="none"
+                                         style="width: 16px; height: 16px; flex-shrink: 0;">
+                                        <circle cx="12" cy="12" r="9"
+                                                stroke="currentColor"
+                                                stroke-width="2.5" />
+                                        <path d="M12 10.5V16"
+                                              stroke="currentColor"
+                                              stroke-width="2.5"
+                                              stroke-linecap="round" />
+                                        <circle cx="12" cy="7.5" r="1.4"
+                                                fill="currentColor" />
+                                    </svg>
+                                    <span>Info</span>
+                                </button>
+                            </div>
+                            <div class="services-tabs-wrapper" style="visibility: hidden;">
                                 <div class="services-btn-icon" data-color="rgb(255, 116, 0)" id="divService1">
                                     <img src="../images/porter-icon.svg" />
                                     <span>Portering</span>
@@ -618,44 +578,33 @@
                                     <img src="../images/cater-icon.png" />
                                     <span>Receipt and Distribution</span>
                                 </div>
-                                
                             </div>
                             <div class="action-btn-wrapper">
-
                                 <div class="col-md-12" style="margin-top: 5px;">
-                                       <button type="button" class="btn btn-primary w-100" id="BtnRemarks" onclick="addUser();">
-                                            <img
-                                                src="../images/memo.png">
-                                            <span id="txtBtnRemarks">Add</span></button>
-
-
+                                    <button type="button" class="btn btn-primary w-100" id="BtnRemarks" onclick="addUser();">
+                                        <img src="../images/memo.png">
+                                        <span id="txtBtnRemarks">Add</span>
+                                    </button>
                                 </div>
                                 <div class="section-head-right d-flex align-items-center">
-                                     <div id="tdExport" style="">
-
-                                    <asp:LinkButton ID="ExportLocations" runat="server" class="GridHeader" OnClientClick="return DatValidate();"
-                                        OnClick="Export_Category"> <img src="../images/Exports.PNG" style="max-width:40px;margin-right: 20px;">
-                                    </asp:LinkButton>
-
-                                </div>
-
-
+                                    <div id="tdExport" style="">
+                                        <asp:LinkButton ID="ExportLocations" runat="server" class="GridHeader" OnClientClick="return DatValidate();"
+                                            OnClick="Export_Category">
+                                            <img src="../images/Exports.PNG" style="max-width: 40px; margin-right: 20px;">
+                                        </asp:LinkButton>
+                                    </div>
                                     <div class="search-wrap w-100" style="margin: 0px; margin-left: 10px;">
                                         <div class="search-box">
-                                           <form>
-                                            <input type="search" maxlength="30" autocomplete="off webauthn" id="TextSearchLocation" class="form-control">
-                                            <input type="submit" value="" class="search-submit" onclick="LoadProcess(); return false;">
-                                        </form>
-
-
+                                            <form>
+                                                <input type="search" maxlength="30" autocomplete="off webauthn" id="TextSearchLocation" class="form-control">
+                                                <input type="submit" value="" class="search-submit" onclick="LoadProcess(); return false;">
+                                            </form>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
-
-
                         </div>
+
                         <div class="row">
                             <div class="col-md-12" align="center">
                                 <telerik:RadGrid ID="GridUser" runat="server" AllowSorting="false" AllowPaging="true"
@@ -663,24 +612,19 @@
                                     Skin="Metro">
                                     <PagerStyle AlwaysVisible="true" Position="Top"></PagerStyle>
                                     <ClientSettings EnableRowHoverStyle="true">
-                                        <%--<Selecting AllowRowSelect="false" EnableDragToSelectRows="false" UseClientSelectColumnOnly="false" />--%>
                                         <ClientEvents OnRowDataBound="GridUser_RowDataBound" OnRowCreated="OnRowCreated"
                                             OnCommand="GridUser_Command" OnRowClick="rowOnClick" />
                                         <Scrolling AllowScroll="True" UseStaticHeaders="true" ScrollHeight="700px"></Scrolling>
                                     </ClientSettings>
-                                    <MasterTableView ClientDataKeyNames="ID,CATEGORYNAME,DEPARTMENTID,THRESHOLDFORSTARTTIME,THRESHOLDFORENDTIME,ORDERWISE,ESCATIONTAT1,ESCATIONTAT2,ESCATIONTAT3,ESCATIONCONTACT1,ESCATIONCONTACT2,ESCATIONCONTACT3,TASKTYPEID,HISTURL,REDIRECTIONALURL,DIAL50URL,COMPLAINTCONTACT,SHORTNAME,IMAGE,ISSIGNREQUIRED,ISPHOTOREQUIRED,ISTWOPORTERTASK,ISACTIVE,CATEGORYDESCRIPTION,TITLE,DESCRIPTION,DESCRIPTIONDETAILS,ROW_NO,VIC"              
-                                        NoMasterRecordsText="NO REQUEST FOUND." 
+                                    <MasterTableView ClientDataKeyNames="ID,CATEGORYNAME,DEPARTMENTID,THRESHOLDFORSTARTTIME,THRESHOLDFORENDTIME,ORDERWISE,ESCATIONTAT1,ESCATIONTAT2,ESCATIONTAT3,ESCATIONCONTACT1,ESCATIONCONTACT2,ESCATIONCONTACT3,TASKTYPEID,CATPRIORITY,HISTURL,REDIRECTIONALURL,DIAL50URL,COMPLAINTCONTACT,SHORTNAME,IMAGE,ISSIGNREQUIRED,ISPHOTOREQUIRED,ISTWOPORTERTASK,ISACTIVE,CATEGORYDESCRIPTION,TITLE,DESCRIPTION,DESCRIPTIONDETAILS,ROW_NO,VIC"
+                                        NoMasterRecordsText="NO REQUEST FOUND."
                                         TableLayout="Fixed" PageSize="15">
-                                    <NoRecordsTemplate>
+                                        <NoRecordsTemplate>
                                             <div class="LinkFont" style="padding-left: 10%">
                                                 NO REQUEST FOUND.
                                             </div>
                                         </NoRecordsTemplate>
                                         <Columns>
-                                            <%--<telerik:GridClientSelectColumn UniqueName="SELECT">
-                                                                        <HeaderStyle Width="70px" HorizontalAlign="Center"></HeaderStyle>
-                                                                    </telerik:GridClientSelectColumn>--%>
-
                                             <telerik:GridTemplateColumn UniqueName="EDIT" HeaderText="EDIT">
                                                 <HeaderStyle Width="100px" />
                                                 <ItemTemplate>
@@ -697,6 +641,10 @@
 
                                             <telerik:GridBoundColumn HeaderText="DEPARTMENT" DataField="DEPARTMENTNAME" UniqueName="DEPARTMENTNAME">
                                                 <HeaderStyle Width="120px" />
+                                            </telerik:GridBoundColumn>
+
+                                            <telerik:GridBoundColumn HeaderText="PRIORITY" DataField="PRIORITY" UniqueName="PRIORITY">
+                                                <HeaderStyle Width="110px" />
                                             </telerik:GridBoundColumn>
 
                                             <telerik:GridBoundColumn HeaderText="THRESHOLD START" DataField="THRESHOLDFORSTARTTIME" UniqueName="THRESHOLDFORSTARTTIME">
@@ -790,22 +738,16 @@
                                             <telerik:GridBoundColumn HeaderText="IMAGE" DataField="IMAGE" UniqueName="IMAGE">
                                                 <HeaderStyle Width="150px" />
                                             </telerik:GridBoundColumn>
-
                                         </Columns>
                                     </MasterTableView>
                                 </telerik:RadGrid>
                             </div>
                         </div>
 
-
                         <div class="loaderElement" style="display: none">
                             <div class="loader-spinner"></div>
                         </div>
                     </div>
-                    <!-- /Right Panel -->
-
-
-
                 </div>
             </div>
         </div>
@@ -813,7 +755,6 @@
         <div class="modal fade" id="ModalChangepwd" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-fullscreen-md-down">
                 <div class="modal-content">
-
                     <div class="modal-header">
                         <h6 class="modal-title"><span id="canReqIDpwd"></span>
                             &nbsp;&nbsp;CHANGE PASSWORD</h6>
@@ -826,12 +767,10 @@
                     <div id="Div2pwd" align="center" style="overflow-y: auto;">
                         <div id="CancelReasonContentpwd" class="Content" style="min-height: 320px">
                             <div id="DivCPContent" class="ContentCP" align="center" style="margin-top: 25px;">
-
                                 <table class="Custfont" style="min-width: 350px; min-height: 160px; font-size: 14px; font-weight: 500;"
                                     cellpadding="5" cellspacing="5">
                                     <tr>
-                                        <td>Current Password
-                                        </td>
+                                        <td>Current Password</td>
                                         <td align="center">
                                             <asp:TextBox ID="TxtCurPassword" runat="server" Width="180px" class="txtpwd" ClientIDMode="Static"
                                                 Style="border: 1px solid #ded6d6 !important; margin-bottom: 0px !important; padding-left: 5px"
@@ -841,8 +780,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>New Password
-                                        </td>
+                                        <td>New Password</td>
                                         <td align="center">
                                             <asp:TextBox ID="TxtPassword" runat="server" Width="180px" class="txtpwd" ClientIDMode="Static"
                                                 Style="border: 1px solid #ded6d6 !important; margin-bottom: 0px !important; padding-left: 5px"
@@ -852,8 +790,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td>Confirm Password
-                                        </td>
+                                        <td>Confirm Password</td>
                                         <td align="center">
                                             <asp:TextBox ID="TxtConfirmPassword" runat="server" Width="180px" class="txtpwd" ClientIDMode="Static"
                                                 Style="border: 1px solid #ded6d6 !important; margin-bottom: 0px !important; padding-left: 5px"
@@ -869,10 +806,6 @@
                                                     <td valign="middle" align="center"></td>
                                                     <td align="right">
                                                         <div class="section-head-right d-flex align-items-center">
-                                                            <!-- <div class="date">
-                                        <img src="../images/spiral-calendar.png" alt="Date"> 03-Mar-2023
-                                    </div> -->
-
                                                         </div>
                                                         <div class="export-link" onclick="ValidatePassword()">
                                                             <a href="#" class="btn btn-secondary">
@@ -880,32 +813,25 @@
                                                                 Change
                                                             </a>
                                                         </div>
-                                                        <%--<asp:Button ID="BtnSave" runat="server" Text="CHANGE" Style="background-color: rgba(32, 72, 132, 1);
-                                                    border: none; padding: 5px 10px; color: white; font-weight: lighter !important;
-                                                    font-size: 14px; border-radius: 0px !important; font-family: monospace;" OnClientClick="ValidatePassword();return false;" />--%>
                                                     </td>
                                                 </tr>
                                             </table>
                                         </td>
                                     </tr>
                                 </table>
-
                             </div>
                             <div style="text-align: justify;">
-                                <span style="color: red; /* font-size: 15px; */">*</span><%-- The password must contain at least one digit and one lowercase English character and one uppercase English character and one special character from the specified set [!@#$%^&amp;*()\-+.]--%>
-
+                                <span style="color: red;">*</span>
                                 <div id="message">
                                     <h6>Password must contain the following:</h6>
                                     <p id="letter" class="invalid">A lowercase letter</p>
                                     <p id="capital" class="invalid">A capital (uppercase) letter</p>
                                     <p id="splChar" class="invalid">A special character [!@#$%^&*()\-+.] letter</p>
-
                                     <p id="number" class="invalid">A number</p>
                                     <p id="length" class="invalid">Minimum 6 characters</p>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -927,11 +853,9 @@
                                     <div class="row">
                                         <div class="col-md-7">
                                             <div class="row">
-
                                                 <div class="col-md-12">
                                                     <div class="mb-3">
                                                         <label>TASK TYPE<span style="color: red;">*</span></label>
-                                                      
                                                         <span id="errorCategoryName" class="error-message"></span>
                                                         <textarea maxlength="300" name="txtCategoryName" id="txtCategoryName" rows="1" class="form-control" placeholder="TASK TYPE" style="padding: 15px;"></textarea>
                                                     </div>
@@ -942,6 +866,19 @@
                                                         <label>DEPARTMENT</label>
                                                         <select name="txtDepartmentId" id="txtDepartmentId" class="form-control" style="padding: 15px;">
                                                             <option value="">--Select--</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="mb-3">
+                                                        <label for="ddlPriority">PRIORITY</label>
+                                                        <select name="ddlPriority" id="ddlPriority" class="form-control" style="padding: 15px;">
+                                                            <option value="">--Select--</option>
+                                                            <option value="4">Low</option>
+                                                            <option value="3">Medium</option>
+                                                            <option value="2">High</option>
+                                                            <option value="1">Critical</option>
                                                         </select>
                                                     </div>
                                                 </div>
@@ -1015,20 +952,19 @@
                                                 <div class="col-md-12">
                                                     <div class="mb-3">
                                                         <label>TITLE</label>
-                                                             <input type="text" maxlength="50" name="txtTitle" id="txtTitle" class="form-control" 
-                                                          placeholder="TITLE" style="padding: 15px;">
+                                                        <input type="text" maxlength="50" name="txtTitle" id="txtTitle" class="form-control"
+                                                            placeholder="TITLE" style="padding: 15px;">
                                                     </div>
                                                 </div>
 
                                                 <div class="col-md-12">
                                                     <div class="mb-3">
                                                         <label>DETAILS</label>
-                                                        <textarea maxlength="50" name="txtDescription" id="txtDescription" rows="2" 
-                                                            class="form-control" placeholder="ENTER THE DETAILS" 
-                                                         style="padding: 15px; resize: vertical;"></textarea>
+                                                        <textarea maxlength="50" name="txtDescription" id="txtDescription" rows="2"
+                                                            class="form-control" placeholder="ENTER THE DETAILS"
+                                                            style="padding: 15px; resize: vertical;"></textarea>
                                                     </div>
                                                 </div>
-
                                             </div>
                                         </div>
 
@@ -1083,20 +1019,20 @@
                                                 <div class="col-md-12">
                                                     <div class="mb-3">
                                                         <label>TASK TYPE DESCRIPTION</label>
-                                                        <textarea maxlength="500" name="txtCategoryDescription" id="txtCategoryDescription" rows="3" 
-                                                                  class="form-control" placeholder="TASK TYPE DESCRIPTION" 
+                                                        <textarea maxlength="500" name="txtCategoryDescription" id="txtCategoryDescription" rows="3"
+                                                                  class="form-control" placeholder="TASK TYPE DESCRIPTION"
                                                                   style="padding: 15px; resize: vertical;"></textarea>
                                                     </div>
                                                 </div>
 
                                                 <div class="col-md-12">
-                                                        <div class="mb-3">
-                                                            <label>DESCRIPTION DETAILS</label>
-                                                            <textarea maxlength="500" name="txtDescriptionDetails" id="txtDescriptionDetails" rows="3" 
-                                                                      class="form-control" placeholder="DESCRIPTION DETAILS" 
-                                                                      style="padding: 15px; resize: vertical;"></textarea>
-                                                        </div>
+                                                    <div class="mb-3">
+                                                        <label>DESCRIPTION DETAILS</label>
+                                                        <textarea maxlength="500" name="txtDescriptionDetails" id="txtDescriptionDetails" rows="3"
+                                                                  class="form-control" placeholder="DESCRIPTION DETAILS"
+                                                                  style="padding: 15px; resize: vertical;"></textarea>
                                                     </div>
+                                                </div>
 
                                                 <div class="col-md-12">
                                                     <div class="mb-3">
@@ -1105,8 +1041,8 @@
                                                             <input type="text" name="txtImage" id="txtImage" class="form-control" placeholder="Select image file" readonly style="padding: 15px; border-right: 0;">
                                                             <button type="button" class="btn btn-outline-secondary d-flex align-items-center" onclick="document.getElementById('fileImage').click();" style="border: 1px solid #ced4da; border-left: 0; padding: 0 15px;">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder-plus" viewBox="0 0 16 16">
-                                                                    <path d="M.5 3l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14H9v-1H2.826a1 1 0 0 1-.995-.91l-.637-7A1 1 0 0 1 2.19 4h11.62a1 1 0 0 1 .996 1.09L14.54 8h1.005l.256-2.819A2 2 0 0 0 13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2zm5.672-1a1 1 0 0 1 .707.293L7.586 3H2.19c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672z"/>
-                                                                    <path d="M13.5 9a.5.5 0 0 1 .5.5V11h1.5a.5.5 0 1 1 0 1H14v1.5a.5.5 0 1 1-1 0V12h-1.5a.5.5 0 0 1 0-1H13V9.5a.5.5 0 0 1 .5-.5z"/>
+                                                                    <path d="M.5 3l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14H9v-1H2.826a1 1 0 0 1-.995-.91l-.637-7A1 1 0 0 1 2.19 4h11.62a1 1 0 0 1 .996 1.09L14.54 8h1.005l.256-2.819A2 2 0 0 0 13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2zm5.672-1a1 1 0 0 1 .707.293L7.586 3H2.19c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672z" />
+                                                                    <path d="M13.5 9a.5.5 0 0 1 .5.5V11h1.5a.5.5 0 1 1 0 1H14v1.5a.5.5 0 1 1-1 0V12h-1.5a.5.5 0 0 1 0-1H13V9.5a.5.5 0 0 1 .5-.5z" />
                                                                 </svg>
                                                                 <span class="ms-2">Browse</span>
                                                             </button>
@@ -1173,7 +1109,7 @@
                                                     </table>
                                                 </div>
 
-                                                <div class="col-md-12" style="display:none">
+                                                <div class="col-md-12" style="display: none">
                                                     <div class="mb-3">
                                                         <table>
                                                             <tr>
@@ -1204,7 +1140,7 @@
                                                                     Submit
                                                                 </button>
                                                             </div>
-                            
+
                                                             <div class="col-sm-4">
                                                                 <button type="button" class="btn btn-outline w-100" onclick="deleteLocation();return false;" id="btnDeleteLocation" style="background-color: #a4a4a4;">
                                                                     <table>
@@ -1227,10 +1163,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                </form>                           
-
+                                </form>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -1289,6 +1223,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modalSuccess" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
@@ -1336,7 +1271,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="modal fade" id="modalAlertExport" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
@@ -1363,11 +1298,10 @@
                 </div>
             </div>
         </div>
-        <!-- JS CSS -->
+
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script src="../js/jquery.sumoselect.min.js"></script>
         <script src="../js/style.js"></script>
-
     </form>
 </body>
 </html>

@@ -740,16 +740,35 @@ public partial class Index_Service_Service : System.Web.UI.Page
         DataSet ds = new DataSet();
         string orderDate = string.IsNullOrEmpty(Request.QueryString["ORDERDATE"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["ORDERDATE"]);
         string session = string.IsNullOrEmpty(Request.QueryString["SESSION"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["SESSION"]);
-        DataTable dt = DataAccess.GetMyStationOrders(orderDate, session);
+        string userIdRaw = string.IsNullOrEmpty(Request.QueryString["USERID"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["USERID"]).Trim();
+
+        int? userId = null;
+        int parsedUserId;
+        if (!string.IsNullOrEmpty(userIdRaw) && int.TryParse(userIdRaw, out parsedUserId) && parsedUserId > 0)
+        {
+            userId = parsedUserId;
+        }
+
+        DataTable dt = DataAccess.GetMyStationOrders(orderDate, session, userId);
         ds.Tables.Add(dt);
         return ds;
     }
+
     private DataSet GetChefCookingData()
     {
         DataSet ds = new DataSet();
         string orderDate = string.IsNullOrEmpty(Request.QueryString["ORDERDATE"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["ORDERDATE"]);
         string session = string.IsNullOrEmpty(Request.QueryString["SESSION"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["SESSION"]);
-        DataTable dt = DataAccess.GetChefCookingOrders(orderDate, session);
+        string userIdRaw = string.IsNullOrEmpty(Request.QueryString["USERID"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["USERID"]).Trim();
+
+        int? userId = null;
+        int parsedUserId;
+        if (!string.IsNullOrEmpty(userIdRaw) && int.TryParse(userIdRaw, out parsedUserId) && parsedUserId > 0)
+        {
+            userId = parsedUserId;
+        }
+
+        DataTable dt = DataAccess.GetChefCookingOrders(orderDate, session, userId);
         ds.Tables.Add(dt);
         return ds;
     }
@@ -2992,6 +3011,7 @@ public partial class Index_Service_Service : System.Web.UI.Page
         string IsUrgentDiet = string.IsNullOrEmpty(Request.QueryString["ISURGENTDIET"]) ? "0" : AESEncrytDecry.DecryptStringAES(Request.QueryString["ISURGENTDIET"]);
         string IsActive = (string.IsNullOrEmpty(Request.QueryString["ISACTIVE"])) ? "1" : AESEncrytDecry.DecryptStringAES(Request.QueryString["ISACTIVE"].ToString());
         string IsDischarged = (string.IsNullOrEmpty(Request.QueryString["ISDISCHARGED"])) ? (IsActive == "0" ? "1" : "0") : AESEncrytDecry.DecryptStringAES(Request.QueryString["ISDISCHARGED"].ToString());
+        string Nationality = (string.IsNullOrEmpty(Request.QueryString["NATIONALITY"])) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["NATIONALITY"].ToString());
         string Action = (string.IsNullOrEmpty(Request.QueryString["ACTION"])) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["ACTION"].ToString());
         string ID = (string.IsNullOrEmpty(Request.QueryString["ID"])) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["ID"].ToString());
         DataTable table = generate();
@@ -3008,7 +3028,7 @@ public partial class Index_Service_Service : System.Web.UI.Page
 
             if (PatientName != DataAccess.InvalidStr && Mrn != DataAccess.InvalidStr && PassportNo != DataAccess.InvalidStr && Dob != DataAccess.InvalidStr && Room != DataAccess.InvalidStr && Bed != DataAccess.InvalidStr && Ward != DataAccess.InvalidStr && Doctor != DataAccess.InvalidStr && Age != DataAccess.InvalidStr && Gender != DataAccess.InvalidStr && DietType != DataAccess.InvalidStr && Allergies != DataAccess.InvalidStr && MedicalNotes != DataAccess.InvalidStr && DietaryNotes != DataAccess.InvalidStr && IsActive != DataAccess.InvalidStr && IsDischarged != DataAccess.InvalidStr && Action != DataAccess.InvalidStr && ID != DataAccess.InvalidStr)
             {
-                Dt = DataAccess.InsertUpdatePatientDietAssignment(PatientName, Mrn, PassportNo, Dob, Room, CountryId, Bed, Ward, Doctor, Age, Gender, DietType, Allergies, MedicalNotes, DietaryNotes, IsIsolation, IsolationReason, IsUrgentDiet, IsActive, IsDischarged, Action, ID);
+                Dt = DataAccess.InsertUpdatePatientDietAssignment(PatientName, Mrn, PassportNo, Dob, Room, CountryId, Bed, Ward, Doctor, Age, Gender, DietType, Allergies, MedicalNotes, DietaryNotes, IsIsolation, IsolationReason, IsUrgentDiet, IsActive, IsDischarged, Nationality, Action, ID);
             }
 
             row["RESULT"] = (Dt != null && Dt.Rows.Count > 0) ? Dt.Rows[0]["RESULT"].ToString() : "FALSE";

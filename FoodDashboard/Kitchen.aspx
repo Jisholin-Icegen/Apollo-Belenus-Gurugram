@@ -742,10 +742,11 @@
                         </div>
 
                         <div class="field-group">
-                            <label>Location</label>
-                            <input type="text" id="txtLocation" class="form-control" placeholder="Enter Loacation">
+                            <label for="txtLocation">Location</label>
+                            <select id="txtLocation" class="form-control">
+                                <option value="">Select Location</option>
+                            </select>
                         </div>
-
                         <div class="field-group">
                             <label>Wards served</label>
 

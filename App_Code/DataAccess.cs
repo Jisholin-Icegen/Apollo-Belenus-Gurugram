@@ -197,7 +197,7 @@ public class DataAccess
         }
         return dt;
     }
-    public static DataTable GetMyStationOrders(string orderDate, string session)
+    public static DataTable GetMyStationOrders(string orderDate, string session, int? userId = null)
     {
         DataTable dt = new DataTable();
         string connString = Tenant.ConnectionString;
@@ -208,8 +208,9 @@ public class DataAccess
             {
                 SqlCommand cmd = new SqlCommand("SP_GET_MY_STATION_ORDERS", Con);
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ORDERDATE", orderDate);
-                cmd.Parameters.AddWithValue("@SESSION", session);
+                cmd.Parameters.AddWithValue("@ORDERDATE", orderDate ?? "");
+                cmd.Parameters.AddWithValue("@SESSION", session ?? "");
+                cmd.Parameters.AddWithValue("@USERID", userId.HasValue ? (object)userId.Value : DBNull.Value);
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
                 da.Fill(dt);
             }
@@ -226,7 +227,7 @@ public class DataAccess
         return dt;
     }
 
-    public static DataTable GetChefCookingOrders(string orderDate, string session)
+    public static DataTable GetChefCookingOrders(string orderDate, string session, int? userId = null)
     {
         DataTable dt = new DataTable();
         string connString = Tenant.ConnectionString;
@@ -237,14 +238,15 @@ public class DataAccess
             {
                 SqlCommand cmd = new SqlCommand("SP_GETCHEFCOOKINGBOARD", Con);
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@ORDERDATE", orderDate);
-                cmd.Parameters.AddWithValue("@SESSION", session);
+                cmd.Parameters.AddWithValue("@ORDERDATE", orderDate ?? "");
+                cmd.Parameters.AddWithValue("@SESSION", session ?? "");
+                cmd.Parameters.AddWithValue("@USERID", userId.HasValue ? (object)userId.Value : DBNull.Value);
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
                 da.Fill(dt);
             }
             catch (Exception ex)
             {
-                InsertError(ex.Message, "SP_GET_MY_STATION_ORDERS");
+                InsertError(ex.Message, "SP_GETCHEFCOOKINGBOARD");
                 dt = new DataTable();
             }
             finally
@@ -254,6 +256,7 @@ public class DataAccess
         }
         return dt;
     }
+
 
     public static DataTable GetProductionPlanningSummary()
     {
@@ -2064,6 +2067,7 @@ public class DataAccess
             string IsUrgentDiet,
             string IsActive,
             string IsDischarged,
+            string Nationality,
             string Action,
             string ID)
     {
@@ -2097,6 +2101,7 @@ public class DataAccess
             cmd.Parameters.AddWithValue("@ISURGENTDIET", string.IsNullOrEmpty(IsUrgentDiet) ? "0" : IsUrgentDiet);
             cmd.Parameters.AddWithValue("@ISACTIVE", IsActive ?? "1");
             cmd.Parameters.AddWithValue("@ISDISCHARGED", IsDischarged ?? "0");
+            cmd.Parameters.AddWithValue("@NATIONALITY", Nationality ?? "");
             cmd.Parameters.AddWithValue("@ACTION", Action ?? "INSERT");
             cmd.Parameters.AddWithValue("@ID", ID ?? "");
 
@@ -2636,6 +2641,35 @@ public class DataAccess
         catch (Exception ex)
         {
             InsertError(ex.Message, "SP_INSERTUPDATEMENUITEM");
+        }
+
+        return dt;
+    }
+
+    public static DataTable GetActiveDepartments()
+    {
+        DataTable dt = new DataTable();
+        string connString = Tenant.ConnectionString;
+
+        using (SqlConnection Con = new SqlConnection(connString))
+        {
+            try
+            {
+                SqlCommand cmd = new SqlCommand("SP_GETDEPARTMENTS_WEBUSERS", Con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                da.Fill(dt);
+            }
+            catch (Exception ex)
+            {
+                InsertError(ex.Message, "SP_GETDEPARTMENTS_WEBUSERS");
+                dt = new DataTable();
+            }
+            finally
+            {
+                if (Con.State == ConnectionState.Open)
+                    Con.Close();
+            }
         }
 
         return dt;
@@ -6500,17 +6534,18 @@ public class DataAccess
     }
 
     public static DataTable UpdateTaskTypeMaster(
-   string CategoryName, string DepartmentId, string ThresholdForStartTime,
-   string ThresholdForEndTime, string Orderwise, string EscationTat1,
-   string EscationTat2, string EscationTat3, string EscationContact1,
-   string EscationContact2, string EscationContact3, string TaskTypeld,
-   string HistUrl, string Dial50Url, string ComplaintContact,
-   string ShortName, string Image, string CategoryDescription,
-   string DescriptionDetails, string AdditionalUrl,
-   string Title, string Description,
-   string IsSignRequired, string IsPhotoRequired,
-   string IsTwoPorterTask, string IsActive,
-   string Action, string ID, string ServiceID = "1")
+        string CategoryName, string DepartmentId, string ThresholdForStartTime,
+        string ThresholdForEndTime, string Orderwise, string EscationTat1,
+        string EscationTat2, string EscationTat3, string EscationContact1,
+        string EscationContact2, string EscationContact3, string TaskTypeld,
+        string HistUrl, string Dial50Url, string ComplaintContact,
+        string ShortName, string Image, string CategoryDescription,
+        string DescriptionDetails, string AdditionalUrl,
+        string Title, string Description,
+        string IsSignRequired, string IsPhotoRequired,
+        string IsTwoPorterTask, string IsActive,
+        string Action, string ID, string ServiceID = "1",
+        string CatPriority = "")
     {
         DataTable dt = new DataTable();
         SqlConnection Con = new SqlConnection(Tenant.ConnectionString);
@@ -6521,6 +6556,7 @@ public class DataAccess
 
             AddParam(cmd, "@CATEGORYNAME", CategoryName);
             AddParam(cmd, "@DEPARTMENTID", ParseInt(DepartmentId));
+            AddParam(cmd, "@CATPRIORITY", ParseInt(CatPriority));
             AddParam(cmd, "@THRESHOLDFORSTARTTIME", ParseInt(ThresholdForStartTime));
             AddParam(cmd, "@THRESHOLDFORENDTIME", ParseInt(ThresholdForEndTime));
             AddParam(cmd, "@ORDERWISE", ParseInt(Orderwise));

@@ -1,39 +1,637 @@
 ﻿var ETPorterID = '', ETTSec = '';
-function ShowPorter() {
-    $.ajax({
-        async: true,
-        url: TrackUrl + "Process=PORTERWITHLOCAITON&NAME=" + $('#PName').val() + "&SERVICEID=" + encodeURIComponent(Encrypt(ServiceCode)),
-        type: 'POST',
-        data: 'pData',
-        dataType: 'json',
-        success: function (data) {
-            if (typeof (grid) != 'undefined' && grid != null) {
-                tableView = grid.get_masterTableView();
-                tableView.set_dataSource(data);
-                tableView.dataBind();
-                ModifyService(grid, ServiceCode);
-            }
-        },
-        error: function (data) {
 
-        }
+var TrackState = {
+    data: [], lastKey: '', optKey: '', busy: false, again: false, timer: null,
+    pressing: false, pressTimer: null, busyTimer: null, confirmCb: null,
+    status: 'ALL', text: '', floor: '', zone: '', kitchen: '',
+    msg: { name: '', tagId: '', porterId: '' }
+};
 
+function tzIcon(paths) {
+    return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+}
+
+var TrackIcons = {
+    message: tzIcon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+    buzzer: tzIcon('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'),
+    locate: tzIcon('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+    release: tzIcon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'),
+    power: tzIcon('<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>'),
+    edit: tzIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')
+};
+
+function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
 }
 
-function redirectFloorwiseTrac() {
-
-    var wind = window.open('FloorWiseTrack.aspx', '_blank', 'directories=no,titlebar=yes,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no,width=1500,height=750');
-
+function enc(v) {
+    return encodeURIComponent(v == null ? '' : v);
 }
-function LoadGridFloor() {
-    var n = new Date(), daten = n.getDate() + '' + (n.getMonth() + 1) + '' + n.getFullYear() + '' + n.getTime() + '' + (n.getTime() + "" + n.getHours() + '' + n.getMinutes() + '' + n.getSeconds() + '' + n.getMilliseconds());
-    // var ka = Turl + "Process=FLOORWISE&FLOORID=" + $("#drpFloor option:selected").val() + "&CurrentTime=" + daten;
-    //var ka = Turl + "Process=FLOORWISE&FLOORID=" + $("#drpFloor").val()  + "&CurrentTime=" + daten;
-    var ka = Turl + "Process=FLOORWISE&FLOORID=" + $("#drpFloor").val() + "&CurrentTime=" + daten;
-    //  alert(ka);
-    //  alert($("#drpFloor option:selected").val());
 
+function truthy(v) {
+    return v === true || v === 1 || v === '1' || String(v).toLowerCase() === 'true';
+}
+
+function toArray(d) {
+    return $.isArray(d) ? d : [];
+}
+
+function isOk(d) {
+    return !!(d && d[0] && String(d[0].RESULT).toUpperCase() === 'TRUE');
+}
+
+function porterKind(r) {
+    var st = String(r.STATUS == null ? '' : r.STATUS).toUpperCase();
+    if (truthy(r.ISUNAVAILABLE)) return 'unavailable';
+    if (truthy(r.ISBREAK) || st.indexOf('BREAK') > -1) return 'break';
+    if (st === 'ACTIVE' || Number(r.REQUESTID) > 0) return 'active';
+    return 'idle';
+}
+
+function getGrid() {
+    if (typeof TrackGridId === 'undefined' || typeof $find !== 'function') return null;
+    var g = $find(TrackGridId);
+    return (g && g.get_masterTableView) ? g : null;
+}
+
+function getSumo() {
+    var el = $('#search_TrackMsg')[0];
+    return (el && el.sumo) ? el.sumo : null;
+}
+
+function ensureHost(id, cls) {
+    var el = document.getElementById(id);
+    if (!el) {
+        el = document.createElement('div');
+        el.id = id;
+        if (cls) el.className = cls;
+        document.body.appendChild(el);
+    }
+    return el;
+}
+
+function toast(msg, type) {
+    var host = ensureHost('tzToasts', 'tz-toasts');
+    var t = $('<div class="tz-toast tz-toast-' + (type || 'info') + '"></div>').text(msg);
+    $(host).append(t);
+    setTimeout(function () { t.addClass('is-out'); }, 3000);
+    setTimeout(function () { t.remove(); }, 3400);
+}
+
+function setBusy(on) {
+    var el = ensureHost('tzBusy', 'tz-busy');
+    clearTimeout(TrackState.busyTimer);
+    if (on) {
+        TrackState.busyTimer = setTimeout(function () { $(el).addClass('is-on'); }, 250);
+    } else {
+        $(el).removeClass('is-on');
+    }
+}
+
+function setLive(ok) {
+    $('#tzLive').toggleClass('is-on', ok).toggleClass('is-off', !ok);
+    $('#tzLiveText').text(ok ? 'Live' : 'Offline - retrying');
+    if (ok) $('#tzUpdated').text('Updated ' + new Date().toLocaleTimeString());
+}
+
+function modalApi(id) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    if (window.bootstrap && window.bootstrap.Modal) return window.bootstrap.Modal.getOrCreateInstance(el);
+    return null;
+}
+
+function ShowModalPopUp(ModalId) {
+    var m = modalApi(ModalId);
+    if (m) m.show();
+    else if ($.fn.modal) $('#' + ModalId).modal('show');
+}
+
+function HideModalPopUp(ModalId) {
+    var m = modalApi(ModalId);
+    if (m) m.hide();
+    else if ($.fn.modal) $('#' + ModalId).modal('hide');
+}
+
+function AskConfirm(title, text, cb) {
+    $('#cfmTitle').text(title);
+    $('#cfmText').text(text);
+    TrackState.confirmCb = cb;
+    ShowModalPopUp('ModalConfirm');
+}
+
+function callApi(query, onDone) {
+    setBusy(true);
+    $.ajax({
+        async: true,
+        url: TrackUrl + query,
+        type: 'POST',
+        data: 'pData',
+        dataType: 'json',
+        timeout: 20000
+    }).done(function (d) {
+        onDone(isOk(d), d);
+    }).fail(function () {
+        toast('Request failed. Please try again.', 'error');
+    }).always(function () {
+        setBusy(false);
+    });
+}
+
+function refresh() {
+    if (TrackState.busy) { TrackState.again = true; return; }
+    if (document.hidden) { schedule(2000); return; }
+    var g = getGrid();
+    if (!g) { schedule(300); return; }
+    TrackState.busy = true;
+    var svc = ServiceCode;
+    $.ajax({
+        async: true,
+        url: TrackUrl + 'Process=PORTERWITHLOCAITON&NAME=&SERVICEID=' + enc(Encrypt(svc)),
+        type: 'POST',
+        data: 'pData',
+        dataType: 'json',
+        timeout: 15000
+    }).done(function (data) {
+        if (svc === ServiceCode) {
+            TrackState.data = toArray(data);
+            setLive(true);
+            render(false);
+        }
+    }).fail(function () {
+        setLive(false);
+    }).always(function () {
+        TrackState.busy = false;
+        if (TrackState.again) {
+            TrackState.again = false;
+            refresh();
+        } else {
+            schedule(2000);
+        }
+    });
+}
+
+function schedule(ms) {
+    clearTimeout(TrackState.timer);
+    TrackState.timer = setTimeout(refresh, ms);
+}
+
+function refreshNow() {
+    clearTimeout(TrackState.timer);
+    refresh();
+}
+
+function ShowPorter() {
+    refreshNow();
+}
+
+function LoadGrid() {
+    refreshNow();
+}
+
+function applyFilters(rows) {
+    var t = TrackState.text.toLowerCase();
+    return $.grep(rows, function (r) {
+        if (TrackState.status !== 'ALL' && porterKind(r).toUpperCase() !== TrackState.status) return false;
+        if (TrackState.floor && String(r.FLOOR) !== TrackState.floor) return false;
+        if (TrackState.zone && String(r.ZONE) !== TrackState.zone) return false;
+        if (TrackState.kitchen && String(r.KITCHEN) !== TrackState.kitchen) return false;
+        if (t) {
+            var hay = [r.NAME, r.FLOOR, r.ZONE, r.KITCHEN, r.STATUS].join(' ').toLowerCase();
+            if (hay.indexOf(t) === -1) return false;
+        }
+        return true;
+    });
+}
+
+function updateCounts() {
+    var c = { ALL: 0, ACTIVE: 0, IDLE: 0, BREAK: 0, UNAVAILABLE: 0 };
+    $.each(TrackState.data, function (_, r) {
+        c.ALL++;
+        c[porterKind(r).toUpperCase()]++;
+    });
+    $('.tz-chip').each(function () {
+        $(this).find('b').text(c[$(this).attr('data-status')] || 0);
+    });
+}
+
+function uniqueValues(field) {
+    var seen = {}, out = [];
+    $.each(TrackState.data, function (_, r) {
+        var v = $.trim(String(r[field] == null ? '' : r[field]));
+        if (v !== '' && v !== '-' && !seen[v]) { seen[v] = 1; out.push(v); }
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+}
+
+function fillSelect(id, label, values, current) {
+    var h = '<option value="">' + esc(label) + '</option>';
+    $.each(values, function (_, v) { h += '<option value="' + esc(v) + '">' + esc(v) + '</option>'; });
+    $('#' + id).html(h).val($.inArray(current, values) > -1 ? current : '');
+}
+
+function syncOptions() {
+    var f = uniqueValues('FLOOR'), z = uniqueValues('ZONE'), k = uniqueValues('KITCHEN');
+    var key = ServiceCode + '|' + f.join('~') + '|' + z.join('~') + '|' + k.join('~');
+    if (key === TrackState.optKey) return;
+    TrackState.optKey = key;
+    fillSelect('fltFloor', 'All floors', f, TrackState.floor);
+    fillSelect('fltZone', 'All zones', z, TrackState.zone);
+    fillSelect('fltKitchen', ServiceCode === '3' ? 'All cleaning zones' : 'All kitchens', k, TrackState.kitchen);
+    TrackState.floor = $('#fltFloor').val() || '';
+    TrackState.zone = $('#fltZone').val() || '';
+    TrackState.kitchen = $('#fltKitchen').val() || '';
+}
+
+function syncServiceLabels(ServiceID) {
+    $('#fltKitchen').toggle(ServiceID === '2' || ServiceID === '3');
+}
+
+function render(force) {
+    var g = getGrid();
+    if (!g) return;
+    syncOptions();
+    updateCounts();
+    var rows = applyFilters(TrackState.data);
+    $('#tzShown').text(rows.length);
+    $('#tzTotal').text(TrackState.data.length);
+    var key = ServiceCode + '|' + JSON.stringify(rows);
+    if (!force && key === TrackState.lastKey) return;
+    if (TrackState.pressing) return;
+    TrackState.lastKey = key;
+    var mt = g.get_masterTableView();
+    mt.set_dataSource(rows);
+    mt.dataBind();
+    ModifyService(g, ServiceCode);
+}
+
+function resetFilters() {
+    TrackState.status = 'ALL';
+    TrackState.text = '';
+    TrackState.floor = '';
+    TrackState.zone = '';
+    TrackState.kitchen = '';
+    TrackState.optKey = '';
+    TrackState.lastKey = '';
+    $('#TrackSearch').val('');
+    $('#tzClear').hide();
+    $('.tz-chip').removeClass('is-active').attr('aria-pressed', 'false');
+    $('.tz-chip[data-status="ALL"]').addClass('is-active').attr('aria-pressed', 'true');
+    $('#fltFloor,#fltZone,#fltKitchen').val('');
+}
+
+function ModifyService(gridTrack, ServiceID) {
+    ServiceID = String(ServiceID);
+    try {
+        var mt = gridTrack.get_masterTableView();
+        var col = mt.getColumnByUniqueName('KITCHEN');
+        var idx = col.get_element().cellIndex;
+        if (ServiceID === '2' || ServiceID === '3') {
+            col.get_element().innerHTML = (ServiceID === '2') ? 'KITCHEN' : 'CLEANING<br/>ZONE';
+            mt.showColumn(idx);
+        } else {
+            mt.hideColumn(idx);
+        }
+    } catch (e) { }
+    syncServiceLabels(ServiceID);
+}
+
+function rowAttrs(r) {
+    return ' data-pid="' + esc(r.pid) + '" data-rid="' + esc(r.rid) + '" data-tag="' + esc(r.tag) + '" data-mac="' + esc(r.mac) + '" data-name="' + esc(r.name) + '" data-etime="' + esc(r.etime) + '"';
+}
+
+function actBtn(act, icon, title, r, disabled, cls) {
+    return '<button type="button" class="tz-act' + (cls ? ' ' + cls : '') + '" data-act="' + act + '" title="' + esc(title) + '" aria-label="' + esc(title) + '"' + rowAttrs(r) + (disabled ? ' disabled' : '') + '>' + TrackIcons[icon] + '</button>';
+}
+
+function switchBtn(act, on, disabled, title, r) {
+    return '<button type="button" class="tz-switch' + (on ? ' is-on' : '') + '" data-act="' + act + '" title="' + esc(title) + '" aria-label="' + esc(title) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + rowAttrs(r) + (disabled ? ' disabled' : '') + '><span></span></button>';
+}
+
+function setCell(item, name, html) {
+    var c = item.get_cell(name);
+    if (c) c.innerHTML = html;
+}
+
+function DataBound(sender, args) {
+    try {
+        var item = args.get_item();
+        var k = function (n) { return item.getDataKeyValue(n); };
+        var row = {
+            pid: k('PORTERID'), rid: k('REQUESTID'), tag: k('TAGID'), mac: k('MACID'),
+            name: k('NAME'), etime: k('ENDTIME') == null ? '-' : String(k('ENDTIME'))
+        };
+        var isBreak = truthy(k('ISBREAK')), isUnavail = truthy(k('ISUNAVAILABLE')), hold = truthy(k('ENDHOLD'));
+        var kind = porterKind({ STATUS: k('STATUS'), ISBREAK: k('ISBREAK'), ISUNAVAILABLE: k('ISUNAVAILABLE'), REQUESTID: k('REQUESTID') });
+
+        setCell(item, 'NAME', '<span class="tz-name' + (Number(k('SAMEZONE')) > 15 ? ' is-warn' : '') + '">' + esc(row.name) + '</span>');
+
+        $.each(['FLOOR', 'ZONE', 'KITCHEN'], function (_, n) {
+            var c = item.get_cell(n);
+            if (!c) return;
+            var t = $.trim($(c).text());
+            c.innerHTML = (t === '' || t === '-') ? '<span class="tz-muted">&ndash;</span>' : '<span class="tz-tag">' + esc(t) + '</span>';
+        });
+
+        var cs = item.get_cell('STATUS');
+        var st = cs ? $.trim($(cs).text()) : '';
+        setCell(item, 'STATUS', '<span class="tz-st tz-st-' + kind + '">' + esc(st || kind) + '</span>');
+
+        var cb = item.get_cell('BATTERYLEVEL');
+        var bt = cb ? parseInt($.trim($(cb).text()), 10) : NaN;
+        if (isNaN(bt)) {
+            setCell(item, 'BATTERYLEVEL', '<span class="tz-muted">&ndash;</span>');
+        } else {
+            bt = Math.max(0, Math.min(100, bt));
+            var lvl = bt <= 20 ? 'low' : (bt <= 50 ? 'mid' : 'high');
+            setCell(item, 'BATTERYLEVEL', '<div class="tz-batt"><span class="tz-batt-bar"><i class="' + lvl + '" style="width:' + bt + '%"></i></span><em>' + bt + '%</em></div>');
+        }
+
+        setCell(item, 'BREAK', switchBtn('break', isBreak, hold, isBreak ? 'End break' : 'Start break', row));
+        setCell(item, 'ISUNAVAILABLE', switchBtn('unavailable', isUnavail, false, isUnavail ? 'Mark available' : 'Mark not available', row));
+
+        if (row.etime === 'ON-HOLD') {
+            setCell(item, 'ENDTIME', '<span class="tz-pill">ON-HOLD</span>');
+        } else if (row.etime === '-' || row.etime === '') {
+            setCell(item, 'ENDTIME', '<span class="tz-muted">&ndash;</span>');
+        } else {
+            setCell(item, 'ENDTIME', '<span class="tz-time">' + esc(row.etime) + '</span>' + actBtn('edittime', 'edit', 'Edit break end time', row, false, 'tz-act-sm'));
+        }
+
+        setCell(item, 'MESSAGE', actBtn('message', 'message', 'Send message', row, false));
+        setCell(item, 'BUZZER', actBtn('buzzer', 'buzzer', 'Send buzzer', row, false));
+        setCell(item, 'LOCATE', actBtn('locate', 'locate', 'Locate porter', row, !(!isBreak || row.etime === 'ON-HOLD')));
+        setCell(item, 'RELEASE', actBtn('release', 'release', 'Release porter', row, !(Number(row.rid) > 0)));
+        setCell(item, 'ENDSHIFT', hold ? '<span class="tz-pill">ON-HOLD</span>' : actBtn('endshift', 'power', 'End shift', row, false, 'tz-act-danger'));
+    } catch (e) { }
+}
+
+function RowCreated(sender, args) { }
+
+function readRow($b) {
+    return {
+        pid: $b.attr('data-pid'), rid: $b.attr('data-rid'), tag: $b.attr('data-tag'),
+        mac: $b.attr('data-mac'), name: $b.attr('data-name'), etime: $b.attr('data-etime')
+    };
+}
+
+function handleAction(act, r) {
+    switch (act) {
+        case 'message':
+            TrackState.msg = { name: r.name, tagId: r.tag, porterId: r.pid };
+            $('#TextMessage').val('');
+            $('#tzMsgCount').text('0');
+            var s = getSumo();
+            if (s) s.selectItem(0); else $('#search_TrackMsg').val('0');
+            $('#MessageTo').text(r.name);
+            ShowModalPopUp('ModalMessage');
+            setTimeout(function () { setFocus('TextMessage'); }, 500);
+            break;
+        case 'buzzer':
+            AskConfirm('Send buzzer', 'Send a buzzer alert to ' + r.name + '?', function () {
+                callApi('Process=BUZZER&TAGID=' + enc(r.mac), function (ok) {
+                    toast(ok ? 'Buzzer sent to ' + r.name : 'Buzzer could not be sent', ok ? 'success' : 'error');
+                });
+            });
+            break;
+        case 'locate':
+            window.open('Popup.aspx?TagId=' + enc(r.tag) + '&Name=' + enc(r.name), 'TRACK_' + String(r.pid || r.tag).replace(/\W/g, '_'), 'directories=no,titlebar=yes,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no,width=1000,height=650');
+            break;
+        case 'release':
+            if (!(Number(r.rid) > 0)) return;
+            AskConfirm('Release porter', 'Release ' + r.name + ' from the current request?', function () {
+                callApi('Process=RELEASEPORTER&PORTERID=' + enc(r.pid) + '&REQID=' + enc(r.rid), function (ok) {
+                    toast(ok ? 'Porter released' : 'Porter could not be released', ok ? 'success' : 'error');
+                    refreshNow();
+                });
+            });
+            break;
+        case 'break':
+            callApi('Process=BREAK&PORTERID=' + enc(r.pid), function (ok) {
+                if (!ok) toast('NO MORE BREAKS FOR THIS PORTER.', 'error');
+                refreshNow();
+            });
+            break;
+        case 'unavailable':
+            callApi('Process=UNAVAILABLE&PORTERID=' + enc(r.pid), function (ok) {
+                if (!ok) toast('Status could not be changed', 'error');
+                refreshNow();
+            });
+            break;
+        case 'endshift':
+            AskConfirm('End shift', 'Are you sure you want to end the shift for ' + r.name + '?', function () {
+                callApi('Process=SHIFTEND&PORTERID=' + enc(r.pid), function (ok) {
+                    toast(ok ? 'Shift ended' : 'Shift could not be ended', ok ? 'success' : 'error');
+                    refreshNow();
+                });
+            });
+            break;
+        case 'edittime':
+            var parts = String(r.etime).split(':');
+            ETPorterID = r.pid;
+            $('#PorName').text(r.name);
+            $('#txtReqTime').val(parts.length > 1 ? parts[0] + ':' + parts[1] : '');
+            ShowModalPopUp('ModalCancel');
+            break;
+    }
+}
+
+function SaveEndTime() {
+    var v = $.trim($('#txtReqTime').val());
+    if (v.length === 0) { $('#txtReqTime').focus(); return; }
+    callApi('Process=SETENDTIME&PID=' + enc(ETPorterID) + '&ENDTIME=' + enc(v), function (ok) {
+        HideModalPopUp('ModalCancel');
+        if (ok) toast('Break end time updated', 'success');
+        refreshNow();
+    });
+}
+
+function SetEndTime() {
+    SaveEndTime();
+}
+
+function selectedText(drpSumo) {
+    var valSel = '';
+    $('#' + drpSumo + ' option:selected').each(function () {
+        valSel += $(this).text() + ',';
+    });
+    return valSel.replace('-- Select --,', '').replace(/.$/, '');
+}
+
+function OnChangeRemarks(ele, txtRemark) {
+    var s = ele && ele.sumo;
+    if (!s) return;
+    var val = $(ele).val() || '';
+    if (val.length > 1) s.unSelectItem(0);
+    else if (val == '') s.selectItem(0);
+}
+
+function SendMessage() {
+    var t = TrackState.msg;
+    var name = String(sessionStorage.getItem('NAME') || '').toUpperCase();
+    var preset = selectedText('search_TrackMsg');
+    var reason = preset + '_' + $.trim($('#TextMessage').val());
+    if (reason === '_') { $('#TextMessage').focus(); return; }
+    var message = name + '  : ' + reason.replace(/\?/g, '^').replace(/&/g, '~');
+    callApi('Process=SENDMESSAGE&MODE=INSERT&DeviceId=' + enc(t.tagId) + '&MESSAGE=' + enc(' ' + message) + '&UserId=' + enc(sessionStorage.getItem('ID') || '') + '&PorterId=' + enc(t.porterId) + '&SERVICEID=' + enc(Encrypt(ServiceCode)), function (ok) {
+        if (ok) {
+            HideModalPopUp('ModalMessage');
+            toast('Message sent to ' + t.name, 'success');
+        } else {
+            toast('Message could not be sent', 'error');
+        }
+    });
+}
+
+function fillPreset(data) {
+    var el = $('#search_TrackMsg')[0];
+    if (!el) return;
+    data = toArray(data);
+    if (el.sumo) {
+        $(el).html('');
+        el.sumo.add('0', '-- Select --');
+        el.sumo.reload();
+        $.each(data, function (_, v) { el.sumo.add(v.ID, v.MESSAGE); });
+        el.sumo.selectItem(0);
+    } else {
+        var h = '<option value="0">-- Select --</option>';
+        $.each(data, function (_, v) { h += '<option value="' + esc(v.ID) + '">' + esc(v.MESSAGE) + '</option>'; });
+        $(el).html(h).val('0');
+    }
+}
+
+function LoadPresetValues() {
+    var svc = ServiceCode;
+    $.ajax({
+        url: ServerBase + '/Master/Service/Service.aspx?Process=PRESET&ACTION=' + enc(Encrypt('PRESETMSGS')) + '&MSG=&GROUP=' + enc(Encrypt('MSG')) + '&ID=&SERVICEID=' + enc(Encrypt(svc)),
+        type: 'POST',
+        data: 'pData',
+        dataType: 'json',
+        timeout: 15000,
+        success: function (data) {
+            if (svc === ServiceCode) fillPreset(data);
+        },
+        error: function () { }
+    });
+}
+
+function setRootServices(ele) {
+    $('.services-btn-icon').removeClass('active');
+    $(ele).addClass('active');
+    var rgb = $(ele).data('color');
+    sessionStorage.setItem('ServiceCode', ServiceCode);
+    var rgba = String(rgb).replace('rgb', 'rgba').replace(')', ', 0.1)');
+    $(':root').css('--active-color', rgb);
+    $(':root').css('--active-bg-color', rgba);
+}
+
+function bindToolbar() {
+    var t = null;
+    $('#TrackSearch').on('input', function () {
+        var v = this.value;
+        clearTimeout(t);
+        t = setTimeout(function () {
+            TrackState.text = $.trim(v);
+            $('#tzClear').toggle(v.length > 0);
+            render(true);
+        }, 120);
+    });
+    $('#tzClear').on('click', function () {
+        $('#TrackSearch').val('').focus();
+        TrackState.text = '';
+        $(this).hide();
+        render(true);
+    });
+    $('.tz-chip').on('click', function () {
+        TrackState.status = $(this).attr('data-status');
+        $('.tz-chip').removeClass('is-active').attr('aria-pressed', 'false');
+        $(this).addClass('is-active').attr('aria-pressed', 'true');
+        render(true);
+    });
+    $('#fltFloor,#fltZone,#fltKitchen').on('change', function () {
+        TrackState.floor = $('#fltFloor').val() || '';
+        TrackState.zone = $('#fltZone').val() || '';
+        TrackState.kitchen = $('#fltKitchen').val() || '';
+        render(true);
+    });
+    $('#tzReset').on('click', function () {
+        resetFilters();
+        render(true);
+    });
+    $('#TextMessage').on('input', function () {
+        $('#tzMsgCount').text(this.value.length);
+    });
+    $('#cfmOk').on('click', function () {
+        var cb = TrackState.confirmCb;
+        TrackState.confirmCb = null;
+        HideModalPopUp('ModalConfirm');
+        if (cb) cb();
+    });
+    $(document).on('keydown', '#form1 input:not([type=submit]):not([type=button])', function (e) {
+        if (e.which === 13) e.preventDefault();
+    });
+}
+
+function bindGridActions() {
+    $(document).on('click', '.tz-grid [data-act]', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $b = $(this);
+        if ($b.prop('disabled')) return;
+        handleAction($b.attr('data-act'), readRow($b));
+    });
+    $(document).on('mousedown touchstart', '.tz-grid', function () {
+        TrackState.pressing = true;
+        clearTimeout(TrackState.pressTimer);
+        TrackState.pressTimer = setTimeout(function () { TrackState.pressing = false; }, 1500);
+    });
+    $(document).on('mouseup touchend touchcancel', function () {
+        if (!TrackState.pressing) return;
+        clearTimeout(TrackState.pressTimer);
+        setTimeout(function () {
+            TrackState.pressing = false;
+            render(false);
+        }, 250);
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) refreshNow();
+    });
+}
+
+function InitTrackPage() {
+    bindToolbar();
+    bindGridActions();
+    if (typeof InitChangePassword === 'function') InitChangePassword();
+
+    $('.services-btn-icon').on('click', function () {
+        ServiceCode = $(this).attr('id').replace('divService', '');
+        callFrom = 'Parent';
+        setRootServices(this);
+        resetFilters();
+        LoadPresetValues();
+        refreshNow();
+    });
+
+    var saved = sessionStorage.getItem('ServiceCode');
+    if (saved == null) {
+        $('.services-btn-icon').first().trigger('click');
+    } else {
+        ServiceCode = (saved === '0') ? '1' : saved;
+        sessionStorage.setItem('ServiceCode', ServiceCode);
+        if ($('#divService' + ServiceCode).length) $('#divService' + ServiceCode).trigger('click');
+        else $('.services-btn-icon').first().trigger('click');
+    }
+}
+
+function redirectFloorwiseTrac() {
+    window.open('FloorWiseTrack.aspx', '_blank', 'directories=no,titlebar=yes,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no,width=1500,height=750');
+}
+
+function LoadGridFloor() {
+    var n = new Date(), daten = n.getDate() + '' + (n.getMonth() + 1) + '' + n.getFullYear() + '' + n.getTime() + '' + (n.getTime() + '' + n.getHours() + '' + n.getMinutes() + '' + n.getSeconds() + '' + n.getMilliseconds());
+    var ka = Turl + 'Process=FLOORWISE&FLOORID=' + $('#drpFloor').val() + '&CurrentTime=' + daten;
     $.ajax({
         async: true,
         url: ka,
@@ -42,26 +640,19 @@ function LoadGridFloor() {
         dataType: 'json',
         success: function (data) {
             if (typeof (grid) != 'undefined' && grid != null) {
-                tableView = grid.get_masterTableView();
+                var tableView = grid.get_masterTableView();
                 tableView.set_dataSource(data);
                 tableView.dataBind();
-
                 if (data.length > 0) {
                     var Img = data[0].FLOORIMAGE;
-                    if (Img.length > 0)
-                        $('#imgPorter').attr("src", "" + Img + "");
-                    else
-                        $('#imgPorter').attr("src", "");
+                    if (Img.length > 0) $('#imgPorter').attr('src', '' + Img + '');
+                    else $('#imgPorter').attr('src', '');
+                } else {
+                    $('#imgPorter').attr('src', '/track/images/map/' + $('#drpFloor option:selected').text() + '.jpg');
                 }
-                else { $('#imgPorter').attr("src", "/track/images/map/" + $("#drpFloor option:selected").text() + ".jpg"); }
             }
-
-
         },
-        error: function (data) {
-
-        }
-
+        error: function () { }
     });
 }
 
@@ -71,521 +662,56 @@ function setFocus(Id) {
 
 function OnchangeMessage(ele) {
     var selectedValue = $(ele).val();
-    $("#TextMessage").css("display", ((selectedValue == "0") ? "inline-block" : "none"))
+    $('#TextMessage').css('display', (selectedValue == '0') ? 'inline-block' : 'none');
 }
+
 function MsgAll() {
     $('#TextMessage').val('');
     $('#MessageTo').text('ALL');
     ShowModalPopUp('ModalMessage');
-    setTimeout("setFocus('TextMessage');", 500);
+    setTimeout(function () { setFocus('TextMessage'); }, 500);
 }
 
-function OnBreakReason(ele) {
-    var selectedValue = $(ele).val();
-    BTime = selectedValue.split("_")[1]; $('#BreakTime').val(BTime);
-    $("#txtBreakReason").css("display", ((selectedValue == "0") ? "inline-block" : "none"))
-    $('#BreakTime').attr('readonly', ((selectedValue == "0") ? false : true));
-    setTimeout(function () { $("#BreakTime").focus(); }, 500);
-}
-function ModifyService(gridTrack, ServiceID) {
-    var grid = gridTrack.get_masterTableView();
-    grid.hideColumn(grid.getColumnByUniqueName("KITCHEN").get_element().cellIndex);
-    switch (ServiceID) {
-        case "1":
-            grid.hideColumn(grid.getColumnByUniqueName("KITCHEN").get_element().cellIndex);
-            break;
-        case "2":
-            grid.getColumnByUniqueName("KITCHEN").get_element().innerHTML = "KITCHEN";
-            grid.showColumn(grid.getColumnByUniqueName("KITCHEN").get_element().cellIndex);
-            break;
-        case "3":
-
-            grid.getColumnByUniqueName("KITCHEN").get_element().innerHTML = "CLEANING </BR> ZONE";
-            grid.showColumn(grid.getColumnByUniqueName("KITCHEN").get_element().cellIndex);
-            break;
-    }
-}
-function PorterBreak() {
-    var selValue = $("#drpBreakReason").val();
-
-    var Reason = (selValue == "0") ? $("#txtBreakReason").val() : $("#drpBreakReason option:selected").text();
-    var BTime = $('#BreakTime').val();
-    if (BTime.length == 0) {
-        $('#BreakTime').css('background-color', '#ff7171'); setTimeout(function () {
-            $('#BreakTime').css('background-color', 'white');
-            $('#BreakTime').focus();
-        }, 2500)
-    }
-    else if ((selValue == "0") && ($("#txtBreakReason").val().length == 0)) {
-        $('#txtBreakReason').css('background-color', '#ff7171'); setTimeout(function () {
-            $('#txtBreakReason').css('background-color', 'white');
-            $('#txtBreakReason').focus();
-        }, 2500)
-    }
-    else {
-
-        ShowModalPopUp('ModalLoading');
-        HideModalPopUp('ModalBreak');
-        $.ajax({
-            async: true,
-            url: Turl + "Process=BREAK&PORTERID=" + BPorterID + "&TAGID=" + BTagID + "&MINUTES=" + BTime + "&REASON=" + Reason,
-            type: 'POST',
-            data: 'pData',
-            dataType: 'json',
-            success: function (data) {
-                if (data[0].RESULT === 'TRUE') {
-                    HideModalPopUp('ModalLoading');
-                    ShowModalPopUp('ModalDone');
-                    setTimeout("HideModalPopUp('ModalDone')", 1500);
-                    LoadGrid();
-                }
-                else {
-                    $('#spErrormessage').text('NO MORE BREAKS FOR THIS PORTER.');
-                    HideModalPopUp('ModalLoading');
-                    ShowModalPopUp('ModalErrorMsg'); setTimeout("HideModalPopUp('ModalErrorMsg');", 2000);
-                }
-
-                BPorterID = ''; BTime = ''; BTagID = '';
-            },
-            error: function (data) {
-
-            }
-
-        });
-    }
-
-
-
-}
-function RowCreated(sender, args) {
-    args.get_item().get_cell('MESSAGE').onclick = function () {
-        var Name = args.get_item().getDataKeyValue("NAME"); TagID = args.get_item().getDataKeyValue("TAGID"); PtrId = args.get_item().getDataKeyValue("PORTERID");
-        $('#TextMessage').val('');
-        $('#search_TrackMsg')[0].sumo.selectItem(0);
-        $('#MessageTo').text(Name);
-        ShowModalPopUp('ModalMessage');
-        setTimeout("setFocus('TextMessage');", 500);
-
-    };
-    args.get_item().get_cell('RELEASE').onclick = function () {
-        var Req_Id = args.get_item().getDataKeyValue("REQUESTID"), PorterId = args.get_item().getDataKeyValue("PORTERID");
-        if (Req_Id > 0) {
-            if (confirm('Press OK if you are sure to release the porter?')) {
-                ShowModalPopUp('ModalLoading');
-
-                $.ajax({
-                    async: true,
-                    url: TrackUrl + "Process=RELEASEPORTER&PORTERID=" + PorterId + "&REQID=" + Req_Id,
-                    type: 'POST',
-                    data: 'pData',
-                    dataType: 'json',
-                    success: function (data) {
-                        if (data[0].RESULT === 'TRUE')
-                            LoadGrid();
-                        else {
-                            /*  $('#spErrormessage').text('NO MORE BREAKS FOR THIS PORTER.');
-                              ShowModalPopUp('ModalErrorMsg'); setTimeout("HideModalPopUp('ModalErrorMsg');", 2000); */
-                        }
-                        HideModalPopUp('ModalLoading');
-                    },
-                    error: function (data) {
-
-                    }
-
-                });
-            }
-        }
-    };
-    args.get_item().get_cell('ISUNAVAILABLE').onclick = function () {
-        var ECell = args.get_item().get_cell('ISUNAVAILABLE'), Value = $(ECell).html();
-        if (Value == "-")
-            return;
-        else {
-            ShowModalPopUp('ModalLoading');
-            var PorterId = args.get_item().getDataKeyValue("PORTERID");
-            $.ajax({
-                async: true,
-                url: TrackUrl + "Process=UNAVAILABLE&PORTERID=" + PorterId + "",
-                type: 'POST',
-                data: 'pData',
-                dataType: 'json',
-                success: function (data) {
-                    if (data[0].RESULT === 'TRUE')
-                        LoadGrid();
-                    else {
-                        /*  $('#spErrormessage').text('NO MORE BREAKS FOR THIS PORTER.');
-                          ShowModalPopUp('ModalErrorMsg'); setTimeout("HideModalPopUp('ModalErrorMsg');", 2000); */
-                    }
-                    HideModalPopUp('ModalLoading');
-                },
-                error: function (data) {
-
-                }
-
-            });
-        }
-    };
-    args.get_item().get_cell('BREAK').onclick = function () {
-        var ECell = args.get_item().get_cell('BREAK'), Value = $(ECell).html();
-        if (Value == "-")
-            return;
-        else {
-            ShowModalPopUp('ModalLoading');
-            var PorterId = args.get_item().getDataKeyValue("PORTERID");
-            $.ajax({
-                async: true,
-                url: TrackUrl + "Process=BREAK&PORTERID=" + PorterId + "",
-                type: 'POST',
-                data: 'pData',
-                dataType: 'json',
-                success: function (data) {
-                    if (data[0].RESULT === 'TRUE')
-                        LoadGrid();
-                    else {
-                        $('#spErrormessage').text('NO MORE BREAKS FOR THIS PORTER.');
-                        ShowModalPopUp('ModalErrorMsg'); setTimeout("HideModalPopUp('ModalErrorMsg');", 2000);
-                    }
-                    HideModalPopUp('ModalLoading');
-                },
-                error: function (data) {
-
-                }
-
-            });
-        }
-    };
-    args.get_item().get_cell('BUZZER').onclick = function () {
-        var Name = args.get_item().getDataKeyValue("NAME"); TagID = args.get_item().getDataKeyValue("MACID");
-
-        //    ShowModalPopUp('ModalDone');
-        if (confirm('Press OK if you are sure to send a buzzer?')) {
-            $.ajax({
-                async: true,
-                url: TrackUrl + "Process=BUZZER" + "&TAGID=" + TagID + "",
-                type: 'POST',
-                data: 'pData',
-                dataType: 'json',
-                success: function (data) {
-                    if (data[0].RESULT === 'TRUE') {
-                        //  setTimeout("HideModalPopUp('ModalDone');", 1000);
-                    }
-                },
-                error: function (data) {
-
-                }
-
-            });
-        }
-    };
-    args.get_item().get_cell('LOCATE').onclick = function () {
-        var LTagId = args.get_item().getDataKeyValue("TAGID"), PName = args.get_item().getDataKeyValue("NAME"), etime = args.get_item().getDataKeyValue("ENDTIME");
-        if (!args.get_item().getDataKeyValue("ISBREAK") || etime == 'ON-HOLD')
-            var wind = window.open('Popup.aspx?TagId=' + LTagId + "&Name=" + PName, 'TRACKING : #' + PName, 'directories=no,titlebar=yes,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no,width=1000,height=650');
-    };
-    args.get_item().get_cell('ENDSHIFT').onclick = function () {
-        var ECell = args.get_item().get_cell('ENDSHIFT'), Value = $(ECell).html();
-        if (Value == "ON-HOLD")
-            return;
-        else {
-            var TPId = args.get_item().getDataKeyValue("PORTERID");
-            if (confirm('Press ok if you are sure to end the shift.')) {
-                // alert(Turl);
-                //   ShowModalPopUp('ModalLoading');
-                $.ajax({
-                    async: true,
-                    url: TrackUrl + "Process=SHIFTEND" + "&PORTERID=" + TPId + "",
-                    type: 'POST',
-                    data: 'pData',
-                    dataType: 'json',
-                    success: function (data) {
-                        if (data[0].RESULT === 'TRUE') {
-                            //   ShowModalPopUp('ModalDone'); setTimeout("HideModalPopUp('ModalDone');", 1500);
-                        }
-                        else {
-                            //   $('#spErrormessage').text('ASSIGNED TASKS NOT YET COMPLETED.');
-                            //   ShowModalPopUp('ModalErrorMsg'); setTimeout("HideModalPopUp('ModalErrorMsg');", 2000);
-                        }
-                        //  HideModalPopUp('ModalLoading');
-                    },
-                    error: function (data) {
-
-                    }
-
-                });
-            }
-        }
-    };
-}
-function ShowMessage() {
-
-    $find('mpDone').show();
-    setTimeout("MsgDone();", 1000);
-}
-function DataBound(sender, args) {
-    var IsBreak = args.get_item().getDataKeyValue("ISBREAK"), cellBreak = args.get_item().get_cell('BREAK'),
-        IsUnAvail = args.get_item().getDataKeyValue("ISUNAVAILABLE"), cellUnAvail = args.get_item().get_cell('ISUNAVAILABLE'), IsReqId = args.get_item().getDataKeyValue("REQUESTID"), cellReleas = args.get_item().get_cell('RELEASE'),
-        cellBuzzer = args.get_item().get_cell('BUZZER'), cellLocate = args.get_item().get_cell('LOCATE'),
-        cellMessage = args.get_item().get_cell('MESSAGE'), EndHold = args.get_item().getDataKeyValue("ENDHOLD"),
-        cellEnd = args.get_item().get_cell('ENDSHIFT'), cellEndTime = args.get_item().get_cell('ENDTIME'),
-        cellStatus = args.get_item().get_cell('STATUS');
-    var TEndTime = args.get_item().getDataKeyValue("ENDTIME"), TPID = args.get_item().getDataKeyValue("PORTERID"),
-        TPName = args.get_item().getDataKeyValue("NAME"), full_name = args.get_item().get_cell('NAME'), Tsamezon = args.get_item().getDataKeyValue("SAMEZONE"), Status = args.get_item().getDataKeyValue("STATUS"),
-        imgEdit = $('<img src="Images/Edit.png" style="cursor:pointer;margin-left:10px;vertical-align:middle" >');
-    if ((TEndTime !== '-') && (TEndTime !== 'ON-HOLD')) {
-        $($(cellEndTime)).append($(imgEdit));
-        $(imgEdit).click(function () {
-            //alert("TEndTime , TPID , TPName  : " + TEndTime + " ,  " + TPID + " ,  " + TPName);
-            var Edt = new Date(), SHour = Edt.getHours(),
-                ETime = TEndTime.split(':')[0] + ':' + TEndTime.split(':')[1]; ETPorterID = TPID;
-            $('#PorName').text(TPName);
-            $('#txtReqTime').val(ETime);
-            ShowModalPopUp("ModalCancel");
-        });
-    }
-    $($(full_name)).css("color", (Tsamezon > 15 ? 'red' : 'black'));
-    /*
-        if (Status == 'ACTIVE' || Status == 'SHIFT ENDED') {
-        $(cellStatus).css("background-color", "red").css("color", "white").css("font-weight", "bold");
-    }
-    else if (Status == 'IN BREAK' || Status == 'AWAITING BREAK') {
-        $(cellStatus).css("background-color", "yellow").css("color", "black").css("font-weight", "bold");
-    }
-    else
-        $(cellStatus).css("background-color", "green").css("color", "white").css("font-weight", "bold");*/
-
-    if (EndHold == '1') {
-        $(cellEnd).html('ON-HOLD');
-        $(cellBreak).html('-').css("cursor", "text");
-    }
-    else {
-        $(cellEnd).html('<img src="Images/Close.png">');
-        $($(cellEnd).find('img')[0]).css("cursor", "pointer");
-
-    }
-
-    $(cellUnAvail).html(IsUnAvail ? '<img src="Images/Checked.png" width="20" height="20">' : '<img src="Images/Unchecked.png" width="20" height="20">');
-
-    $(cellReleas).html(IsReqId > 0 ? '<img src="../Images/release.png" >' : '<img src="../Images/empty.png" >');
-
-    if (IsBreak) {
-        $(cellBreak).html('<img src="Images/Checked.png" width="20" height="20">');
-        $(cellLocate).html((TEndTime != '-' && TEndTime != 'ON-HOLD') ? '<img src="../Images/empty.png" >' : '<img src="../Images/location.png" >');
-
-    }
-    else {
-        $(cellLocate).html('<img src="../Images/location.png" >');
-        $(cellBreak).html('<img src="Images/Unchecked.png" width="20" height="20">');
-    }
-    //$($(cellEndTime)).css("cursor", "pointer");
-    $($(cellReleas).find('img')[0]).css("cursor", "pointer");
-    $($(cellUnAvail).find('img')[0]).css("cursor", "pointer");
-    $($(cellBreak).find('img')[0]).css("cursor", "pointer");
-    $($(cellBuzzer).find('img')[0]).css("cursor", "pointer");
-    $($(cellMessage).find('img')[0]).css("cursor", "pointer");
-    $($(cellLocate).find('img')[0]).css("cursor", "pointer");
-}
 function BuzzerAll() {
-    ShowModalPopUp('ModalLoading');
+    setBusy(true);
     $.ajax({
         async: true,
-        url: Turl + "Process=BUZZERALL",
+        url: Turl + 'Process=BUZZERALL',
         type: 'POST',
         data: 'pData',
-        dataType: 'json',
-        success: function (data) {
-            if (data[0].RESULT === 'TRUE') {
-                ShowModalPopUp('ModalDone');
-                setTimeout("HideModalPopUp('ModalDone');", 2000);
-            }
-            HideModalPopUp('ModalLoading');
-        },
-        error: function (data) {
-
-        }
-
+        dataType: 'json'
+    }).done(function (d) {
+        if (isOk(d)) toast('Buzzer sent to all porters', 'success');
+    }).always(function () {
+        setBusy(false);
     });
 }
-
-
-function selectedText(drpSumo) {
-    var valSel = '';
-    $('#' + drpSumo + ' option:selected').each(function (i) {
-        valSel += $(this).text() + ',';
-    });
-
-
-    return valSel.replace('-- Select --,', '').replace(/.$/, "");
-}
-
-function OnChangeRemarks(ele, txtRemark) {
-
-    var val = $(ele).val(), eleID = $(ele).attr('id');
-
-    if (val.length > 1)
-        $(ele)[0].sumo.unSelectItem(0);
-    else if (val == '')
-        $(ele)[0].sumo.selectItem(0);
-
-
-
-    //$('#' + txtRemark).css('display', ((val !== 'Others') ? "none" : "inline-block"));
-    //if (val == 'Others')
-    //    setTimeout(function () { $('#' + txtRemark).focus(); }, 200);
-}
-
-function SendMessage() {
-    var Name = sessionStorage.getItem('NAME').toUpperCase(), MessageTo = $('#TextMessage').val();
-    //alert(MessageTo);
-    //if (MessageTo == '') { $('#TextMessage').focus(); return; }
-
-
-    var drpCReason = selectedText('search_TrackMsg') //$('#searchCR_CancelRemarks option:selected').text();
-    //alert(drpCReason);
-
-    var CReason = drpCReason + '_' + $('#TextMessage').val()
-    if (CReason.length > 0 && CReason !== '_') {
-
-        var Message = Name + '  : ' + CReason.replace(/\?/g, '^').replace(/\&/g, '~');
-        $.ajax({
-            async: true,
-            url: TrackUrl + "Process=" + 'SENDMESSAGE&MODE=INSERT' + "&DeviceId=" + TagID + "&MESSAGE= " + Message + "&UserId=" + sessionStorage.getItem('ID') + "&PorterId=" + PtrId + "&SERVICEID=" + encodeURIComponent(Encrypt(ServiceCode)),
-            type: 'POST',
-            data: 'pData',
-            dataType: 'json',
-            success: function (data) {
-                if (data[0].RESULT === 'TRUE') {
-                    HideModalPopUp('ModalMessage');
-                }
-            },
-            error: function (data) {
-
-            }
-
-        });
-    } else { $('#TextMessage').focus(); return; }
-}
-function MsgDone() {
-    $find('MPWait').hide();
-    setTimeout("hideMPDone();", 1000);
-}
-
-function ShowModalPopUp(ModalId) {
-    $('#' + ModalId).modal('show');
-    if (ModalId == 'ModalLoading') {
-        clearInterval(Reload);
-
-        //alert('Show :-' + ModalId);
-    }
-
-}
-function HideModalPopUp(ModalId) {
-    $('#' + ModalId).modal('hide');
-    if (ModalId == 'ModalLoading') {
-
-        //alert('Hide :-' + ModalId);
-        clearInterval(Reload);
-        Reload = window.setInterval(LoadGrid, 2000);
-    }
-}
-
-function Redirect(RedirectTo) {
-    window.location = RedirectTo;
-}
-
-function SaveEndTime() {
-    var EndTime = $.trim($('#txtReqTime').val());
-
-    if (EndTime.length > 0) {
-        //   ShowModalPopUp('ModalDone');
-        SetEndTime();
-    }
-    else
-        $('#txtReqTime').focus();
-}
-function SetEndTime() {
-    $.ajax({
-        async: true,
-        url: TrackUrl + "Process=SETENDTIME&PID=" + ETPorterID + "&ENDTIME=" + $('#txtReqTime').val(),
-        type: 'POST',
-        data: 'pData',
-        dataType: 'json',
-        success: function (data) {
-            HideModalPopUp('ModalCancel');
-            ShowPorter();
-            //  setTimeout("HideModalPopUp('ModalDone')", 1500);
-        },
-        error: function (data) {
-
-        }
-
-    });
-}
-
-
-
-function LoadPresetRemarks() {
-    $.ajax({
-        url: TrackUrl + "Process=PRESET&ACTION=GET&MSG=&GROUP=&ID=",
-        type: 'POST',
-        data: 'pData',
-        dataType: 'json',
-        success: function (data) {
-
-            var breakReason = $.grep(data, function (element, index) {
-                return element.GROUPNAME == "CREASON";
-            });
-
-
-            var dataReason = $.grep(data, function (element, index) {
-                return element.GROUPNAME == "MSG";
-            });
-
-            // alert(dataReason);
-
-            $("#drpBreakReason").empty();
-
-            $.each(breakReason, function (key, value) {
-                $("#drpBreakReason").append($("<option/>").val(value.ID + "_" + value.PRESET_TIME).text(value.MESSAGE));
-            });
-
-            $("#drpBreakReason").append($("<option />").val('0').text('OTHERS'));
-
-            /*
-            $("#drpPresetMessage").empty();
-            $.each(dataReason, function (key, value) {
-                $("#drpPresetMessage").append($("<option     />").val(value.ID).text(value.MESSAGE));
-            });
-            $("#drpPresetMessage").append($("<option     />").val('0').text('OTHERS')); */
-        },
-        error: function (data) {
-
-        }
-
-    });
-}
-
 
 function OnchangeFloor(ele) {
-    var selectedValue = $(ele).val();
-    // alert($("#drpFloor").val());
+    return $(ele).val();
 }
 
 function LoadFloor() {
     $.ajax({
         async: true,
-        url: hurl + "Service/Service.aspx?Process=GETFLOOR",
+        url: hurl + 'Service/Service.aspx?Process=GETFLOOR',
         type: 'POST',
         data: 'pData',
         dataType: 'json',
         success: function (data) {
             $('#drpFloor').find('option').remove().end();
             $.each(data, function (i, item) {
-                $("#drpFloor").append($("<option/>").val(data[i].FloorId).text(data[i].FloorName));
+                $('#drpFloor').append($('<option/>').val(data[i].FloorId).text(data[i].FloorName));
             });
-            //LoadFloorRecords();
         },
-        error: function (data) {
-
-        }
+        error: function () { }
     });
 }
+
+function Redirect(RedirectTo) {
+    window.location = RedirectTo;
+}
+
+$(function () {
+    if (typeof TrackGridId !== 'undefined') InitTrackPage();
+});

@@ -2,6 +2,8 @@
 var umRowsPerPage = 10;
 var umAllUsers = [];
 var umFilteredUsers = [];
+var umAllWards = [];
+var umAllKitchens = [];
 var umIsEditMode = false;
 var umEditUserId = null;
 var umDeleteUserId = null;
@@ -11,34 +13,20 @@ $(document).ready(function () {
 
     $searchInput.val('');
     $searchInput.attr('autocomplete', 'off');
-    $searchInput.attr('autofill', 'off');
-    $searchInput.attr('data-lpignore', 'true');
-    $searchInput.attr('data-form-type', 'other');
     $searchInput.attr('autocorrect', 'off');
     $searchInput.attr('autocapitalize', 'off');
     $searchInput.attr('spellcheck', 'false');
 
-    setTimeout(function () {
-        $searchInput.val('');
-    }, 10);
-
-    setTimeout(function () {
-        $searchInput.val('');
-    }, 50);
-
-    setTimeout(function () {
-        $searchInput.val('');
-    }, 100);
-
-    setTimeout(function () {
-        $searchInput.val('');
-    }, 500);
+    setTimeout(function () { $searchInput.val(''); }, 10);
+    setTimeout(function () { $searchInput.val(''); }, 50);
+    setTimeout(function () { $searchInput.val(''); }, 100);
+    setTimeout(function () { $searchInput.val(''); }, 500);
 
     $(window).on('load', function () {
         $searchInput.val('');
     });
 
-    $searchInput.on('focus', function () {
+    $searchInput.on('focus click', function () {
         var val = $(this).val();
         if (val && val !== '') {
             $(this).val('');
@@ -46,20 +34,12 @@ $(document).ready(function () {
         }
     });
 
-    $searchInput.on('input', function () {
+    $searchInput.on('input keyup', function () {
         var val = $(this).val();
         if (val && (val.toLowerCase().includes('admin') ||
             val === 'System Administrator' ||
             val === 'System' ||
             val === 'Administrator')) {
-            $(this).val('');
-            filterUsers();
-        }
-    });
-
-    $searchInput.on('click', function () {
-        var val = $(this).val();
-        if (val && val !== '') {
             $(this).val('');
             filterUsers();
         }
@@ -69,21 +49,6 @@ $(document).ready(function () {
         e.preventDefault();
         ShowToast('Pasting is not allowed in search', 'warning');
         $(this).val('');
-    });
-
-    $searchInput.on('keydown', function () {
-        $(this).data('user-typed', true);
-    });
-
-    $searchInput.on('keyup', function () {
-        var val = $(this).val();
-        if (val && (val.toLowerCase().includes('admin') ||
-            val === 'System Administrator' ||
-            val === 'System' ||
-            val === 'Administrator')) {
-            $(this).val('');
-            filterUsers();
-        }
     });
 
     var userName = sessionStorage.getItem('NAME') || '';
@@ -106,6 +71,42 @@ $(document).ready(function () {
     loadKitchens();
     loadUsers();
     loadNotifications();
+
+    $('#chkKitchenUser').off('change').on('change', function () {
+        var isKitchenUser = $(this).is(':checked');
+        toggleKitchenScopeVisibility(isKitchenUser, true);
+    });
+
+    $('#userKitchenScope').off('change').on('change', function () {
+        var kitchenId = $(this).val();
+        autoSelectWardsForKitchen(kitchenId);
+    });
+
+    $('#btnWardDropdown').off('click').on('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#wardDropdownMenu').slideToggle(150);
+    });
+
+    $(document).off('click.wardDD').on('click.wardDD', function (e) {
+        if (!$(e.target).closest('#wardMultiSelect').length) {
+            $('#wardDropdownMenu').slideUp(150);
+        }
+    });
+
+    $('#btnSelectAllWards').off('click').on('click', function (e) {
+        e.preventDefault();
+        setSelectedWardIds(umAllWards.map(function (w) { return String(w.Id); }));
+    });
+
+    $('#btnClearWards').off('click').on('click', function (e) {
+        e.preventDefault();
+        setSelectedWardIds([]);
+    });
+
+    $(document).off('change', '.ward-checkbox-input').on('change', '.ward-checkbox-input', function () {
+        updateWardDropdownLabel();
+    });
 
     $('#btnCreateUser').off('click').on('click', function (e) {
         e.preventDefault();
@@ -201,6 +202,7 @@ $(document).ready(function () {
 
     $(document).off('keydown').on('keydown', function (e) {
         if (e.key === 'Escape') {
+            $('#wardDropdownMenu').slideUp(150);
             if ($('#createUserModal').hasClass('active')) {
                 closeCreateUserModal();
                 resetCreateUserModal();
@@ -274,12 +276,182 @@ $(document).ready(function () {
     });
 });
 
+function toggleKitchenScopeVisibility(showKitchenScope, applyMappingWhenShown) {
+    if (showKitchenScope) {
+        $('#kitchenScopeGroup').show();
+        if (applyMappingWhenShown) {
+            var currentKitchen = $('#userKitchenScope').val();
+            if (currentKitchen && currentKitchen !== '0') {
+                autoSelectWardsForKitchen(currentKitchen);
+            }
+        }
+    } else {
+        $('#kitchenScopeGroup').hide();
+        $('#userKitchenScope').val('0');
+    }
+}
+
+function normalizeWardKey(text) {
+    return String(text || '')
+        .toLowerCase()
+        .replace(/\bward\b/g, '')
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
+}
+
+function autoSelectWardsForKitchen(kitchenId) {
+    var cleanKitchenId = kitchenId != null ? String(kitchenId).trim() : '';
+    if (!cleanKitchenId || cleanKitchenId === '0') {
+        setSelectedWardIds([]);
+        return;
+    }
+
+    var kitchen = (umAllKitchens || []).find(function (k) {
+        return String(k.Id != null ? k.Id : '').trim() === cleanKitchenId;
+    });
+
+    if (!kitchen) {
+        setSelectedWardIds([]);
+        return;
+    }
+
+    var rawWardList = String(
+        kitchen.WARDLIST != null ? kitchen.WARDLIST :
+            (kitchen.WardList != null ? kitchen.WardList :
+                (kitchen.WardIds != null ? kitchen.WardIds : ''))
+    ).trim();
+
+    if (!rawWardList || rawWardList === '0') {
+        setSelectedWardIds([]);
+        return;
+    }
+
+    var tokens = rawWardList
+        .split(',')
+        .map(function (t) { return String(t || '').trim(); })
+        .filter(function (t) { return t !== '' && t !== '0'; });
+
+    if (tokens.length === 0) {
+        setSelectedWardIds([]);
+        return;
+    }
+
+    var matchedIds = [];
+
+    (umAllWards || []).forEach(function (w) {
+        var wId = String(w.Id != null ? w.Id : '').trim();
+        if (!wId) return;
+
+        var wName = String(w.WardName != null ? w.WardName : (w.WARDNAME != null ? w.WARDNAME : '')).trim();
+        var wType = String(w.WardType != null ? w.WardType : (w.WARDTYPE != null ? w.WARDTYPE : '')).trim();
+        var wNameLower = wName.toLowerCase();
+        var wTypeLower = wType.toLowerCase();
+        var wNameNorm = typeof normalizeWardKey === 'function' ? normalizeWardKey(wName) : wNameLower.replace(/[^a-z0-9]/g, '');
+        var wTypeNorm = typeof normalizeWardKey === 'function' ? normalizeWardKey(wType) : wTypeLower.replace(/[^a-z0-9]/g, '');
+
+        var isMatch = tokens.some(function (tok) {
+            var tokLower = tok.toLowerCase();
+            var tokNorm = typeof normalizeWardKey === 'function' ? normalizeWardKey(tok) : tokLower.replace(/[^a-z0-9]/g, '');
+
+            if (wId === tok) return true;
+            if (wNameLower && (wNameLower === tokLower || wNameLower.indexOf(tokLower) > -1 || tokLower.indexOf(wNameLower) > -1)) return true;
+            if (wTypeLower && (wTypeLower === tokLower || wTypeLower.indexOf(tokLower) > -1 || tokLower.indexOf(wTypeLower) > -1)) return true;
+            if (tokNorm && (
+                (wNameNorm && (wNameNorm === tokNorm || wNameNorm.indexOf(tokNorm) > -1 || tokNorm.indexOf(wNameNorm) > -1)) ||
+                (wTypeNorm && (wTypeNorm === tokNorm || wTypeNorm.indexOf(tokNorm) > -1 || tokNorm.indexOf(wTypeNorm) > -1))
+            )) {
+                return true;
+            }
+            return false;
+        });
+
+        if (isMatch && matchedIds.indexOf(wId) === -1) {
+            matchedIds.push(wId);
+        }
+    });
+
+    setSelectedWardIds(matchedIds);
+}
+
+
+function renderWardCheckboxes(selectedIds) {
+    var selectedSet = new Set((selectedIds || []).map(function (id) {
+        return String(id).trim();
+    }));
+
+    var $container = $('#wardCheckboxList');
+    $container.empty();
+
+    if (!umAllWards || umAllWards.length === 0) {
+        $container.html('<div class="ward-empty-msg">No wards available</div>');
+        updateWardDropdownLabel();
+        return;
+    }
+
+    $.each(umAllWards, function (i, ward) {
+        var wId = String(ward.Id);
+        var wName = ward.WardName || ward.WARDNAME || ('Ward ' + wId);
+        var isChecked = selectedSet.has(wId);
+
+        var html =
+            '<label class="ward-checkbox-item">' +
+            '<input type="checkbox" class="ward-checkbox-input" value="' + escapeHtml(wId) + '"' + (isChecked ? ' checked' : '') + ' />' +
+            '<span>' + escapeHtml(wName) + '</span>' +
+            '</label>';
+
+        $container.append(html);
+    });
+
+    updateWardDropdownLabel();
+}
+
+function setSelectedWardIds(idsArray) {
+    var selectedSet = new Set((idsArray || []).map(function (id) {
+        return String(id).trim();
+    }));
+
+    $('.ward-checkbox-input').each(function () {
+        var val = String($(this).val()).trim();
+        $(this).prop('checked', selectedSet.has(val));
+    });
+
+    updateWardDropdownLabel();
+}
+
+function getSelectedWardIds() {
+    var ids = [];
+    $('.ward-checkbox-input:checked').each(function () {
+        var val = String($(this).val()).trim();
+        if (val && val !== '0') {
+            ids.push(val);
+        }
+    });
+    return ids;
+}
+
+function updateWardDropdownLabel() {
+    var checkedItems = [];
+    $('.ward-checkbox-input:checked').each(function () {
+        var labelText = $(this).closest('.ward-checkbox-item').find('span').text().trim();
+        if (labelText) checkedItems.push(labelText);
+    });
+
+    if (checkedItems.length === 0) {
+        $('#wardDropdownText').text('All Wards');
+    } else if (checkedItems.length <= 2) {
+        $('#wardDropdownText').text(checkedItems.join(', '));
+    } else {
+        $('#wardDropdownText').text(checkedItems.length + ' Wards Selected');
+    }
+}
+
 function openCreateUserModal() {
     $('#createUserModal').addClass('active');
     $('body').css('overflow', 'hidden');
 }
 
 function closeCreateUserModal() {
+    $('#wardDropdownMenu').hide();
     $('#createUserModal').removeClass('active');
     $('body').css('overflow', '');
     if (document.activeElement) {
@@ -293,12 +465,15 @@ function resetCreateUserModal() {
         form.reset();
     }
 
+    $('#wardDropdownMenu').hide();
     $('#userFullName').val('');
     $('#userEmail').val('');
     $('#userPassword').val('');
     $('#userRole').val('');
-    $('#userWardScope').val('0');
+    $('#chkKitchenUser').prop('checked', false);
     $('#userKitchenScope').val('0');
+    toggleKitchenScopeVisibility(false, false);
+    setSelectedWardIds([]);
     $('#chkActive').prop('checked', true);
 
     $('#createUserForm .form-input').removeClass('error');
@@ -308,8 +483,6 @@ function resetCreateUserModal() {
     $('#userPassword').attr('placeholder', 'Min 6 characters');
     $('#passwordLabel').text('PASSWORD');
     $('#passwordHint').text('Min 6 characters');
-
-    $('#kitchenLabel').text('KITCHEN SCOPE');
 
     $('#createUserBtn').html('<i class="fas fa-plus-circle"></i> <span id="createBtnText">Create User</span>');
     $('#modalIcon').attr('src', '../images/add-user.png').removeClass('edit-icon');
@@ -330,7 +503,7 @@ function loadRoles() {
             $select.html('<option value="">Select role</option>');
             if (response && response.length > 0) {
                 $.each(response, function (i, role) {
-                    $select.append('<option value="' + role.Id + '">' + role.RoleName + '</option>');
+                    $select.append('<option value="' + role.Id + '">' + escapeHtml(role.RoleName) + '</option>');
                 });
             }
         },
@@ -351,7 +524,7 @@ function loadFilterRoles() {
             $select.html('<option value="">All Roles</option>');
             if (response && response.length > 0) {
                 $.each(response, function (i, role) {
-                    $select.append('<option value="' + role.RoleName + '">' + role.RoleName + '</option>');
+                    $select.append('<option value="' + escapeHtml(role.RoleName) + '">' + escapeHtml(role.RoleName) + '</option>');
                 });
             }
         },
@@ -368,16 +541,12 @@ function loadWards() {
         type: "GET",
         dataType: "json",
         success: function (response) {
-            var $select = $('#userWardScope');
-            $select.html('<option value="0" selected>All Wards</option>');
-            if (response && response.length > 0) {
-                $.each(response, function (i, ward) {
-                    $select.append('<option value="' + ward.Id + '">' + ward.WardName + '</option>');
-                });
-            }
+            umAllWards = Array.isArray(response) ? response : [];
+            renderWardCheckboxes([]);
         },
         error: function (xhr, status, error) {
             console.error('Error loading wards:', error);
+            $('#wardCheckboxList').html('<div class="ward-empty-msg">Failed to load wards</div>');
         }
     });
 }
@@ -389,13 +558,12 @@ function loadKitchens() {
         type: "GET",
         dataType: "json",
         success: function (response) {
+            umAllKitchens = Array.isArray(response) ? response : [];
             var $select = $('#userKitchenScope');
             $select.html('<option value="0" selected>All Kitchens</option>');
-            if (response && response.length > 0) {
-                $.each(response, function (i, kitchen) {
-                    $select.append('<option value="' + kitchen.Id + '">' + kitchen.KitchenName + '</option>');
-                });
-            }
+            $.each(umAllKitchens, function (i, kitchen) {
+                $select.append('<option value="' + kitchen.Id + '">' + escapeHtml(kitchen.KitchenName) + '</option>');
+            });
         },
         error: function (xhr, status, error) {
             console.error('Error loading kitchens:', error);
@@ -492,9 +660,8 @@ function renderTable() {
         var roleIcon = getRoleIcon(role);
         var statusClass = status === 'Active' ? 'active' : 'inactive';
 
-        // Show delete button only if user is Active
         var deleteButton = status === 'Active'
-            ? '<button class="action-btn delete-btn" data-userid="' + userId + '" title="Deactivate User"><img src="../images/delete-icon.png" alt="Deactivate" /></button>'
+            ? '<button type="button" class="action-btn delete-btn" data-userid="' + userId + '" title="Deactivate User"><img src="../images/delete-icon.png" alt="Deactivate" /></button>'
             : '';
 
         var row = `
@@ -512,7 +679,7 @@ function renderTable() {
                 <td><span class="status-badge ${statusClass}">${status}</span></td>
                 <td>
                     <div class="action-buttons">
-                        <button class="action-btn edit-btn" data-userid="${userId}" title="Edit User">
+                        <button type="button" class="action-btn edit-btn" data-userid="${userId}" title="Edit User">
                             <img src="../images/edit-icon.png" alt="Edit" />
                         </button>
                         ${deleteButton}
@@ -539,7 +706,7 @@ function updatePaginationInfo(total) {
     controls.find('.page-btn:not(#prevPage):not(#nextPage)').remove();
 
     for (var i = 1; i <= totalPages; i++) {
-        var btn = $('<button class="page-btn' + (i === umCurrentPage ? ' active' : '') + '" data-page="' + i + '">' + i + '</button>');
+        var btn = $('<button type="button" class="page-btn' + (i === umCurrentPage ? ' active' : '') + '" data-page="' + i + '">' + i + '</button>');
         btn.on('click', function () {
             umCurrentPage = parseInt($(this).data('page'));
             renderTable();
@@ -582,8 +749,9 @@ function createUser() {
     var email = $('#userEmail').val().trim();
     var password = $('#userPassword').val().trim();
     var roleId = $('#userRole').val();
-    var wardId = $('#userWardScope').val();
-    var kitchenId = $('#userKitchenScope').val();
+    var isKitchenUser = $('#chkKitchenUser').is(':checked');
+    var kitchenId = isKitchenUser ? $('#userKitchenScope').val() : '0';
+    var selectedWards = getSelectedWardIds();
     var isActive = $('#chkActive').is(':checked') ? '1' : '0';
 
     var isValid = true;
@@ -632,8 +800,8 @@ function createUser() {
 
     $('#createUserBtn').html('<i class="fas fa-spinner fa-spin"></i> Creating...').prop('disabled', true);
 
-    var wardIdsStr = wardId === '0' ? '' : wardId;
-    var kitchenIdsStr = kitchenId === '0' ? '' : kitchenId;
+    var wardIdsStr = selectedWards.length > 0 ? selectedWards.join(',') : '0';
+    var kitchenIdsStr = (kitchenId && kitchenId !== '0') ? kitchenId : '0';
 
     var url = hurl + "Service/Service.aspx?Process=" +
         encodeURIComponent(Encrypt("CREATE")) +
@@ -689,31 +857,35 @@ function editUser(userId) {
     var name = user.UserName || '';
     var email = user.EmailId || '';
     var roleId = user.RoleId || '';
-    var wardIds = user.WardIds || '0';
-    var kitchenIds = user.KitchenIds || '0';
+    var rawWardIds = String(user.WardIds || '').trim();
+    var rawKitchenIds = String(user.KitchenIds || '').trim();
     var isActive = user.IsActive == 1;
     var password = user.Password || '';
 
-    // Populate form fields
     $('#userFullName').val(name);
     $('#userEmail').val(email);
     $('#userRole').val(roleId);
-    $('#userWardScope').val(wardIds);
-    $('#userKitchenScope').val(kitchenIds);
+
+    var hasKitchen = rawKitchenIds !== '' && rawKitchenIds !== '0';
+    $('#chkKitchenUser').prop('checked', hasKitchen);
+    toggleKitchenScopeVisibility(hasKitchen, false);
+    $('#userKitchenScope').val(hasKitchen ? rawKitchenIds.split(',')[0].trim() : '0');
+
+    var wardList = (rawWardIds !== '' && rawWardIds !== '0')
+        ? rawWardIds.split(',').map(function (w) { return w.trim(); }).filter(Boolean)
+        : [];
+    setSelectedWardIds(wardList);
+
     $('#chkActive').prop('checked', isActive);
 
     if (password) {
-        var maskedPassword = '••••••••';
-        $('#userPassword').val(maskedPassword);
-        $('#userPassword').attr('placeholder', '');
+        $('#userPassword').val('••••••••').attr('placeholder', '');
     } else {
         $('#userPassword').val('').attr('placeholder', 'No password set');
     }
 
     $('#passwordLabel').text('NEW PASSWORD (LEAVE BLANK TO KEEP)');
     $('#passwordHint').text('Leave blank to keep current password');
-
-    $('#kitchenLabel').html('KITCHEN SCOPE <span class="important-text">(IMPORTANT FOR THIS ROLE)</span>');
 
     $('#createUserBtn').html('<i class="fas fa-save"></i> <span id="createBtnText">Save Changes</span>');
     $('#modalIcon').attr('src', '../images/edit-icon.png').addClass('edit-icon');
@@ -727,8 +899,9 @@ function updateUser(userId) {
     var email = $('#userEmail').val().trim();
     var password = $('#userPassword').val().trim();
     var roleId = $('#userRole').val();
-    var wardId = $('#userWardScope').val();
-    var kitchenId = $('#userKitchenScope').val();
+    var isKitchenUser = $('#chkKitchenUser').is(':checked');
+    var kitchenId = isKitchenUser ? $('#userKitchenScope').val() : '0';
+    var selectedWards = getSelectedWardIds();
     var isActive = $('#chkActive').is(':checked') ? '1' : '0';
 
     var isValid = true;
@@ -769,8 +942,8 @@ function updateUser(userId) {
 
     $('#createUserBtn').html('<i class="fas fa-spinner fa-spin"></i> Updating...').prop('disabled', true);
 
-    var wardIdsStr = wardId === '0' ? '' : wardId;
-    var kitchenIdsStr = kitchenId === '0' ? '' : kitchenId;
+    var wardIdsStr = selectedWards.length > 0 ? selectedWards.join(',') : '0';
+    var kitchenIdsStr = (kitchenId && kitchenId !== '0') ? kitchenId : '0';
 
     var url = hurl + "Service/Service.aspx?Process=" +
         encodeURIComponent(Encrypt("UPDATE")) +
@@ -839,8 +1012,7 @@ function deleteUser(userId) {
         return;
     }
 
-    var name = user.UserName || '';
-    openDeleteModal(userId, name);
+    openDeleteModal(userId, user.UserName || '');
 }
 
 function confirmDeleteUser(userId) {
@@ -882,16 +1054,11 @@ function confirmDeleteUser(userId) {
 
 function getNotificationIcon(type) {
     type = (type || '').toLowerCase();
-
     switch (type) {
-        case "error":
-            return "../images/notification/warning.png";
-        case "info":
-            return "../images/notification/shield.png";
-        case "success":
-            return "../images/notification/thumbs-up.png";
-        default:
-            return "../images/notification/bell-icon.png";
+        case "error": return "../images/notification/warning.png";
+        case "info": return "../images/notification/shield.png";
+        case "success": return "../images/notification/thumbs-up.png";
+        default: return "../images/notification/bell-icon.png";
     }
 }
 
@@ -919,6 +1086,7 @@ function loadNotifications() {
         }
     });
 }
+
 function renderNotifications(notifications) {
     var html = '';
     var unreadCount = 0;
@@ -926,13 +1094,10 @@ function renderNotifications(notifications) {
     if (notifications && notifications.length > 0) {
         $.each(notifications, function (i, item) {
             var isRead = item.IS_READ === true || item.IS_READ === 1;
-
-            if (!isRead)
-                unreadCount++;
+            if (!isRead) unreadCount++;
 
             var iconClass = (item.NOTIFICATION_TYPE || 'info').toLowerCase();
             var icon = getNotificationIcon(iconClass);
-
             var notificationId = item.NOTIFICATION_ID || item.ID || i;
 
             html +=
@@ -977,7 +1142,7 @@ function markNotificationAsRead(NotificationID) {
         url: url,
         type: "GET",
         dataType: "json",
-        success: function (res) {
+        success: function () {
             getUnreadCount();
         },
         error: function (xhr, status, error) {
@@ -1018,6 +1183,7 @@ function getUnreadCount() {
         }
     });
 }
+
 function markAllNotificationsAsRead() {
     var roleId = getOrderDashRoleId();
     var url = hurl + "Service/Service.aspx?Process=" +
@@ -1028,7 +1194,7 @@ function markAllNotificationsAsRead() {
         url: url,
         type: "GET",
         dataType: "json",
-        success: function (res) {
+        success: function () {
             loadNotifications();
             ShowToast('All notifications marked as read');
         },
@@ -1047,7 +1213,6 @@ function getRoleClass(role) {
         'color-16', 'color-17', 'color-18', 'color-19', 'color-20',
         'color-21', 'color-22', 'color-23', 'color-24', 'color-25'
     ];
-
     var index = getRoleColorIndex(role);
     return colors[index % colors.length];
 }
@@ -1058,7 +1223,7 @@ function getRoleIcon(role) {
 
 function getRoleColorIndex(role) {
     var hash = 0;
-    var cleanRole = role.toLowerCase().trim();
+    var cleanRole = String(role || '').toLowerCase().trim();
     for (var i = 0; i < cleanRole.length; i++) {
         hash = cleanRole.charCodeAt(i) + ((hash << 5) - hash);
     }
@@ -1091,7 +1256,6 @@ function escapeHtml(value) {
 
 function ShowToast(message, type) {
     type = type || 'success';
-
     var toast = $('#dashToastNotification');
 
     if (toast.length === 0) {
@@ -1099,7 +1263,7 @@ function ShowToast(message, type) {
             '<div class="dash-toast-notification" id="dashToastNotification">' +
             '<i class="fas fa-check-circle"></i>' +
             '<span id="dashToastMessage"></span>' +
-            '<button class="toast-close" onclick="HideDashToast();">&times;</button>' +
+            '<button type="button" class="toast-close" onclick="HideDashToast();">&times;</button>' +
             '</div>'
         );
         toast = $('#dashToastNotification');

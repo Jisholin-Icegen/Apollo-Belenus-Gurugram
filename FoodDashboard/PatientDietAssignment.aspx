@@ -30,8 +30,8 @@
                 olddatetime = '', prebook = '', TimerHome, ToUpdate = false,
                 FPatientName = '', TPatientName = '', MRDPatientName = '', GCancelReason, GFinishReason, GTagID, CurrentDStatus, GReqID, GPorterID, IsEdit, GMIndex = '0', GExtn = '', ReqDate = '', ReqTime = '', ReqCat = '0', RFromID = '0', RToID = '0', RPreBook = '0',
                 Efrom, ETo, ECategory, EDate, EPatient, Remarks, AReqID, APorter1, APorter2, ADept, Isclear = false, PorterID1 = ''; PorterName1 = ''; PorterID = ''; PorterName = '', PORTERGROUP = '', ISMULTIPORTER = 'NO', IsReturn = 'NO',
-                MAReqID = '', MADept = '', MACount = 60, MANReqID = '', MANCount = 60, MANPorterID = '', MANPorterName = '', GPatientName = '', GFrom = '', GStatus = '2', GOMI = '0', GUser = '', ATReqNB = '',
-                IsMRD = 'NO';
+                    MAReqID = '', MADept = '', MACount = 60, MANReqID = '', MANCount = 60, MANPorterID = '', MANPorterName = '', GPatientName = '', GFrom = '', GStatus = '2', GOMI = '0', GUser = '', ATReqNB = '',
+                    IsMRD = 'NO';
             var PorterCurTasks = '', PendingTasks = '', ATPorterID = '', ATPorterName = '', ATStatus = '', ATReqNB = '';
             var EUserID = '', EUserName = '', ERoleID = '', EDefaultLocation = '', Erolename = '', EIsActive = '', ERoleName = '', ENearByZoneArr = '', ENearByZoneIDs = '', EMId = '';
             var grid, gridMasterTable, pageSize = 15, pageIndex = 0;
@@ -263,102 +263,122 @@
                                     <ul>
                                         <li>
                                             <a href="../Index/Index.aspx">
-                                                <span><img src="../images/home.png" alt="Home"></span> Home
+                                                <span>
+                                                    <img src="../images/home.png" alt="Home"></span> Home
                                             </a>
                                         </li>
                                         <li style="display: none">
                                             <a href="dashboard.html">
-                                                <span><img src="../images/dashboard.png" alt="Dashboard"></span> Dashboard
+                                                <span>
+                                                    <img src="../images/dashboard.png" alt="Dashboard"></span> Dashboard
                                             </a>
                                         </li>
                                         <li>
                                             <a href="#" onclick="redirectFloorwiseTrac()">
-                                                <span><img src="../images/world-map.png" alt="Map"></span> Map
+                                                <span>
+                                                    <img src="../images/world-map.png" alt="Map"></span> Map
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Track/TrackNew.aspx">
-                                                <span><img src="../images/doc.png" alt="Track"></span> Track
+                                                <span>
+                                                    <img src="../images/doc.png" alt="Track"></span> Track
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Reports/Report.aspx">
-                                                <span><img src="../images/clipboard.png" alt="Reports"></span> Reports
+                                                <span>
+                                                    <img src="../images/clipboard.png" alt="Reports"></span> Reports
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Planner/Planner.aspx">
-                                                <span><img src="../images/spiral-calendar.png" alt="Planner"></span> Planner
+                                                <span>
+                                                    <img src="../images/spiral-calendar.png" alt="Planner"></span> Planner
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Category.aspx">
-                                                <span><img src="../images/category-master.png" alt="Task Types"></span> Task Types
+                                                <span>
+                                                    <img src="../images/category-master.png" alt="Task Types"></span> Task Types
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Porter.aspx">
-                                                <span><img src="../images/porter-master.png" alt="Porter Master"></span> Porter Master
+                                                <span>
+                                                    <img src="../images/porter-master.png" alt="Porter Master"></span> Porter Master
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Users.aspx">
-                                                <span><img src="../images/porter-master.png" alt="User Master"></span> User Master
+                                                <span>
+                                                    <img src="../images/porter-master.png" alt="User Master"></span> User Master
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Equipment.aspx">
-                                                <span><img src="../images/Equipment.png" alt="Equipment Master"></span> Equipment Master
+                                                <span>
+                                                    <img src="../images/Equipment.png" alt="Equipment Master"></span> Equipment Master
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Locations.aspx">
-                                                <span><img src="../images/location.png" alt="Location Master"></span> Location Master
+                                                <span>
+                                                    <img src="../images/location.png" alt="Location Master"></span> Location Master
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Department.aspx">
-                                                <span><img src="../images/location.png" alt="Department Master"></span> Department Master
+                                                <span>
+                                                    <img src="../images/location.png" alt="Department Master"></span> Department Master
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/PerformLogs.aspx">
-                                                <span><img src="../images/priority.png" alt="Perform Logs"></span> P3rform Logs
+                                                <span>
+                                                    <img src="../images/priority.png" alt="Perform Logs"></span> P3rform Logs
                                             </a>
                                         </li>
                                         <li>
                                             <a onclick="javascript:Bulk();" href="#">
-                                                <span><img src="../images/upload-task.png" alt="Upload Tasks"></span> Upload Tasks
+                                                <span>
+                                                    <img src="../images/upload-task.png" alt="Upload Tasks"></span> Upload Tasks
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Group.aspx">
-                                                <span><img src="../images/group-master.png" alt="Group Master"></span> Group Master
+                                                <span>
+                                                    <img src="../images/group-master.png" alt="Group Master"></span> Group Master
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../Master/Remarks.aspx">
-                                                <span><img src="../images/memo.png" alt="Remarks Master"></span> Remarks Master
+                                                <span>
+                                                    <img src="../images/memo.png" alt="Remarks Master"></span> Remarks Master
                                             </a>
                                         </li>
                                         <li class="current-menu-item">
                                             <a href="../FoodDashboard/PatientDietAssignment.aspx">
-                                                <span><img src="../images/PATIENTS.png" alt="Patient"></span> Patient
+                                                <span>
+                                                    <img src="../images/PATIENTS.png" alt="Patient"></span> Patient
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../FoodDashboard/DietTypeManagement.aspx">
-                                                <span><img src="../images/DIETS.png" alt="Diet Types"></span> Diet Types
+                                                <span>
+                                                    <img src="../images/DIETS.png" alt="Diet Types"></span> Diet Types
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../FoodDashboard/MenuMaster.aspx">
-                                                <span><img src="../images/MENUS.png" alt="Menu Master"></span> MenuMaster
+                                                <span>
+                                                    <img src="../images/MENUS.png" alt="Menu Master"></span> MenuMaster
                                             </a>
                                         </li>
                                         <li>
                                             <a href="../FoodDashboard/Kitchen.aspx">
-                                                <span><img src="../images/KITCHENS.png" alt="Kitchen"></span> Kitchen
+                                                <span>
+                                                    <img src="../images/KITCHENS.png" alt="Kitchen"></span> Kitchen
                                             </a>
                                         </li>
                                     </ul>
@@ -551,6 +571,7 @@
                                         <th>Patient</th>
                                         <th>Ward</th>
                                         <th>Country</th>
+                                        <th>Nationality</th>
                                         <th>Isolation</th>
                                         <th>Doctor</th>
                                         <th>Current Diet</th>
@@ -676,6 +697,10 @@
                                 </select>
                             </div>
                             <div class="admit-field">
+                                <label for="txtNationality">Nationality</label>
+                                <input type="text" id="txtNationality" placeholder="e.g.American" />
+                            </div>
+                            <div class="admit-field">
                                 <label for="chkIsActive">ISACTIVE</label>
                                 <div class="status-switch-box">
                                     <label class="switch">
@@ -757,7 +782,7 @@
                             </div>
                             <div>
                                 <div id="popupPatientName" class="popup-patient-name"></div>
-                                <div class="popup-room-doctor">Room <span id="popupRoomNo"></span> · Under Dr.<span id="popupDoctor"></span></div>
+                                <div class="popup-room-doctor">Room <span id="popupRoomNo"></span>· Under Dr.<span id="popupDoctor"></span></div>
                                 <div class="popup-room-doctor popup-meta-sub">
                                     MRN: <b id="popupMRN">-</b> · Passport: <b id="popupPassportNo">-</b> · DOB: <b id="popupDOB">-</b> · Age: <b id="popupAge">-</b>
                                 </div>

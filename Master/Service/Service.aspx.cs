@@ -85,6 +85,14 @@ public partial class Service : System.Web.UI.Page
         return ds;
     }
 
+    private DataSet GetDepartmentsForRole()
+    {
+        DataSet ds = new DataSet();
+        DataTable dt = DataAccess.GetActiveDepartments();
+        ds.Tables.Add(dt);
+        return ds;
+    }
+
     protected void DeleteEquipment(string name)
     {
         Response.Clear();
@@ -231,6 +239,9 @@ public partial class Service : System.Web.UI.Page
                 break;
             case "DeleteEquipment":
                 DeleteEquipment(Request["name"] ?? "");
+                break;
+            case "GETDEPARTMENTS":
+                data = GetDepartmentsForRole();
                 break;
             case "UPDATLOCATIONS":
                 string encZoneName = Request.QueryString["ZoneName"] ?? "";
@@ -1624,6 +1635,7 @@ public partial class Service : System.Web.UI.Page
     {
         string CategoryName = (!string.IsNullOrEmpty(Request.QueryString["CATEGORYNAME"]) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["CATEGORYNAME"]) : ""),
                DepartmentId = (!string.IsNullOrEmpty(Request.QueryString["DEPARTMENTID"]) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["DEPARTMENTID"]) : ""),
+               CatPriority = (!string.IsNullOrEmpty(Request.QueryString["CATPRIORITY"]) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["CATPRIORITY"]) : ""),
                ThresholdForStartTime = (!string.IsNullOrEmpty(Request.QueryString["THRESHOLDFORSTARTTIME"]) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["THRESHOLDFORSTARTTIME"]) : ""),
                ThresholdForEndTime = (!string.IsNullOrEmpty(Request.QueryString["THRESHOLDFORENDTIME"]) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["THRESHOLDFORENDTIME"]) : ""),
                Orderwise = (!string.IsNullOrEmpty(Request.QueryString["ORDERWISE"]) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["ORDERWISE"]) : ""),
@@ -1669,7 +1681,7 @@ public partial class Service : System.Web.UI.Page
                 TaskTypeId, HistUrl, Dial50Url, ComplaintContact,
                 ShortName, Image, CategoryDescription, DescriptionDetails, AdditionalUrl,
                 Title, Description, IsSignRequired, IsPhotoRequired,
-                IsTwoPorterTask, IsActive, Action, ID, ServiceID);
+                IsTwoPorterTask, IsActive, Action, ID, ServiceID, CatPriority);
 
             string Result = "FALSE";
             string Message = "";
@@ -1698,7 +1710,6 @@ public partial class Service : System.Web.UI.Page
         DS.Tables.Add(table);
         return DS;
     }
-
 
 
     private DataSet DeleteUser(string encUsername)

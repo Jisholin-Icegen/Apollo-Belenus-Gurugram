@@ -245,6 +245,8 @@
                                             <img src="../images/TrayVerification.png" alt="Tray Verification"></span> Tray Verification</a></li>
                                         <li><a href="../FoodDashboard/MealOrderList.aspx"><span>
                                             <img src="../images/MealOrderList.png" alt="Meal Order List"></span> Meal Order List</a></li>
+                                        <li><a href="../FoodDashboard/WardMaster.aspx"><span>
+                                            <img src="../images/hospital-ward.png" alt="Ward Master"></span> Ward Master</a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -399,7 +401,7 @@
 
                         <div id="tabRoles" class="tab-pane active">
 
-                            <div class="top-bar" style="margin-top: 45px;">
+                            <div class="top-bar" style="margin-top: 28px;">
                                 <div class="top-bar-left">
                                     <h1>
                                         <span class="icon-wrapper">
@@ -427,19 +429,19 @@
                                     </p>
                                 </div>
                                 <div class="top-bar-right">
-                                    <button class="btn-create-role" id="btnCreateRole">
+                                    <button type="button" class="btn-create-role" id="btnCreateRole">
                                         <img src="../images/add-user.png" alt="Create Role" class="generate-icon" />
                                         Create Role
                                     </button>
                                     <button type="button" class="btn-refresh" id="btnRefresh" title="Refresh">
                                         <img src="../images/refresh-icon.png" alt="Refresh" class="refresh-icon" />
-                                        <span style="font-weight: 600;">Refresh</span>
+                                        <span class="refresh-text">Refresh</span>
                                     </button>
                                     <div class="notification-wrapper">
                                         <div class="notification-dropdown" id="notificationDropdown">
                                             <div class="notification-header">
                                                 <h6>Notifications</h6>
-                                                <button class="mark-all-read" id="markAllRead">
+                                                <button type="button" class="mark-all-read" id="markAllRead">
                                                     <img src="../images/check-double-icon.png" alt="Mark all as read" class="check-icon" />
                                                     Mark all as read
                                                 </button>
@@ -474,6 +476,7 @@
                                     <thead>
                                         <tr>
                                             <th>Role Name</th>
+                                            <th>Departments</th>
                                             <th>Permissions</th>
                                             <th>Status</th>
                                             <th>Actions</th>
@@ -481,7 +484,7 @@
                                     </thead>
                                     <tbody id="tblRolesBody">
                                         <tr>
-                                            <td colspan="4" style="text-align: center; padding: 30px; color: #888;">
+                                            <td colspan="5" style="text-align: center; padding: 30px; color: #888;">
                                                 <i class="fas fa-spinner fa-spin"></i>Loading roles...
                                             </td>
                                         </tr>
@@ -493,7 +496,7 @@
 
                         <div id="tabTenant" class="tab-pane">
 
-                            <div class="top-bar" style="margin-top: 45px;">
+                            <div class="top-bar" style="margin-top: 28px;">
                                 <div class="top-bar-left">
                                     <h1>
                                         <span class="icon-wrapper">
@@ -509,7 +512,7 @@
                                 <div class="top-bar-right">
                                     <button type="button" class="btn-refresh" id="btnRefreshTenant" title="Refresh">
                                         <img src="../images/refresh-icon.png" alt="Refresh" class="refresh-icon" />
-                                        <span style="font-weight: 600;">Refresh</span>
+                                        <span class="refresh-text">Refresh</span>
                                     </button>
                                 </div>
                             </div>
@@ -564,7 +567,7 @@
                         <img src="../images/roles-icon.png" alt="Create Role" class="modal-icon" id="modalIcon" />
                         <span id="modalTitleText">Create Role</span>
                     </h2>
-                    <button class="modal-close-btn" id="closeRoleModalBtn">&times;</button>
+                    <button type="button" class="modal-close-btn" id="closeRoleModalBtn">&times;</button>
                 </div>
 
                 <div class="modal-body">
@@ -574,6 +577,25 @@
                             <div class="input-wrapper">
                                 <i class="fas fa-user-tag input-icon"></i>
                                 <input type="text" class="form-input" id="roleName" placeholder="e.g. Kitchen Manager" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">DEPARTMENTS</label>
+                            <div class="dept-multiselect" id="deptMultiSelect">
+                                <button type="button" class="dept-dropdown-btn" id="btnDeptDropdown">
+                                    <span id="deptDropdownText">Select Departments</span>
+                                    <img src="../images/dropdown-arrow.png" alt="▼" class="dept-chevron" />
+                                </button>
+                                <div class="dept-dropdown-menu" id="deptDropdownMenu">
+                                    <div class="dept-dd-toolbar">
+                                        <button type="button" class="dept-mini-btn" id="btnSelectAllDepts">Select All</button>
+                                        <button type="button" class="dept-mini-btn" id="btnClearDepts">Clear</button>
+                                    </div>
+                                    <div class="dept-dd-options" id="deptCheckboxList">
+                                        <div class="dept-empty-msg">Loading departments...</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -612,7 +634,7 @@
         <div class="dash-toast-notification" id="dashToastNotification">
             <i class="fas fa-check-circle"></i>
             <span id="dashToastMessage">Role created successfully!</span>
-            <button class="toast-close" onclick="HideDashToast();">&times;</button>
+            <button type="button" class="toast-close" onclick="HideDashToast();">&times;</button>
         </div>
 
         <script src="../js/style.js"></script>

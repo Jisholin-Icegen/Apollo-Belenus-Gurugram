@@ -771,3 +771,75 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 //     jQuery(this).text(jQuery(this).text() == "English" ? "Thai": "English");
 //     jQuery(this).toggleClass('btn-toggle')
 // })
+
+$(function () {
+    function detectAppRoot() {
+        var scripts = document.getElementsByTagName("script");
+        for (var i = scripts.length - 1; i >= 0; i--) {
+            var src = scripts[i].getAttribute("src") || "";
+            if (/(?:^|\/)js\/style\.js(?:\?.*)?$/i.test(src)) {
+                var prefix = src.split("?")[0].replace(/(?:^|\/)js\/style\.js$/i, "");
+                if (!prefix) return "./";
+                return prefix.charAt(prefix.length - 1) === "/" ? prefix : prefix + "/";
+            }
+        }
+        return "./";
+    }
+
+    var root = detectAppRoot();
+
+    function resolveAssetUrl(rawUrl) {
+        if (!rawUrl) return "";
+        if (/^https?:\/\//i.test(rawUrl) || rawUrl.charAt(0) === "/") return rawUrl;
+        return root + rawUrl.replace(/^(\.\.\/)+/, "");
+    }
+
+    function store(key, value) {
+        try {
+            if (value) sessionStorage.setItem(key, value);
+            else sessionStorage.removeItem(key);
+        } catch (e) { }
+    }
+
+    function read(key) {
+        try { return sessionStorage.getItem(key) || ""; } catch (e) { return ""; }
+    }
+
+    function paintHospital(d) {
+        if (!d) return;
+        var name = d.name || "";
+        var address = d.address || "";
+        var logo = resolveAssetUrl(d.logoUrl || "");
+        var $img = $(".hospital-img img");
+
+        if (name) $(".hospital-title h6").text(name);
+        $(".hospital-title p").text(address);
+
+        if (logo) {
+            $img.off("error.hosp").on("error.hosp", function () {
+                $(this).css("visibility", "hidden");
+            }).attr("src", logo).attr("alt", name).css("visibility", "visible");
+        } else {
+            $img.removeAttr("src").css("visibility", "hidden");
+        }
+    }
+
+    paintHospital({
+        name: read("HOSPITAL_NAME"),
+        address: read("HOSPITAL_ADDRESS"),
+        logoUrl: read("HOSPITAL_LOGO")
+    });
+
+    $.ajax({
+        url: root + "GetHospitalInfo.ashx",
+        type: "GET",
+        dataType: "json",
+        cache: false
+    }).done(function (d) {
+        if (!d) return;
+        store("HOSPITAL_NAME", d.name);
+        store("HOSPITAL_ADDRESS", d.address);
+        store("HOSPITAL_LOGO", d.logoUrl);
+        paintHospital(d);
+    });
+});

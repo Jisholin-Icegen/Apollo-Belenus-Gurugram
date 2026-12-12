@@ -2,16 +2,7 @@
     Source = '', Dest = '', User = '', Cat = '', AStatus = '', CancelReqId = '', EStatus = '', Intervl = 0, EReqId = '', ReqArr = ["tdReqPending", "tdReqAssigned", "tdReqInProc", "tdReqCompleted", "tdReqCancelled", "tdPreBook"],
     CurPendProcess = '', AReqId = '', MReqId = '', IsChecked = false, Port = '', Name = "", RequestType = '', CurrentCancelStatus = '';
 
-var arrRoles = ['2_SUPERVISOR', '3_NURSE']; // '1_APPUSER', 
-
-//function LoaddrRoles() {
-
-//    $('#search_RoleName').html(''); $('#search_RoleName')[0].sumo.add('0', '-- Select --'); $('#search_RoleName')[0].sumo.reload();
-//    $.each(arrRoles, function (index, value) {
-//        $('#search_RoleName')[0].sumo.add(value.split('_')[0], value.split('_')[1]);
-//    });
-//}
-
+var arrRoles = ['2_SUPERVISOR', '3_NURSE'];
 
 function LoaddrRoles() {
     var arrRoles = [];
@@ -22,22 +13,21 @@ function LoaddrRoles() {
         data: 'pData',
         dataType: 'json',
         success: function (data) {
-
             if (data.length > 0) {
                 arrRoles = data[0].RESULT.split(',');
-                $('#search_RoleName').html(''); $('#search_RoleName')[0].sumo.add('0', '-- Select --'); $('#search_RoleName')[0].sumo.reload();
+                $('#search_RoleName').html('');
+                $('#search_RoleName')[0].sumo.add('0', '-- Select --');
+                $('#search_RoleName')[0].sumo.reload();
                 $.each(arrRoles, function (index, value) {
                     $('#search_RoleName')[0].sumo.add(value.split('_')[0], value.split('_')[1]);
                 });
             }
-
         },
         error: function (data) {
             $('#').html(data[0].RESULT);
         }
     });
 }
-
 
 function RefreshCurrent() {
     ShowModalPopUp('ModalLoading');
@@ -62,8 +52,9 @@ function GetRecords(target) {
             break;
     }
     $('#' + Dialog).modal('show');
-    setTimeout(function () { var ctrl = (Dialog == 'ModalLocation') ? 'txtSourceLoc' : 'txtDestLoc'; $('#' + ctrl).focus() }, 500);
+    setTimeout(function () { var ctrl = (Dialog == 'ModalLocation') ? 'txtSourceLoc' : 'txtDestLoc'; $('#' + ctrl).focus(); }, 500);
 }
+
 function FromHomeFn() {
     var FromHome = sessionStorage.getItem('FromHome');
     if (FromHome == 'true')
@@ -80,7 +71,6 @@ function PreSelect() {
 }
 
 function findMRDDetails() {
-
     var TrimedValue = FormatValue($('#textMRD').val());
     MRDPatientName = '';
 
@@ -90,17 +80,10 @@ function findMRDDetails() {
         setMRDPatientName(Value);
     else
         $('#spanMRDPatient').html('');
-
 }
-function FormatValue(rawValue) {
-    //var charNotAllowed = ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '-', '+', '=', ':', ';', ' ', '{', '}', '[', '}', '/']
-    //var regex = new RegExp("^[a-zA-Z0-9]+$");
-    var FinalValue = rawValue.replace(/[^\w\s]/gi, '').replace(/\s/g, '');
 
-    /* $.each(charNotAllowed, function (index, char) {
-         if (rawValue.indexOf(char) != -1)
-             FinalValue.replace('/' + char + '/g', "")
-     }); */
+function FormatValue(rawValue) {
+    var FinalValue = rawValue.replace(/[^\w\s]/gi, '').replace(/\s/g, '');
     return FinalValue;
 }
 
@@ -119,13 +102,9 @@ function setMRDPatientName(MRDNo) {
                 MRDPatientName = PatientName;
             else
                 $('#spanMRDPatient').html('');
-
-
         },
         error: function (data) {
-
         }
-
     });
 }
 
@@ -136,11 +115,6 @@ function LoadPresetRemarks() {
         data: 'pData',
         dataType: 'json',
         success: function (data) {
-
-            var dataRemarks = $.grep(data, function (element, index) {
-                return element.GROUPNAME == "REMARKS";
-            });
-
             var dataReason = $.grep(data, function (element, index) {
                 return element.GROUPNAME == "EREASON";
             });
@@ -151,40 +125,28 @@ function LoadPresetRemarks() {
                 return element.GROUPNAME == "CREASON";
             });
 
-
-
-
-            //$("#drpPresetRemarks").empty();
-            //$.each(dataRemarks, function (key, value) {
-            //    $("#drpPresetRemarks").append($("<option     />").val(value.ID).text(value.MESSAGE));
-            //});
-            //$("#drpPresetRemarks").append($("<option     />").val('0').text('OTHERS'));
-
             $("#drpPresetReason").empty();
             $.each(dataReason, function (key, value) {
-                $("#drpPresetReason").append($("<option     />").val(value.ID).text(value.MESSAGE));
+                $("#drpPresetReason").append($("<option />").val(value.ID).text(value.MESSAGE));
             });
-
 
             $("#drpCancelReason").empty();
             $.each(CReason, function (key, value) {
-                $("#drpCancelReason").append($("<option     />").val(value.ID).text(value.MESSAGE));
+                $("#drpCancelReason").append($("<option />").val(value.ID).text(value.MESSAGE));
             });
-            $("#drpCancelReason").append($("<option     />").val('0').text('OTHERS'));
+            $("#drpCancelReason").append($("<option />").val('0').text('OTHERS'));
 
             $("#drpFinishReason").empty();
             $.each(FReason, function (key, value) {
-                $("#drpFinishReason").append($("<option     />").val(value.ID).text(value.MESSAGE));
+                $("#drpFinishReason").append($("<option />").val(value.ID).text(value.MESSAGE));
             });
-            $("#drpFinishReason").append($("<option     />").val('0').text('OTHERS'));
-            //$("#drpPresetReason").append($("<option     />").val('0').text('OTHERS'));
+            $("#drpFinishReason").append($("<option />").val('0').text('OTHERS'));
         },
         error: function (data) {
-
         }
-
     });
 }
+
 function LoadFloor() {
     $.ajax({
         async: true,
@@ -202,10 +164,10 @@ function LoadFloor() {
             LoadMasterRecords();
         },
         error: function (data) {
-
         }
     });
 }
+
 function LoadMasterRecords() {
     $.ajax({
         async: true,
@@ -219,7 +181,6 @@ function LoadMasterRecords() {
             $('#DivLocContent').html(Content);
             $('#DivCategoryContent').html(data[0].RESULT.split('$$$')[1]);
             $('#DivECategoryContent').html(data[0].RESULT.split('$$$')[2]);
-
         },
         error: function (data) {
             $('#').html(data[0].RESULT);
@@ -238,24 +199,25 @@ function ChangeFloor(floor, content) {
             $('#' + content + '').html(data[0].RESULT);
         },
         error: function (data) {
-
         }
-
     });
 }
+
 function changePorter() {
-    var src = $('#ImgMultiPorter').attr('src'); //alert(src);
+    var src = $('#ImgMultiPorter').attr('src');
     $('#ImgMultiPorter').attr("src", (src == "images/MultiUnselect.png") ? "images/MultiSelected.png" : "images/MultiUnselect.png");
 }
 
 function changeMPorter() {
-    var src = $('#ImgMPorter').attr('src'); //alert(src);
+    var src = $('#ImgMPorter').attr('src');
     $('#ImgMPorter').attr("src", (src == "images/MUnselect.png") ? "images/MSelected.png" : "images/MUnselect.png");
     sessionStorage.setItem('DMT', ((src == "images/MUnselect.png") ? "1" : "0"));
 }
+
 function GetMap() {
     CheckPendingRequests();
 }
+
 function CheckPendingRequests() {
     var PendingRequest = '', UId = sessionStorage.getItem('ID');
     $.ajax({
@@ -277,55 +239,26 @@ function CheckPendingRequests() {
             }
         },
         error: function (data) {
-
         }
-
     });
 }
+
 function Open() {
     $('#ModalLocation').modal('show');
 }
+
 function ShowModalPopUp(ModalId) {
     $('#' + ModalId).modal('show');
 }
+
 function HideModalPopUp(ModalId) {
     $('#' + ModalId).modal('hide');
 }
+
 function Validate(cont) {
-    var returnval = true;
-    //$.each(arr, function (i, val) {
-    //    var Value = (val == "TextCATEGORY") ? $('#' + val).attr('src') : $('#' + val).text(); Value = $.trim(Value); Value = ((Value == "FROM") || (Value == "TO") || (Value == "images/PorterSelect.png")) ? '' : Value;
-    //    if (Value.length == 0) {
-    //        GetRecords(val);
-    //        returnval = false;
-    //    }
-    //    return returnval;
-    //});
-    //if (returnval && cont) {
-    //    // if (CheckIsValidTime()) {
-    //    var ExtentionNo = $.trim($('#txtReqRemarks').val()), MRDNo = $.trim($('#textMRD').val());
-
-    //    if (ExtentionNo.length == 0) {
-    //        $('#txtReqRemarks').focus();
-    //        $('#txtReqRemarks').css('background-color', '#ff7171'); setTimeout(function () { $('#txtReqRemarks').css('background-color', 'white'); }, 2500)
-    //        return false;
-    //    }
-    //    else if (IsMRD == 'YES' && (MRDNo.length == 0)) {
-    //        $('#textMRD').focus();
-    //        $('#textMRD').css('background-color', '#ff7171'); setTimeout(function () { $('#textMRD').css('background-color', 'white'); }, 2500)
-    //        return false;
-    //    }
-    //    else
-    //        InsertRequest();
-    //    //}
-    //    //else {
-    //    //    ShowModalPopUp('ModalTimeLimit');
-    //    //    setTimeout("HideModalPopUp('ModalTimeLimit')", 5000);
-    //    //}
-
-    //}
     ShowModalPopUp('ModalTimeLimit');
 }
+
 function CheckIsValidTime() {
     var dt = new Date(), TdateFormatted = (dt.getMonth() + 1) + "/" + dt.getDate() + "/" + dt.getFullYear(),
         startTime = TdateFormatted + " " + "08:00", EndTime = TdateFormatted + " " + "20:00";
@@ -339,19 +272,17 @@ function CheckIsValidTime() {
     else
         return false;
 }
-function GetPBDate(TPBDate) {
-    //var PBDate = ((TPBDate != 'Pre-Book') ? (TPBDate.split('/')[1] + '/' + TPBDate.split('/')[0] + '/' + TPBDate.split('/')[2]) : TPBDate);
-    return ((TPBDate != 'Pre-Book') ? (TPBDate.split('/')[1] + '/' + TPBDate.split('/')[0] + '/' + TPBDate.split('/')[2]) : TPBDate);
 
+function GetPBDate(TPBDate) {
+    return ((TPBDate != 'Pre-Book') ? (TPBDate.split('/')[1] + '/' + TPBDate.split('/')[0] + '/' + TPBDate.split('/')[2]) : TPBDate);
 }
+
 function InsertRequest() {
     var Visiblility = $('#ImgMultiPorter').css("visibility"), MultiSrc = $('#ImgMultiPorter').attr('src'), IsMultiPorter = ((MultiSrc == 'images/MultiSelected.png') && (Visiblility == 'visible')) ? "1" : "0",
         UID = sessionStorage.getItem('ID'), time = (((new Date().getHours().toString()).length <= 1) ? ("0" + new Date().getHours().toString()) : (new Date().getHours()))
             + ":" + (((new Date().getMinutes().toString()).length <= 1) ? ("0" + new Date().getMinutes()) : new Date().getMinutes()),
         PBDate = GetPBDate($('#requestdate').val());
     var PatientName = FPatientName + '_' + TPatientName, MRDNo = $.trim($('#textMRD').val());
-    //var drpRemarks = $("#drpPresetRemarks").val(),
-    //    ReqRemarks = (drpRemarks == "0") ? $('#txtReqRemarks').val() : $("#drpPresetRemarks option:selected").text();
     var ReqRemarks = $('#txtReqRemarks').val();
 
     prebook = (prebook !== 'yes') ? (($('#requestdate').val() == "Pre-Book") ? "" : 'yes') : prebook;
@@ -388,12 +319,11 @@ function InsertRequest() {
         },
         error: function (xhr, ajaxOptions, thrownError) {
         }
-
     });
 }
+
 function ClearRequest() {
-    calldatetime(); $('#txtReqRemarks').val('');// $('#txtReqRemarks').css("display", "none");
-    // $("select#drpPresetRemarks")[0].selectedIndex = 0;
+    calldatetime(); $('#txtReqRemarks').val('');
     $('#ImgMultiPorter').css("visibility", "hidden");
     $('#ImgMultiPorter').attr("src", "images/MultiUnselect.png");
     $('#TextCATEGORY').attr('src', "images/PorterSelect.png");
@@ -403,6 +333,7 @@ function ClearRequest() {
     $('#spanFromPatient').html(''); $('#txtReqRemarks').val(''); $('#textMRD').val('');
     $('#spanToPatient').html(''); IsMRD = 'NO'; MRDPatientName = ''; $('#spanMRDPatient').html('');
 }
+
 function CloseandBind(Id, Value, BedID) {
     var NextValue = '';
     switch (Target) {
@@ -435,11 +366,7 @@ function CloseandBind(Id, Value, BedID) {
         GetRecords(NextCtrl);
     else if ($.inArray(NextCtrl, arr) != -1)
         Validate(false);
-
 }
-
-
-/*-------------- Request Count Updation------------------*/
 
 function RestartTimer() {
     Reload = window.setInterval(function () { AbortAllActiveRuquests(); ReloadLinks(); }, 90000);
@@ -473,7 +400,6 @@ function ReloadLinksButton() {
             $('#CancelledCount').text((CancelledCount == null) ? '00' : (CancelledCount.toString().length == 1) ? '0' + CancelledCount.toString() : CancelledCount.toString());
             $('#PreBookCount').text((PreBookCount == null) ? '00' : (PreBookCount.toString().length == 1) ? '0' + PreBookCount.toString() : PreBookCount.toString());
             if (data.length == 2) {
-                //var docMov = data[1].DOCMOVEMENT, OtherMov = data[1].OTHERMOVEMENT;
                 var AvailPorter = data[1].AVAILABLEPORTER, TotalPorter = data[1].TOTALPORTER;
                 $('#PorterCountOtherMov').text((AvailPorter == null) ? '00' : (AvailPorter.toString().length == 1) ? '0' + AvailPorter.toString() : AvailPorter.toString());
                 $('#PorterCountSampleMov').text((TotalPorter == null) ? '00' : (TotalPorter.toString().length == 1) ? '0' + TotalPorter.toString() : TotalPorter.toString());
@@ -483,12 +409,9 @@ function ReloadLinksButton() {
             }
         },
         error: function (data) {
-
         }
     });
 }
-
-/*---------------- Grid Related Process ---------------------*/
 
 function LoadGrid() {
     var encProcess = Encrypt("GETCATEGORYS").toString();
@@ -513,9 +436,9 @@ function LoadGrid() {
                 grid.clearSelectedItems();
                 tableView = grid.get_masterTableView();
                 if (data.length > 0)
-                    updateVirtualItemCount(data[0].VIC, tableView)
+                    updateVirtualItemCount(data[0].VIC, tableView);
                 else
-                    updateVirtualItemCount(data.length, tableView)
+                    updateVirtualItemCount(data.length, tableView);
                 if (pageIndex == '0')
                     tableView.set_currentPageIndex(pageIndex);
                 tableView.set_dataSource(data);
@@ -524,22 +447,19 @@ function LoadGrid() {
             }
         },
         error: function (data) {
-
         }
-
     });
 }
 
 function BuildHeader() {
-
     var Header = " filter value:- " + $('#TextSearchLocation').val() + " <br/>  <br/>";
-
     return Encrypt(Header);
-
 }
+
 function updateVirtualItemCount(result, tableView) {
     tableView.set_virtualItemCount(result);
 }
+
 function MultiTasking() {
     var IsValid = true;
     if (MANPorterID.length == 0) {
@@ -562,12 +482,11 @@ function MultiTasking() {
                 setTimeout("HideModalPopUp('ModalDone');", 1500);
             },
             error: function (data) {
-
             }
-
         });
     }
 }
+
 function SetGridRole(grid, ReqStatusID) {
     var CRole = sessionStorage.getItem('ROLE').toUpperCase(), HeadChk = grid.getColumnByUniqueName("SELECT").get_element();
     $(HeadChk).html('SELECT');
@@ -576,7 +495,6 @@ function SetGridRole(grid, ReqStatusID) {
     grid.hideColumn(grid.getColumnByUniqueName("CURRENTLOCATION").get_element().cellIndex);
     grid.hideColumn(grid.getColumnByUniqueName("LOCATE").get_element().cellIndex);
     grid.hideColumn(grid.getColumnByUniqueName("BUZZER").get_element().cellIndex);
-    //grid.hideColumn(grid.getColumnByUniqueName("REMARKS").get_element().cellIndex);
     grid.hideColumn(grid.getColumnByUniqueName("FINISH").get_element().cellIndex);
     grid.getColumnByUniqueName("DELAYREASON").get_element().innerHTML = "DELAY REASON";
     grid.getColumnByUniqueName("REMARKS").get_element().innerHTML = "REMARKS";
@@ -596,8 +514,6 @@ function SetGridRole(grid, ReqStatusID) {
     switch (ReqStatusID) {
         case "1":
         case "2":
-            //grid.showColumn(0);
-
             if (CRole === "1" || CRole == "11" || CRole == "12") {
                 grid.showColumn(grid.getColumnByUniqueName("NEXT").get_element().cellIndex);
                 grid.getColumnByUniqueName("DELAYREASON").get_element().innerHTML = "CANCEL";
@@ -605,7 +521,6 @@ function SetGridRole(grid, ReqStatusID) {
             }
             else {
                 grid.hideColumn(grid.getColumnByUniqueName("NEXT").get_element().cellIndex);
-                //grid.hideColumn(grid.getColumnByUniqueName("DELAYREASON").get_element().cellIndex);
             }
             grid.getColumnByUniqueName("NEXT").get_element().innerHTML = "EMERGENCY";
             grid.hideColumn(grid.getColumnByUniqueName("ASSIGNEDTIME").get_element().cellIndex);
@@ -630,11 +545,6 @@ function SetGridRole(grid, ReqStatusID) {
                     grid.showColumn(grid.getColumnByUniqueName("NEXT").get_element().cellIndex);
             }
             else {
-                //                switch (CRole) {
-                //                    case "1":
-                //                        grid.showColumn(grid.getColumnByUniqueName("NEXT").get_element().cellIndex);
-                //                        break;
-                //                }
                 grid.showColumn(grid.getColumnByUniqueName("NEXT").get_element().cellIndex);
                 if (ReqStatusID == 3)
                     grid.hideColumn(grid.getColumnByUniqueName("STARTTIME").get_element().cellIndex);
@@ -689,7 +599,7 @@ function SetGridRole(grid, ReqStatusID) {
             grid.showColumn(grid.getColumnByUniqueName("ASSIGNEDTIME").get_element().cellIndex);
             grid.getColumnByUniqueName("ASSIGNEDTIME").get_element().innerHTML = "BOOKING DATE";
             grid.getColumnByUniqueName("TIME").get_element().innerHTML = "REQUEST DATE";
-            grid.showColumn(grid.getColumnByUniqueName("REMARKS").get_element().cellIndex)
+            grid.showColumn(grid.getColumnByUniqueName("REMARKS").get_element().cellIndex);
             grid.getColumnByUniqueName("REMARKS").get_element().innerHTML = "CANCEL REASON";
             grid.hideColumn(grid.getColumnByUniqueName("STARTTIME").get_element().cellIndex);
             grid.hideColumn(grid.getColumnByUniqueName("TAT").get_element().cellIndex);
@@ -704,12 +614,11 @@ function SetGridRole(grid, ReqStatusID) {
 }
 
 function AbortAllActiveRuquests() {
-    $($.xhrPool).each(function (i, jqXHR) {   //  cycle through list of recorded connection
-        jqXHR.abort();  //  aborts connection
-        $.xhrPool.splice(i, 1); //  removes from list by index
+    $($.xhrPool).each(function (i, jqXHR) {
+        jqXHR.abort();
+        $.xhrPool.splice(i, 1);
     });
 }
-
 
 function GridUser_Command(sender, args) {
     args.set_cancel(true);
@@ -725,36 +634,10 @@ function GridUser_Command(sender, args) {
 }
 
 function OnRowCreated(sender, args) {
-    //args.get_item().get_cell('LOCATE').onclick = function () {
-    //    var LTagId = args.get_item().getDataKeyValue("TAGID"), PName = args.get_item().getDataKeyValue("ASSIGNTO"),
-    //        wind = window.open('../Track/Popup.aspx?TagId=' + LTagId + "&Name=" + PName, 'TRACKING : #' + PName, 'directories=no,titlebar=yes,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=no,width=1000,height=500');
-    //};
-    //args.get_item().get_cell('BUZZER').onclick = function () {
-    //    var CRole = sessionStorage.getItem('ROLE').toUpperCase();
-    //    var LTagId = args.get_item().getDataKeyValue("TAGID"), ABTAT = args.get_item().getDataKeyValue("ASGNTAT");
-    //    if ((CRole == '1') || (ABTAT > 9)) {
-    //        ShowModalPopUp('ModalDone');
-    //        $.ajax({
-    //            url: Burl + LTagId,
-    //            type: 'POST',
-    //            data: 'pData',
-    //            dataType: 'json',
-    //            success: function (data) {
-    //                if (data[0].RESULT === 'TRUE')
-    //                    setTimeout("HideModalPopUp('ModalDone');", 1500);
-    //            },
-    //            error: function (data) {
-
-    //            }
-
-    //        });
-    //    }
-    //};
 }
 
 function rowSelecting(sender, args) {
     var RowCurrent = tableView.get_dataItems()[args.get_itemIndexHierarchical()], CheckBox = $get(args.get_id()).getElementsByTagName("input")[0];
-    //alert('typeof (CheckBox) : ' + typeof (CheckBox));
     if (tableView.get_selectedItems().length == 0) { ConSelect = true; }
     if ((RowCurrent.getDataKeyValue("MULTIPORTER") == 'YES' && tableView.get_selectedItems().length > 0) || (!ConSelect) || (typeof (CheckBox) == 'undefined')) {
         RowCurrent.set_selected(false);
@@ -765,18 +648,15 @@ function rowSelecting(sender, args) {
     if (RowCurrent.getDataKeyValue("MULTIPORTER") == 'YES' && tableView.get_selectedItems().length == 0) { ConSelect = false; }
 }
 
-
 function rowOnClick(sender, args) {
     var category = args.getDataKeyValue("CATEGORY"), catID = args.getDataKeyValue("CATEGORYID"), MIndex = args.getDataKeyValue("MULTITASKINDEX"), from = args.getDataKeyValue("SOURCE"), DId = args.getDataKeyValue("DESTINATIONLOCATIONID"), dstatus = args.getDataKeyValue("STATUS"),
         Destination = args.getDataKeyValue("UDEST"), ReqNB = args.getDataKeyValue("REQNO"), ReqID = args.getDataKeyValue("REQUESTID"), priority = args.getDataKeyValue("PRIORITY"), MultiPorter = args.getDataKeyValue("MULTIPORTER"),
-        eleCategory = $('#RequsetCategory'), DCat = args.getDataKeyValue("UCAT"), txtDest = args.getDataKeyValue("SDESTINATION"), PatientName = args.getDataKeyValue("PATIENTNAME"), userName = args.getDataKeyValue("USER"), extn_No = args.getDataKeyValue("EXTN_NO");;
+        eleCategory = $('#RequsetCategory'), DCat = args.getDataKeyValue("UCAT"), txtDest = args.getDataKeyValue("SDESTINATION"), PatientName = args.getDataKeyValue("PATIENTNAME"), userName = args.getDataKeyValue("USER"), extn_No = args.getDataKeyValue("EXTN_NO");
 
     var CRole = sessionStorage.getItem('ROLE').toUpperCase();
-    //alert(MIndex);
     if (dstatus == '2' || dstatus == '3' || (dstatus == '4' && (CRole === "1" || CRole === "12"))) {
         $("#RequsetCategory").css("cursor", ((MIndex == '0') ? "pointer" : "not-allowed")); $('#ImgMPorter').attr("src", (MultiPorter == 'YES') ? "images/MSelected.png" : "images/MUnselect.png");
         $("#ImgMPorter").css("visibility", (((parseInt(dstatus) == 2) && (MIndex == '0')) ? "visible" : "hidden")).css("cursor", "pointer");
-
 
         if (MIndex == '0') {
             $(eleCategory).click(function () {
@@ -788,17 +668,15 @@ function rowOnClick(sender, args) {
             });
         }
         var LTagId = args.getDataKeyValue("TAGID"), STagId = args.getDataKeyValue("STAGID");
-        LTagId = ((LTagId == null) ? '' : LTagId); STagId = ((STagId == null) ? '' : STagId)
+        LTagId = ((LTagId == null) ? '' : LTagId); STagId = ((STagId == null) ? '' : STagId);
         CurrentDStatus = ((dstatus == '2') && (priority != 'LOW')) ? '12' : dstatus;
         var TagId = ((LTagId.length > 0) ? LTagId : '') + ((STagId.length > 0) ? "_" + STagId : ''); GPatientName = PatientName; GFrom = from; GStatus = dstatus; GOMI = ((MultiPorter == 'YES') ? "1" : "0"); GUser = userName;
         $('#RReqNB').text(ReqNB); $('#RequestDept').text(from); $(eleCategory).val(category); $('#txtDestLOcation').val(txtDest); sessionStorage.setItem('DMT', ((MultiPorter == 'YES') ? "1" : "0")); sessionStorage.setItem('ECID', '');
         sessionStorage.setItem('DTOID', DId); sessionStorage.setItem('DTO', Destination); sessionStorage.setItem('DREQID', ReqID); sessionStorage.setItem('DTAGID', TagId); sessionStorage.setItem('CCAT', DCat);
         sessionStorage.setItem('OLDCAT', category); sessionStorage.setItem('OLDDEST', Destination); sessionStorage.setItem('OLDDID', DId); sessionStorage.setItem('OLDCID', catID); GExtn = extn_No; $('#txtExtnNo').val(extn_No);
         ShowModalPopUp('ModalUpdate');
-
     }
 }
-
 
 function loadNBsuggesstion(Val) {
     if (ENearByZoneIDs.length == 0) {
@@ -810,7 +688,6 @@ function loadNBsuggesstion(Val) {
             dataType: 'json',
             beforeSend: function () {
                 $("#txtsearchNearbyZones").css("background", "#FFF url(../images/LoadingN.gif) no-repeat 95%").css("background-size", "35px");
-
             },
             success: function (data) {
                 $("#suggesstionNearBy").show();
@@ -821,15 +698,11 @@ function loadNBsuggesstion(Val) {
     }
 }
 
-
-
 function BindLocation(Id, Value) {
-
     ENearByZoneArr += ((ENearByZoneArr.length > 0) ? ',' : '') + Id.toString() + '|$|' + Value.toString();
     $("#txtsearchNearbyZones").val(''); $("#suggesstionNearBy").hide();
     setNearByZones();
 }
-
 
 function UnBindLocation(Value) {
     var valwithComma = Value + ",";
@@ -840,39 +713,61 @@ function UnBindLocation(Value) {
     setNearByZones();
 }
 
-
 function setNearByZones() {
-
     var arrRemarks = ENearByZoneArr.split(',');
     var htmlNearByZonesNotes = ''; ENearByZoneIDs = '';
     $.each(arrRemarks, function (index, value) {
         if (value.trim()) {
             var valueArray = value.split('|$|');
-
             var b = '<a onclick="UnBindLocation(' + "'" + value + "'" + ');"> <img src="../images/Delete.png" alt="Delete" height="28px" class="GridIcons" style="cursor:pointer" /></a> ';
-
-            htmlNearByZonesNotes += '<div class="msgContainer"><p class="msgUser">' + valueArray[1].toString() + '<span class="time-right">' + b + '</span></div>'
+            htmlNearByZonesNotes += '<div class="msgContainer"><p class="msgUser">' + valueArray[1].toString() + '<span class="time-right">' + b + '</span></div>';
             ENearByZoneIDs += ((ENearByZoneIDs.length > 0) ? ',' : '') + valueArray[0].toString();
-
         }
     });
     $('#divNearByZones').html(htmlNearByZonesNotes); $('#divNearByZones').show(800);
-
 }
 
+function normalizePriorityValue(val) {
+    if (val === undefined || val === null) return '';
+    var str = String(val).trim().toLowerCase();
+    if (str === '1' || str === 'critical') return '1';
+    if (str === '2' || str === 'high') return '2';
+    if (str === '3' || str === 'medium') return '3';
+    if (str === '4' || str === 'low') return '4';
+    return '';
+}
+
+function loadPriorityDropdown() {
+    var select = $('#ddlPriority');
+    if (!select.length) return;
+
+    select.empty();
+    select.append('<option value="">--Select--</option>');
+    select.append('<option value="4">Low</option>');
+    select.append('<option value="3">Medium</option>');
+    select.append('<option value="2">High</option>');
+    select.append('<option value="1">Critical</option>');
+
+    if (select[0].sumo) {
+        select[0].sumo.reload();
+    } else {
+        select.SumoSelect({ placeholder: '--Select--' });
+    }
+}
 
 function setEditUser(CatID, CategoryName, DepartmentId, ThresholdForStartTime,
     ThresholdForEndTime, Orderwise, EscationTat1, EscationTat2,
     EscationTat3, EscationContact1, EscationContact2, EscationContact3,
     TaskTypeId, HistUrl, Dial50Url, ComplaintContact, ShortName,
     Image, IsSignRequired, IsPhotoRequired, IsTwoPorterTask, IsActive,
-    CategoryDescription, AdditionalUrl, Title, Description) {
+    CategoryDescription, AdditionalUrl, Title, Description, CatPriority) {
 
     PUserID = CatID;
 
     $('#txtCategoryName').val(CategoryName || '');
     selectSumoByValue('txtDepartmentId', DepartmentId || '');
     selectSumoByValue('ddlTaskTypeId', TaskTypeId || '');
+    handleSumoDropdown('#ddlPriority', normalizePriorityValue(CatPriority));
     $('#txtThresholdForStartTime').val(ThresholdForStartTime || '');
     $('#txtThresholdForEndTime').val(ThresholdForEndTime || '');
     $('#txtOrderwise').val(Orderwise || '');
@@ -900,6 +795,7 @@ function setEditUser(CatID, CategoryName, DepartmentId, ThresholdForStartTime,
     $('#LocationHeader').html('Edit Task Type');
     ShowModalPopUp('addUser');
 }
+
 function setCheckboxStateFromString(checkboxId, value) {
     var isChecked = (value === 'Yes' || value == '1' || value === true || value === 1);
     var imgSrc = isChecked ? '../images/CCheck.png' : '../images/CNoCheck.png';
@@ -907,10 +803,11 @@ function setCheckboxStateFromString(checkboxId, value) {
 }
 
 function addUser() {
-
     $('#txtCategoryName').val('');
     $('#txtDepartmentId').val('');
     $('#txtDepartmentId')[0]?.sumo?.reload();
+    $('#ddlPriority').val('');
+    $('#ddlPriority')[0]?.sumo?.reload();
     $('#txtThresholdForStartTime').val('');
     $('#txtThresholdForEndTime').val('');
     $('#txtOrderwise').val('');
@@ -955,6 +852,7 @@ function selectSumoByValue(sumoId, value) {
     var $select = $('#' + sumoId);
     if (!$select.length || !$select[0].sumo) return;
 
+    $select.val(value || '');
     var options = $select.find('option');
     var foundIndex = -1;
 
@@ -967,6 +865,8 @@ function selectSumoByValue(sumoId, value) {
 
     if (foundIndex >= 0) {
         $select[0].sumo.selectItem(foundIndex);
+    } else {
+        $select[0].sumo.reload();
     }
 }
 
@@ -975,6 +875,7 @@ function submitUser() {
 
     var CategoryName = $('#txtCategoryName').val(),
         DepartmentId = $('#txtDepartmentId').val(),
+        CatPriority = $('#ddlPriority').val() || '',
         ThresholdForStartTime = $('#txtThresholdForStartTime').val(),
         ThresholdForEndTime = $('#txtThresholdForEndTime').val(),
         Orderwise = $('#txtOrderwise').val(),
@@ -993,8 +894,8 @@ function submitUser() {
         CategoryDescription = $('#txtCategoryDescription').val() || '',
         DescriptionDetails = $('#txtDescriptionDetails').val() || '',
         AdditionalUrl = $('#txtAdditionalUrl').val() || '',
-        Title = $('#txtTitle').val() || '',  
-        Description = $('#txtDescription').val() || '', 
+        Title = $('#txtTitle').val() || '',
+        Description = $('#txtDescription').val() || '',
 
         IsSignRequired = $('#chkIsSignRequired').attr("src").includes('CCheck.png') ? '1' : '0',
         IsPhotoRequired = $('#chkIsPhotoRequired').attr("src").includes('CCheck.png') ? '1' : '0',
@@ -1008,11 +909,7 @@ function submitUser() {
         setTimeout(function () {
             $('#txtCategoryName').css('border', '1px solid #ced4da');
             $('#errorCategoryName').text('');
-
-        },
-
-            2500);
-
+        }, 2500);
         return;
     }
     else if (ThresholdForStartTime.trim().length === 0) {
@@ -1021,7 +918,6 @@ function submitUser() {
             $('#txtThresholdForStartTime').css('border', '1px solid #ced4da');
             $('#errorThresholdForStartTime').text('');
         }, 2500); return;
-
     }
     else if (ThresholdForEndTime.trim().length === 0) {
         $('#txtThresholdForEndTime').focus(); $('#errorThresholdForEndTime').text('Threshold End Time is required'); $('#txtThresholdForEndTime').css('border', '1px solid red');
@@ -1029,41 +925,21 @@ function submitUser() {
             $('#txtThresholdForEndTime').css('border', '1px solid #ced4da');
             $('#errorThresholdForEndTime').text('');
         }, 2500); return;
-
     }
-    //else if (EscationTat1.trim().length === 0) {
-    //    $('#txtEscationTat1').focus(); $('#errorEscationTat1').text('EscationTat1 is required'); $('#txtEscationTat1').css('border', '1px solid red');
-    //    setTimeout(function () {
-    //        $('#txtEscationTat1').css('border', '1px solid #ced4da');
-    //        $('#errorEscationTat1').text('');
-    //    }, 2500); return;
-
-    //} 
-    //else if (EscationTat2.trim().length === 0) {
-    //    $('#txtEscationTat2').focus(); $('#errorEscationTat2').text('EscationTat2  is required'); $('#txtEscationTat2').css('border', '1px solid red');
-    //    setTimeout(function () {
-    //        $('#txtEscationTat2').css('border', '1px solid #ced4da');
-    //        $('#errorEscationTat2').text('');
-    //    }, 2500); return;
-
-    //} 
     else if (TaskTypeId == '0') {
         $('#ddlTaskTypeId').focus(); $('#errorTaskTypeId').text('TaskTypeId is required'); $('#ddlTaskTypeId').css('border', '1px solid red');
         setTimeout(function () {
             $('#ddlTaskTypeId').css('border', '1px solid #ced4da');
             $('#errorTaskTypeId').text('');
         }, 2500); return;
-
     }
-
     else if (ShortName.trim().length === 0) {
-        $('#txtShortName').focus();$('#errortxtShortName').text('Short Name is required');$('#txtShortName').css('border', '1px solid red');
+        $('#txtShortName').focus(); $('#errortxtShortName').text('Short Name is required'); $('#txtShortName').css('border', '1px solid red');
         setTimeout(function () {
             $('#txtShortName').css('border', '1px solid #ced4da');
-            $('#errortxtShortName').text('');},2500); return;
-
-    } 
-
+            $('#errortxtShortName').text('');
+        }, 2500); return;
+    }
 
     if (!Image || Image.trim().length === 0) {
         Image = 'Default.png';
@@ -1072,38 +948,36 @@ function submitUser() {
     var actionType = (Action === 'Add Task Type') ? "INSERT" : "UPDATE";
 
     uploadImage(function (imageName) {
-
-        //console.log('Uploaded Image:', imageName);
-
-    AddUpdateTaskType(
-        PUserID || '', 
-        CategoryName,
-        DepartmentId,
-        ThresholdForStartTime,
-        ThresholdForEndTime,
-        Orderwise,
-        EscationTat1,
-        EscationTat2,
-        EscationTat3,
-        EscationContact1,
-        EscationContact2,
-        EscationContact3,
-        TaskTypeId,
-        HistUrl,
-        Dial50Url,
-        ComplaintContact,
-        ShortName,
-        Image,
-        CategoryDescription,
-        DescriptionDetails,
-        AdditionalUrl,
-        Title,  
-        Description,  
-        IsSignRequired,
-        IsPhotoRequired,
-        IsTwoPorterTask,
-        IsActive,
-        actionType
+        AddUpdateTaskType(
+            PUserID || '',
+            CategoryName,
+            DepartmentId,
+            ThresholdForStartTime,
+            ThresholdForEndTime,
+            Orderwise,
+            EscationTat1,
+            EscationTat2,
+            EscationTat3,
+            EscationContact1,
+            EscationContact2,
+            EscationContact3,
+            TaskTypeId,
+            HistUrl,
+            Dial50Url,
+            ComplaintContact,
+            ShortName,
+            Image,
+            CategoryDescription,
+            DescriptionDetails,
+            AdditionalUrl,
+            Title,
+            Description,
+            IsSignRequired,
+            IsPhotoRequired,
+            IsTwoPorterTask,
+            IsActive,
+            actionType,
+            CatPriority
         );
     });
 }
@@ -1130,19 +1004,21 @@ function AddUpdateTaskType(
     CategoryDescription,
     DescriptionDetails,
     AdditionalUrl,
-    Title,  
-    Description,  
+    Title,
+    Description,
     IsSignRequired,
     IsPhotoRequired,
     IsTwoPorterTask,
     IsActive,
-    Action
+    Action,
+    CatPriority
 ) {
     var encProcess = Encrypt("UPDATETASKTYPE").toString();
 
     var urlParams = hurl + 'Service/Service.aspx?Process=' + encodeURIComponent(encProcess) +
         '&CATEGORYNAME=' + encodeURIComponent(Encrypt(CategoryName).toString()) +
         '&DEPARTMENTID=' + encodeURIComponent(Encrypt(DepartmentId || '').toString()) +
+        '&CATPRIORITY=' + encodeURIComponent(Encrypt(CatPriority || '').toString()) +
         '&THRESHOLDFORSTARTTIME=' + encodeURIComponent(Encrypt(ThresholdForStartTime || '').toString()) +
         '&THRESHOLDFORENDTIME=' + encodeURIComponent(Encrypt(ThresholdForEndTime || '').toString()) +
         '&ORDERWISE=' + encodeURIComponent(Encrypt(Orderwise || '').toString()) +
@@ -1160,8 +1036,8 @@ function AddUpdateTaskType(
         '&IMAGE=' + encodeURIComponent(Encrypt(Image).toString()) +
         '&CATEGORYDESCRIPTION=' + encodeURIComponent(Encrypt(CategoryDescription || '').toString()) +
         '&ADDITIONALURL=' + encodeURIComponent(Encrypt(AdditionalUrl || '').toString()) +
-        '&TITLE=' + encodeURIComponent(Encrypt(Title || '').toString()) +  
-        '&DESCRIPTION=' + encodeURIComponent(Encrypt(Description || '').toString()) + 
+        '&TITLE=' + encodeURIComponent(Encrypt(Title || '').toString()) +
+        '&DESCRIPTION=' + encodeURIComponent(Encrypt(Description || '').toString()) +
         '&DESCRIPTIONDETAILS=' + encodeURIComponent(Encrypt(DescriptionDetails || '').toString()) +
         '&ISSIGNREQUIRED=' + encodeURIComponent(Encrypt(IsSignRequired).toString()) +
         '&ISPHOTOREQUIRED=' + encodeURIComponent(Encrypt(IsPhotoRequired).toString()) +
@@ -1232,9 +1108,8 @@ function uploadImage(callback) {
     var formData = new FormData();
     formData.append('IMAGEFILE', file);
 
-
     $.ajax({
-        url: 'Service/Service.aspx?Process=' + encodeURIComponent(encProcess), 
+        url: 'Service/Service.aspx?Process=' + encodeURIComponent(encProcess),
         type: 'POST',
         data: formData,
         processData: false,
@@ -1246,7 +1121,6 @@ function uploadImage(callback) {
             callback('Default.png');
         }
     });
-
 }
 
 function deleteTaskType() {
@@ -1261,68 +1135,66 @@ function deleteTaskType() {
         }, 3500);
         return;
     }
-        var encProcess = Encrypt("UPDATETASKTYPE").toString();
-        var encAction = Encrypt("DELETE").toString();
-        var encID = Encrypt(TaskTypeId).toString();
+    var encProcess = Encrypt("UPDATETASKTYPE").toString();
+    var encAction = Encrypt("DELETE").toString();
+    var encID = Encrypt(TaskTypeId).toString();
 
-        ShowModalPopUp('ModalLoading');
+    ShowModalPopUp('ModalLoading');
 
-        $.ajax({
-            async: true,
-            url: hurl + 'Service/Service.aspx?Process=' + encodeURIComponent(encProcess) +
-                '&action=' + encodeURIComponent(encAction) +
-                '&ID=' + encodeURIComponent(encID),
-            type: 'POST',
-            data: 'pData',
-            dataType: 'json',
-            success: function (data) {
-                HideModalPopUp('ModalLoading');
+    $.ajax({
+        async: true,
+        url: hurl + 'Service/Service.aspx?Process=' + encodeURIComponent(encProcess) +
+            '&action=' + encodeURIComponent(encAction) +
+            '&ID=' + encodeURIComponent(encID),
+        type: 'POST',
+        data: 'pData',
+        dataType: 'json',
+        success: function (data) {
+            HideModalPopUp('ModalLoading');
 
-                if (data && data[0]) {
-                    var result = data[0].RESULT;
-                    var parts = result.split('_');
+            if (data && data[0]) {
+                var result = data[0].RESULT;
+                var parts = result.split('_');
 
-                    if (parts[0] === 'TRUE') {
-                        $('#LBLRequestResult').html('Task Type "' + CategoryName + '" deleted successfully');
+                if (parts[0] === 'TRUE') {
+                    $('#LBLRequestResult').html('Task Type "' + CategoryName + '" deleted successfully');
 
-                        HideModalPopUp('addUser');
-                        ShowModalPopUp('modalSuccess');
-                        setTimeout(function () {
-                            HideModalPopUp('modalSuccess');
-                        }, 2500);
+                    HideModalPopUp('addUser');
+                    ShowModalPopUp('modalSuccess');
+                    setTimeout(function () {
+                        HideModalPopUp('modalSuccess');
+                    }, 2500);
 
-                        if (typeof LoadProcess === 'function') {
-                            LoadProcess();
-                        }
-                    } else {
-                        ShowModalPopUp('modalAlert');
-                        $('#modalAlert .modal-body').html('Delete failed: ' + (parts[1] || 'Unknown error'));
-                        setTimeout(function () {
-                            HideModalPopUp('modalAlert');
-                        }, 3500);
+                    if (typeof LoadProcess === 'function') {
+                        LoadProcess();
                     }
                 } else {
                     ShowModalPopUp('modalAlert');
-                    $('#modalAlert .modal-body').html('Invalid response from server');
+                    $('#modalAlert .modal-body').html('Delete failed: ' + (parts[1] || 'Unknown error'));
                     setTimeout(function () {
                         HideModalPopUp('modalAlert');
                     }, 3500);
                 }
-            },
-            error: function (xhr, status, error) {
-                HideModalPopUp('ModalLoading');
+            } else {
                 ShowModalPopUp('modalAlert');
-                $('#modalAlert .modal-body').html('Delete error: ' + error);
+                $('#modalAlert .modal-body').html('Invalid response from server');
                 setTimeout(function () {
                     HideModalPopUp('modalAlert');
                 }, 3500);
             }
-        });
-    }
-
+        },
+        error: function (xhr, status, error) {
+            HideModalPopUp('ModalLoading');
+            ShowModalPopUp('modalAlert');
+            $('#modalAlert .modal-body').html('Delete error: ' + error);
+            setTimeout(function () {
+                HideModalPopUp('modalAlert');
+            }, 3500);
+        }
+    });
+}
 
 $(document).ready(function () {
-
     $('#btnDeleteLocation').attr('onclick', 'deleteTaskType(); return false;');
 });
 
@@ -1336,7 +1208,7 @@ function changeCheck(imgElement) {
 }
 
 function loadTaskTypeForEdit(id) {
-    PUserID = id; 
+    PUserID = id;
 
     var encProcess = Encrypt("UPDATETASKTYPE").toString();
     var encAction = Encrypt("GETBYID").toString();
@@ -1356,6 +1228,7 @@ function loadTaskTypeForEdit(id) {
 
                 $('#txtCategoryName').val(taskType.CategoryName || '');
                 $('#txtDepartmentId').val(taskType.DEPARTMENTID || '');
+                handleSumoDropdown('#ddlPriority', normalizePriorityValue(taskType.CATPRIORITY || taskType.PRIORITY));
                 $('#txtThresholdForStartTime').val(taskType.ThresholdForStartTime || '');
                 $('#txtThresholdForEndTime').val(taskType.ThresholdForEndTime || '');
                 $('#txtOrderwise').val(taskType.ORDERWISE || '');
@@ -1391,17 +1264,15 @@ function setCheckboxState(checkboxId, value) {
     var imgSrc = (value == 1 || value === true) ? '../images/CCheck.png' : '../images/CNoCheck.png';
     $('#' + checkboxId).attr('src', imgSrc);
 }
+
 function ShowNearByLoc(NearByZones) {
     var arrRemarks = NearByZones.split(',');
     var htmlNearByZonesNotes = '';
     $.each(arrRemarks, function (index, value) {
         if (value.trim()) {
             var valueArray = value.split('|$|');
-
             var b = '<a onclick="UnBindLocation(' + "'" + value + "'" + ');"> <img src="../images/Delete.png" alt="Delete" height="28px" class="GridIcons" style="cursor:pointer;display:none;" /></a> ';
-
-            htmlNearByZonesNotes += '<div class="msgContainer"><p class="msgUser">' + valueArray[1].toString() + '<span class="time-right">' + b + '</span></div>'
-
+            htmlNearByZonesNotes += '<div class="msgContainer"><p class="msgUser">' + valueArray[1].toString() + '<span class="time-right">' + b + '</span></div>';
         }
     });
     $('#divNearByLocations').html(htmlNearByZonesNotes); ShowModalPopUp('modalNearByList'); $('#divNearByLocations').show(800);
@@ -1414,6 +1285,7 @@ function GridUser_RowDataBound(sender, args) {
         SHORTNAME: args.get_item().getDataKeyValue("SHORTNAME"),
         DEPARTMENTID: args.get_item().getDataKeyValue("DEPARTMENTID"),
         TASKTYPEID: args.get_item().getDataKeyValue("TASKTYPEID"),
+        CATPRIORITY: args.get_item().getDataKeyValue("CATPRIORITY"),
         THRESHOLDFORSTARTTIME: args.get_item().getDataKeyValue("THRESHOLDFORSTARTTIME"),
         THRESHOLDFORENDTIME: args.get_item().getDataKeyValue("THRESHOLDFORENDTIME"),
         ORDERWISE: args.get_item().getDataKeyValue("ORDERWISE"),
@@ -1429,8 +1301,8 @@ function GridUser_RowDataBound(sender, args) {
         COMPLAINTCONTACT: args.get_item().getDataKeyValue("COMPLAINTCONTACT"),
         CATEGORYDESCRIPTION: args.get_item().getDataKeyValue("CATEGORYDESCRIPTION"),
         DESCRIPTIONDETAILS: args.get_item().getDataKeyValue("DESCRIPTIONDETAILS"),
-        TITLE: args.get_item().getDataKeyValue("TITLE"),  
-        DESCRIPTION: args.get_item().getDataKeyValue("DESCRIPTION"),  
+        TITLE: args.get_item().getDataKeyValue("TITLE"),
+        DESCRIPTION: args.get_item().getDataKeyValue("DESCRIPTION"),
         IMAGE: args.get_item().getDataKeyValue("IMAGE") || "Default.png",
         ISSIGNREQUIRED: args.get_item().getDataKeyValue("ISSIGNREQUIRED"),
         ISPHOTOREQUIRED: args.get_item().getDataKeyValue("ISPHOTOREQUIRED"),
@@ -1479,12 +1351,12 @@ function loadTaskTypes() {
     }
 }
 
-
 function convertYesNoToInt(value) {
     if (value === 'Yes' || value === true || value == 1) return '1';
     if (value === 'No' || value === false || value == 0) return '0';
     return value;
 }
+
 function setEditUserFromData(data) {
     if (!data || !data.ID) {
         console.error('Invalid data object:', data);
@@ -1516,6 +1388,7 @@ function setEditUserFromData(data) {
 
     handleSumoDropdown('#txtDepartmentId', data.DEPARTMENTID || '');
     handleSumoDropdown('#ddlTaskTypeId', data.TASKTYPEID || '');
+    handleSumoDropdown('#ddlPriority', normalizePriorityValue(data.CATPRIORITY || data.PRIORITY));
 
     setCheckboxState('chkIsSignRequired', data.ISSIGNREQUIRED);
     setCheckboxState('chkIsPhotoRequired', data.ISPHOTOREQUIRED);
@@ -1559,13 +1432,14 @@ function handleSumoDropdown(selector, value) {
         sumoInstance.reload();
     }
 }
+
 function setCheckboxState(checkboxId, value) {
     var isChecked = (value == '1' || value == 1 || value === true);
     var imgSrc = isChecked ? '../images/CCheck.png' : '../images/CNoCheck.png';
     $('#' + checkboxId).attr('src', imgSrc);
 }
-function ResetPassword(UserID, UserName) {
 
+function ResetPassword(UserID, UserName) {
     EUserID = UserID; EUserName = UserName;
     $('#spanUserName').html(UserName);
     ShowModalPopUp("ModalReset");
@@ -1579,13 +1453,11 @@ function Reset() {
         data: 'pData',
         dataType: 'json',
         success: function (data) {
-
             if (data[0].RESULT.split("_")[0] === 'TRUE') {
                 $('#LBLRequestResult').html('The user ' + EUserName + "'s " + ' password has been reset successfully..');
                 HideModalPopUp('ModalReset'); ShowModalPopUp('modalSuccess');
                 setTimeout("HideModalPopUp('modalSuccess');", 2500); LoadProcess();
             }
-
         },
         error: function (data) {
             $('#').html(data[0].RESULT);
@@ -1603,7 +1475,6 @@ function loadZoneDepartmentDropdowns() {
         data: {},
         dataType: "json",
         success: function (data) {
-
             var $zoneSelect = $('#search_ZonesName');
             $zoneSelect.empty().append($('<option>', { value: '', text: '--Select--' }));
             if (data?.zones?.forEach) {
@@ -1619,7 +1490,7 @@ function loadZoneDepartmentDropdowns() {
 
             if (data?.departments?.forEach) {
                 data.departments.forEach(dept => $deptSelect.append($('<option>', {
-                    value: dept.id || '',      
+                    value: dept.id || '',
                     text: dept.name || 'Unknown'
                 })));
             }
@@ -1632,10 +1503,10 @@ function loadZoneDepartmentDropdowns() {
 
 $(document).ready(function () {
     $('#txtDepartmentId').SumoSelect();
+    loadPriorityDropdown();
     loadTaskTypes();
     loadZoneDepartmentDropdowns();
 });
-
 
 function SearchPorterRequest() {
     LoadGrid(CProcess);
@@ -1645,41 +1516,28 @@ function Redirect(RedirectTo) {
     window.location = RedirectTo;
 }
 
-/* Date Picker Start */
-
 function changeShiftCheck(ele) {
-    var src = $(ele).attr('src');  
+    var src = $(ele).attr('src');
     $(ele).attr("src", (src == "../images/CNoCheck.png") ? "../images/CCheck.png" : "../images/CNoCheck.png");
-   // $('.clsPwd').css("visibility", ((src == "../images/CNoCheck.png") ? "visible" : "hidden"));
 }
-
-
-//function changeCheck(ele) {
-//    var src = $(ele).attr('src'); //alert(src);
-//    $(ele).attr("src", (src == "../images/CNoCheck.png") ? "../images/CCheck.png" : "../images/CNoCheck.png");
-
-//}
-
 
 function ShowModalAddUser() {
     $('#addUser').modal({
         backdrop: 'static',
         keyboard: false
-    })
+    });
     $('#addUser').modal('show');
 }
-
 
 function Encrypt(Value) {
     var key = CryptoJS.enc.Utf8.parse(CryptoKey);
     var iv = CryptoJS.enc.Utf8.parse(CryptoPwd);
 
-    var encryptedVal = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(Value), key,
-        {
-            keySize: 128 / 8,
-            iv: iv,
-            mode: CryptoJS.mode.CBC,
-            padding: CryptoJS.pad.Pkcs7
-        });
+    var encryptedVal = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(Value), key, {
+        keySize: 128 / 8,
+        iv: iv,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7
+    });
     return encryptedVal;
 }

@@ -1,42 +1,138 @@
-﻿$(document).on("click", "#btnAddKitchen", function () {
+﻿var kitchenWardMap = {};
 
+function cacheWards(wards) {
+    if (!Array.isArray(wards)) return;
+    wards.forEach(function (item) {
+        var id = item.ID != null ? item.ID : item.Id;
+        if (id != null && String(id).trim() !== "") {
+            var name = item.WARDNAME || item.WardName || ("Ward " + id);
+            var type = item.WARDTYPE || item.WardType || "";
+            kitchenWardMap[String(id).trim()] = type ? (name + " - " + type) : name;
+        }
+    });
+}
+
+function resolveWardDisplayName(token) {
+    var clean = String(token == null ? "" : token).trim();
+    if (!clean) return "";
+    return kitchenWardMap[clean] || clean;
+}
+
+$(document).on("click", "#btnAddKitchen", function () {
     $("#txtKitchenName").val("");
+    $("#txtKitchenCode").val("");
     $("#txtCode").val("");
     $("#txtCapacity").val("");
     $("#txtLocation").val("");
+    $("#chkKitchenActive").prop("checked", true);
+    $("#kitchenModalHeader").text("Add New Kitchen");
+    $("#kitchenModal .btn-create").text("Create Kitchen");
+    $("#kitchenModal").removeData("currentId");
+    LoadWardList([]);
     ShowModalPopUp('kitchenModal');
 });
 
-function LoadWardList() {
+function LoadWardList(selectedWardIds) {
+    var selectedSet = new Set((selectedWardIds || []).map(function (w) {
+        return String(w).trim();
+    }));
+
     var url = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(Encrypt("GETWARDDROPDOWN"));
     $.ajax({
         url: url,
         type: "GET",
         dataType: "json",
         success: function (res) {
+            cacheWards(res);
             $("#wardContainer").empty();
-            $.each(res, function (i, item) {
-                var wardValue = "Ward " + item.WARDNAME + " - " + item.WARDTYPE;   
+            $.each(res || [], function (i, item) {
+                var wardId = item.ID != null ? String(item.ID).trim() : String(item.Id != null ? item.Id : "").trim();
+                var wardName = item.WARDNAME || item.WardName || "";
+                var wardType = item.WARDTYPE || item.WardType || "";
+                var wardLabel = wardType ? (wardName + " - " + wardType) : wardName;
+
+                var isChecked = selectedSet.has(wardId) ||
+                    selectedSet.has(wardName) ||
+                    selectedSet.has(wardLabel);
+
                 var html = '';
                 html += '<label class="ward-item">';
                 html += '<input type="checkbox" ';
                 html += 'class="ward-checkbox" ';
-                html += 'value="' + wardValue + '">';                              
+                html += 'value="' + escapeHtml(wardId) + '"';
+                if (isChecked) {
+                    html += ' checked';
+                }
+                html += '>';
                 html += '<span>';
                 html += '<img src="../images/location.png" class="ward-icon" /> ';
-                html += wardValue;                                                 
+                html += escapeHtml(wardLabel);
                 html += '</span>';
                 html += '</label>';
                 $("#wardContainer").append(html);
             });
+        },
+        error: function () {
+            alert("Error loading ward list");
         }
     });
 }
+
+function loadKitchenLocations(selectedValue, wardIds) {
+    var $ddl = $("#txtLocation");
+    var cleanSelected = selectedValue != null ? String(selectedValue).trim() : "";
+
+    var url = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(Encrypt("GETLOCATIONSFORWARD"));
+    if (wardIds) {
+        url += "&WARDIDS=" + encodeURIComponent(Encrypt(String(wardIds)));
+    }
+
+    $.ajax({
+        url: url,
+        type: "GET",
+        dataType: "json",
+        success: function (res) {
+            $ddl.empty().append('<option value="">Select Location</option>');
+
+            $.each(res || [], function (i, item) {
+                var locText = String(item.LocationName || item.ZoneName || "").trim();
+                var locVal = String(item.ZoneName || item.LocationName || item.Id || "").trim();
+                if (!locVal) return;
+
+                var isSelected = cleanSelected &&
+                    (cleanSelected.toLowerCase() === locVal.toLowerCase() ||
+                        cleanSelected.toLowerCase() === locText.toLowerCase());
+
+                $ddl.append(
+                    '<option value="' + escapeHtml(locVal) + '"' + (isSelected ? ' selected' : '') + '>' +
+                    escapeHtml(locText || locVal) +
+                    '</option>'
+                );
+            });
+
+            if (cleanSelected && $ddl.find("option").filter(function () {
+                var v = String($(this).val() || "").trim().toLowerCase();
+                var t = String($(this).text() || "").trim().toLowerCase();
+                return v === cleanSelected.toLowerCase() || t === cleanSelected.toLowerCase();
+            }).length === 0) {
+                $ddl.append('<option value="' + escapeHtml(cleanSelected) + '" selected>' + escapeHtml(cleanSelected) + '</option>');
+            }
+
+            if (cleanSelected) {
+                $ddl.val(cleanSelected);
+            }
+        },
+        error: function () {
+            console.error("Error loading locations via GETLOCATIONSFORWARD");
+        }
+    });
+}
+
 function SubmitKitchen() {
-    var kitchenName = $("#txtKitchenName").val();
-    var kitchenCode = $("#txtKitchenCode").val();
-    var capacity = $("#txtCapacity").val();
-    var location = $("#txtLocation").val();
+    var kitchenName = $("#txtKitchenName").val().trim();
+    var kitchenCode = $("#txtKitchenCode").val().trim();
+    var capacity = $("#txtCapacity").val().trim();
+    var location = $("#txtLocation").val().trim();
     var isActive = $("#chkKitchenActive").is(":checked") ? "1" : "2";
     var Action = ($("#kitchenModalHeader").text().trim() === "Add New Kitchen") ? "INSERT" : "UPDATE";
     var Id = $("#kitchenModal").data("currentId") || "";
@@ -68,7 +164,10 @@ function SubmitKitchen() {
 
     var selectedWards = [];
     $(".ward-checkbox:checked").each(function () {
-        selectedWards.push($(this).val());
+        var val = String($(this).val() || "").trim();
+        if (val && selectedWards.indexOf(val) === -1) {
+            selectedWards.push(val);
+        }
     });
     var wardsServed = selectedWards.join(",");
 
@@ -97,7 +196,7 @@ function SubmitKitchen() {
                     LoadKitchenList();
                 }
                 setTimeout(function () {
-                    $('#LBLRequestResult').html('Kitchen created successfully.');
+                    $('#LBLRequestResult').html(Action === "INSERT" ? 'Kitchen created successfully.' : 'Kitchen updated successfully.');
                     ShowModalPopUp('modalSuccess');
 
                     setTimeout(function () { HideModalPopUp('modalSuccess'); }, 2500);
@@ -118,6 +217,19 @@ function LoadKitchen() {
         "&SEARCHTEXT=" + encodeURIComponent(Encrypt(searchText)) +
         "&ISACTIVE=" + encodeURIComponent(Encrypt(showInactive));
 
+    if (Object.keys(kitchenWardMap).length === 0) {
+        var wardLookupUrl = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(Encrypt("GETWARDDROPDOWN"));
+        $.ajax({
+            url: wardLookupUrl,
+            type: "GET",
+            dataType: "json",
+            async: false,
+            success: function (wardsRes) {
+                cacheWards(wardsRes);
+            }
+        });
+    }
+
     $.ajax({
         url: url,
         type: "GET",
@@ -129,11 +241,14 @@ function LoadKitchen() {
                 $.each(res, function (i, item) {
                     var wardsHtml = '';
                     if (item.WARDLIST) {
-                        var wards = item.WARDLIST.split(',').map(w => w.trim());
+                        var wards = String(item.WARDLIST).split(',').map(function (w) { return w.trim(); }).filter(Boolean);
                         var displayCount = Math.min(2, wards.length);
 
                         for (var j = 0; j < displayCount; j++) {
-                            wardsHtml += '<span class="ward-badge">' + wards[j] + '</span> ';
+                            var wardText = item.WARDNAMES
+                                ? (String(item.WARDNAMES).split(',')[j] || resolveWardDisplayName(wards[j])).trim()
+                                : resolveWardDisplayName(wards[j]);
+                            wardsHtml += '<span class="ward-badge">' + escapeHtml(wardText) + '</span> ';
                         }
 
                         if (wards.length > 2) {
@@ -142,7 +257,7 @@ function LoadKitchen() {
                     }
                     var dietHtml = '<span class="diet-badge">' + ((item.DIETMAPPEDCOUNT) ? item.DIETMAPPEDCOUNT : 0) + ' mapped</span>';
 
-                    var statusHtml = (item.ISACTIVE == 1) ? '<span class="status-active">Active</span>': '<span class="status-inactive">Inactive</span>';
+                    var statusHtml = (item.ISACTIVE == 1) ? '<span class="status-active">Active</span>' : '<span class="status-inactive">Inactive</span>';
 
                     var actionHtml = '<td class="action-col">' +
                         '<button type="button" class="action-btn edit-btn" onclick="EditKitchen(' + item.ID + ');event.stopPropagation(); return false;">' +
@@ -154,8 +269,8 @@ function LoadKitchen() {
                         '</td>';
 
                     var rowHtml = '<tr class="kitchen-row" data-id="' + item.ID + '" style="cursor:pointer">' +
-                        '<td>' + item.KITCHENCODE + '</td>' +
-                        '<td><strong>' + item.KITCHENNAME + '</strong><br/>' + item.LOCATION + '</td>' +
+                        '<td>' + escapeHtml(item.KITCHENCODE) + '</td>' +
+                        '<td><strong>' + escapeHtml(item.KITCHENNAME) + '</strong><br/>' + escapeHtml(item.LOCATION) + '</td>' +
                         '<td>' + wardsHtml + '</td>' +
                         '<td>' + dietHtml + '</td>' +
                         '<td>' + statusHtml + '</td>' +
@@ -207,6 +322,7 @@ function DeleteKitchen(kitchenId) {
         });
     });
 }
+
 function EditKitchen(kitchenId) {
     var kitchenUrl = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(Encrypt("GETKITCHENBYID")) +
         "&ID=" + encodeURIComponent(Encrypt(kitchenId));
@@ -221,35 +337,29 @@ function EditKitchen(kitchenId) {
                 $("#txtKitchenName").val(kitchen.KITCHENNAME);
                 $("#txtKitchenCode").val(kitchen.KITCHENCODE);
                 $("#txtCapacity").val(kitchen.CAPACITY);
-                $("#txtLocation").val(kitchen.LOCATION);
+
+                var $loc = $("#txtLocation");
+                var locVal = kitchen.LOCATION != null ? String(kitchen.LOCATION).trim() : "";
+                if (typeof loadKitchenLocations === "function") {
+                    loadKitchenLocations(locVal);
+                }
+                if (locVal && $loc.find("option").filter(function () {
+                    return String($(this).val()).trim().toLowerCase() === locVal.toLowerCase();
+                }).length === 0) {
+                    $loc.append('<option value="' + escapeHtml(locVal) + '">' + escapeHtml(locVal) + '</option>');
+                }
+                $loc.val(locVal);
+
                 $("#chkKitchenActive").prop("checked", kitchen.ISACTIVE == 1);
-                var savedWards = kitchen.WARDLIST ? kitchen.WARDLIST.split(',').map(w => w.trim()) : [];
-                var wardUrl = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(Encrypt("GETWARDDROPDOWN"));
-                $.ajax({
-                    url: wardUrl,
-                    type: "GET",
-                    dataType: "json",
-                    success: function (wards) {
-                        $("#wardContainer").empty();
-                        $.each(wards, function (i, item) {
-                            var wardValue = item.WARDNAME;
-                            var checked = savedWards.some(function (w) {
-                                return w === wardValue || w === ("Ward " + wardValue + " - " + item.WARDTYPE);
-                            }) ? "checked" : "";
-                            var html = '<label class="ward-item">' +
-                                '<input type="checkbox" class="ward-checkbox" value="' + wardValue + '" ' + checked + '>' +
-                                '<span><img src="../images/location.png" class="ward-icon" /> ' + wardValue + '</span>' +
-                                '</label>';
-                            $("#wardContainer").append(html);
-                        });
-                    },
-                    error: function () {
-                        alert("Error loading ward list");
-                    }
-                });
+
+                var savedWards = kitchen.WARDLIST
+                    ? String(kitchen.WARDLIST).split(',').map(function (w) { return w.trim(); }).filter(Boolean)
+                    : [];
+
+                LoadWardList(savedWards);
 
                 $("#kitchenModalHeader").text("Edit Kitchen");
-                $(".btn-create").text("Save Changes");
+                $("#kitchenModal .btn-create").text("Save Changes");
                 $("#kitchenModal").data("currentId", kitchenId);
                 ShowModalPopUp('kitchenModal');
             }
@@ -259,8 +369,6 @@ function EditKitchen(kitchenId) {
         }
     });
 }
-
-
 
 $(document).on('click', '.kitchen-row', function () {
     var kId = $(this).attr('data-id');
@@ -298,10 +406,12 @@ function EditKitchenNew(kitchenId) {
                         $("#lblStatusBadge").text(k.ISACTIVE == 1 ? "Active" : "Inactive").css("color", k.ISACTIVE == 1 ? "#38a169" : "#e53e3e");
 
                         $("#wardContainernew").empty();
-                        var wards = k.WARDLIST ? k.WARDLIST.split(',').map(w => w.trim()) : [];
+                        var wards = k.WARDLIST ? String(k.WARDLIST).split(',').map(function (w) { return w.trim(); }).filter(Boolean) : [];
+                        var wardNamesArr = k.WARDNAMES ? String(k.WARDNAMES).split(',').map(function (w) { return w.trim(); }) : [];
                         $("#wardCount").text(wards.length);
-                        wards.forEach(function (w) {
-                            $("#wardContainernew").append('<div class="ward-pill"><i class="fa fa-map-marker-alt mr-2"></i>' + w + '</div>');
+                        wards.forEach(function (w, idx) {
+                            var displayWard = wardNamesArr[idx] || resolveWardDisplayName(w);
+                            $("#wardContainernew").append('<div class="ward-pill"><i class="fa fa-map-marker-alt mr-2"></i>' + escapeHtml(displayWard) + '</div>');
                         });
 
                         $.ajax({
@@ -419,10 +529,10 @@ function SaveCutoffTimes() {
         type: "GET",
         dataType: "json",
         success: function (res) {
-                $("#modalMessage") .removeClass("alert-danger").addClass("alert-success").text("CutOffTime updated successfully!").fadeIn(function () {
-                        this.scrollIntoView({ behavior: "smooth" });
-                    });
-                setTimeout(function () { $("#modalMessage").fadeOut(); }, 3000);
+            $("#modalMessage").removeClass("alert-danger").addClass("alert-success").text("CutOffTime updated successfully!").fadeIn(function () {
+                this.scrollIntoView({ behavior: "smooth" });
+            });
+            setTimeout(function () { $("#modalMessage").fadeOut(); }, 3000);
         },
         error: function (xhr, status, error) {
             console.error("AJAX error:", xhr.responseText, status, error);
@@ -430,7 +540,6 @@ function SaveCutoffTimes() {
         }
     });
 }
-
 
 $(document).on("change", ".diet-checkbox", function () {
     var dietId = $(this).data("dietid");
@@ -447,7 +556,7 @@ $(document).on("change", ".diet-checkbox", function () {
         success: function (res) {
             $("#modalMessage").removeClass("alert-danger").addClass("alert-success").text("Mapping updated successfully!").fadeIn(function () {
                 this.scrollIntoView({ behavior: "smooth" });
-            });;
+            });
             setTimeout(function () { $("#modalMessage").fadeOut(); }, 3000);
             LoadKitchen();
         },
@@ -483,6 +592,7 @@ function LoadNotifications() {
         error: function () { }
     });
 }
+
 function RenderNotifications(notifications) {
     var html = '';
     var unreadCount = 0;
@@ -692,6 +802,7 @@ function escapeXml(text) {
     if (!text) return '';
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
+
 function Encrypt(Value) {
     var key = CryptoJS.enc.Utf8.parse(CryptoKey);
     var iv = CryptoJS.enc.Utf8.parse(CryptoPwd);
@@ -709,6 +820,7 @@ function Encrypt(Value) {
 function ShowModalPopUp(ModalId) {
     $('#' + ModalId).modal('show');
 }
+
 function HideModalPopUp(ModalId) {
     $('#' + ModalId).modal('hide');
 }

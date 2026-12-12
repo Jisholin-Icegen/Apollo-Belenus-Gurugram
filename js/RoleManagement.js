@@ -1,5 +1,7 @@
-﻿var dataSet = [];
+﻿var Tenantconfiguration = 1;
+var dataSet = [];
 var allRoles = [];
+var allDepartments = [];
 var currentPage = 1;
 var rowsPerPage = 10;
 var isEditMode = false;
@@ -8,59 +10,246 @@ var deleteRoleId = null;
 var currentPermissions = {};
 
 var permissionList = [
-    { id: '1', key: 'HOME', label: 'Home' },
-    { id: '2', key: 'TRACK', label: 'Track' },
-    { id: '3', key: 'REPORTS', label: 'Reports' },
-    { id: '4', key: 'ROUTINE', label: 'Planner' },
-    { id: '5', key: 'PORTER', label: 'Operative Master' },
-    { id: '6', key: 'TASKTYPE', label: 'Task Types' },
-    { id: '7', key: 'LOCATIONS', label: 'Location Master' },
-    { id: '8', key: 'UPLOAD', label: 'Upload Tasks' },
-    { id: '9', key: 'GROUP', label: 'Group Master' },
-    { id: '10', key: 'REMARKS', label: 'Remarks Master' },
-    { id: '11', key: 'USERS', label: 'User Master' },
-    { id: '12', key: 'ROLES', label: 'Role Master' },
-    { id: '13', key: 'P3RFORMLOGS', label: 'P3rform Logs / Food Request' },
-    { id: '14', key: 'BREAKS', label: 'Breaks' },
-    { id: '15', key: 'STARTCOMPLETE', label: 'StartComplete' },
-    { id: '16', key: 'CANCELTASK', label: 'CancelTask' },
-    { id: '17', key: 'EQUIPMENT', label: 'Equipment Master' },
-    { id: '18', key: 'DEPARTMENT', label: 'Department Master' },
-    { id: '19', key: 'DIETTYPES', label: 'Diet Types' },
-    { id: '20', key: 'MENUMASTER', label: 'Menu Master' },
-    { id: '21', key: 'PATIENT', label: 'Patient' },
-    { id: '22', key: 'KITCHEN', label: 'Kitchen' },
-    { id: '23', key: 'ORDERS', label: 'Orders' },
-    { id: '24', key: 'PREORDERSHEETS', label: 'Pre-Order Sheets' },
-    { id: '25', key: 'MENUDOCKET', label: 'Menu Docket' },
-    { id: '26', key: 'DELIVERIES', label: 'Deliveries' },
-    { id: '27', key: 'DASHBOARD', label: 'Dashboard' },
-    { id: '28', key: 'USERMANAGEMENT', label: 'User Management' },
-    { id: '29', key: 'PATIENTSATISFACTION', label: 'Satisfaction' },
-    { id: '30', key: 'KITCHENORDERREPORT', label: 'OrderReport' },
-    { id: '31', key: 'MYSTATION', label: 'MyStation' },
-    { id: '32', key: 'DELIVERYMASTER', label: 'Delivery Master' },
-    { id: '33', key: 'ASSEMBLER', label: 'Assembler' },
-    { id: '34', key: 'DISCHARGEFEEDBACK', label: 'Feedback' },
-    { id: '35', key: 'SERVINGMASTER', label: 'Serving Master' },
-    { id: '36', key: 'AUDITLOG', label: 'Audit Log' },
-    { id: '37', key: 'QUALITY', label: 'Quality' },
-    { id: '38', key: 'DIETITIANPREORDER', label: 'Dietitian Pre Order' },
-    { id: '39', key: 'DIETREPORT', label: 'Diet Report' },
-    { id: '40', key: 'LIVEORDERS', label: 'Live Orders' },
-    { id: '41', key: 'ALLERGYMASTER', label: 'Allergy Master' },
-    { id: '42', key: 'TRAYVERIFICATION', label: 'Tray Verification' },
-    { id: '43', key: 'MEALORDERLIST', label: 'Meal Order List' }
+    { id: '1', key: 'HOME', label: 'Home', group: 'Core' },
+    { id: '2', key: 'TRACK', label: 'Track', group: 'Core' },
+    { id: '3', key: 'REPORTS', label: 'Reports', group: 'Core' },
+    { id: '4', key: 'ROUTINE', label: 'Planner', group: 'Core' },
+    { id: '5', key: 'PORTER', label: 'Operative Master', group: 'Masters' },
+    { id: '6', key: 'TASKTYPE', label: 'Task Types', group: 'Masters' },
+    { id: '7', key: 'LOCATIONS', label: 'Location Master', group: 'Masters' },
+    { id: '8', key: 'UPLOAD', label: 'Upload Tasks', group: 'System' },
+    { id: '9', key: 'GROUP', label: 'Group Master', group: 'Masters' },
+    { id: '10', key: 'REMARKS', label: 'Remarks Master', group: 'Masters' },
+    { id: '11', key: 'USERS', label: 'User Master', group: 'Masters' },
+    { id: '12', key: 'ROLES', label: 'Role Master', group: 'Masters' },
+    { id: '13', key: 'P3RFORMLOGS', label: 'P3rform Logs / Food Request', group: 'System' },
+    { id: '14', key: 'BREAKS', label: 'Breaks', group: 'System' },
+    { id: '15', key: 'STARTCOMPLETE', label: 'StartComplete', group: 'System' },
+    { id: '16', key: 'CANCELTASK', label: 'CancelTask', group: 'System' },
+    { id: '17', key: 'EQUIPMENT', label: 'Equipment Master', group: 'Masters' },
+    { id: '18', key: 'DEPARTMENT', label: 'Department Master', group: 'Masters' },
+    { id: '19', key: 'DIETTYPES', label: 'Diet Types', group: 'Food Dashboard' },
+    { id: '20', key: 'MENUMASTER', label: 'Menu Master', group: 'Food Dashboard' },
+    { id: '21', key: 'PATIENT', label: 'Patient', group: 'Food Dashboard' },
+    { id: '22', key: 'KITCHEN', label: 'Kitchen', group: 'Food Dashboard' },
+    { id: '23', key: 'ORDERS', label: 'Orders', group: 'Food Dashboard' },
+    { id: '24', key: 'PREORDERSHEETS', label: 'Pre-Order Sheets', group: 'Food Dashboard' },
+    { id: '25', key: 'MENUDOCKET', label: 'Menu Docket', group: 'Food Dashboard' },
+    { id: '26', key: 'DELIVERIES', label: 'Deliveries', group: 'Food Dashboard' },
+    { id: '27', key: 'DASHBOARD', label: 'Dashboard', group: 'Food Dashboard' },
+    { id: '28', key: 'USERMANAGEMENT', label: 'User Management', group: 'Food Dashboard' },
+    { id: '29', key: 'PATIENTSATISFACTION', label: 'Satisfaction', group: 'Food Dashboard' },
+    { id: '30', key: 'KITCHENORDERREPORT', label: 'OrderReport', group: 'Food Dashboard' },
+    { id: '31', key: 'MYSTATION', label: 'MyStation', group: 'Food Dashboard' },
+    { id: '32', key: 'DELIVERYMASTER', label: 'Delivery Master', group: 'Masters' },
+    { id: '33', key: 'ASSEMBLER', label: 'Assembler', group: 'Food Dashboard' },
+    { id: '34', key: 'DISCHARGEFEEDBACK', label: 'Feedback', group: 'Food Dashboard' },
+    { id: '35', key: 'SERVINGMASTER', label: 'Serving Master', group: 'Masters' },
+    { id: '36', key: 'AUDITLOG', label: 'Audit Log', group: 'Masters' },
+    { id: '37', key: 'QUALITY', label: 'Quality', group: 'System' },
+    { id: '38', key: 'DIETITIANPREORDER', label: 'Dietitian Pre Order', group: 'Food Dashboard' },
+    { id: '39', key: 'DIETREPORT', label: 'Diet Report', group: 'Food Dashboard' },
+    { id: '40', key: 'LIVEORDERS', label: 'Live Orders', group: 'Food Dashboard' },
+    { id: '41', key: 'ALLERGYMASTER', label: 'Allergy Master', group: 'Masters' },
+    { id: '42', key: 'TRAYVERIFICATION', label: 'Tray Verification', group: 'Food Dashboard' },
+    { id: '43', key: 'MEALORDERLIST', label: 'Meal Order List', group: 'Food Dashboard' },
+    { id: '44', key: 'WARDMASTER', label: 'Ward Master', group: 'Masters' }
 ];
 
-var permissionGroups = {
-    'Core': ['1', '2', '3', '4'],
-    'Masters': ['5', '6', '7', '17', '18', '9', '10', '11', '12', '32', '35', '36', '41'],
-    'Food Dashboard': ['19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '33', '34', '38', '39', '40', '42', '43'],
-    'System': ['8', '13', '14', '15', '16', '37']
-};
-
 var changePwdArrError = ["ErCurrent", "ErPassword", "ErCPassword"];
+
+function getRolesTableColCount() {
+    var cols = $('.roles-table thead th').length;
+    return cols > 0 ? cols : 5;
+}
+
+function getRolesEmptyRowHtml(message, withSpinner) {
+    var colSpan = getRolesTableColCount();
+    var iconHtml = withSpinner ? '<i class="fas fa-spinner fa-spin"></i> ' : '';
+    return '<tr><td colspan="' + colSpan + '" style="text-align:center; padding:30px; color:#888;">' +
+        iconHtml + escapeHtml(message) + '</td></tr>';
+}
+
+function applyTenantConfigurationTab() {
+    var showTenantTab = Number(Tenantconfiguration) === 1 || Tenantconfiguration === true;
+    var $tenantTabBtn = $('#rolePageTabs .page-tab[data-tab="tenant"]');
+
+    if (showTenantTab) {
+        $tenantTabBtn.show();
+    } else {
+        $tenantTabBtn.hide();
+        if ($tenantTabBtn.hasClass('active')) {
+            $tenantTabBtn.removeClass('active');
+            $('#rolePageTabs .page-tab[data-tab="roles"]').addClass('active');
+            $('#tabTenant').removeClass('active');
+            $('#tabRoles').addClass('active');
+        }
+    }
+}
+
+function getPermissionGroups() {
+    var groups = {};
+    permissionList.forEach(function (perm) {
+        var groupName = perm.group || 'Other';
+        if (!groups[groupName]) {
+            groups[groupName] = [];
+        }
+        groups[groupName].push(perm.id);
+    });
+    return groups;
+}
+
+function getPermissionFlag(item, perm) {
+    var aliases = [perm.key];
+    if (perm.key === 'P3RFORMLOGS') aliases.push('FOODREQUEST');
+    if (perm.key === 'STARTCOMPLETE') aliases.push('STARTCOMPLETE_TASK');
+
+    for (var i = 0; i < aliases.length; i++) {
+        var alias = aliases[i];
+        if (item[alias] !== undefined && item[alias] !== null) {
+            return item[alias];
+        }
+    }
+    if (item[perm.id] !== undefined && item[perm.id] !== null) {
+        return item[perm.id];
+    }
+    return 0;
+}
+
+function loadDepartments(callback) {
+    var encProcess = Encrypt('GETDEPARTMENTS');
+    var url = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(encProcess);
+
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data: 'pData',
+        dataType: 'json',
+        timeout: 30000,
+        success: function (response) {
+            var rows = Array.isArray(response) ? response : (response && Array.isArray(response.departments) ? response.departments : []);
+            allDepartments = rows.map(function (d) {
+                var id = d.DEPARTMENTID != null ? d.DEPARTMENTID : (d.DepartmentId != null ? d.DepartmentId : (d.id != null ? d.id : ''));
+                var name = d.DEPARTMENTNAME || d.DepartmentName || d.name || '';
+                return {
+                    id: String(id).trim(),
+                    name: String(name).trim()
+                };
+            }).filter(function (d) {
+                return d.id !== '' && d.name !== '';
+            });
+
+            renderDepartmentCheckboxes([]);
+            if (allRoles.length > 0) {
+                filterRoles();
+            }
+            if (typeof callback === 'function') callback();
+        },
+        error: function () {
+            $('#deptCheckboxList').html('<div class="dept-empty-msg">Failed to load departments</div>');
+            if (typeof callback === 'function') callback();
+        }
+    });
+}
+
+function renderDepartmentCheckboxes(selectedIds) {
+    var selectedSet = new Set((selectedIds || []).map(function (id) {
+        return String(id).trim();
+    }));
+
+    var $container = $('#deptCheckboxList');
+    $container.empty();
+
+    if (!allDepartments || allDepartments.length === 0) {
+        $container.html('<div class="dept-empty-msg">No departments available</div>');
+        updateDepartmentDropdownLabel();
+        return;
+    }
+
+    allDepartments.forEach(function (dept) {
+        var checked = selectedSet.has(dept.id) ? ' checked' : '';
+        var html =
+            '<label class="dept-checkbox-item">' +
+            '<input type="checkbox" class="dept-checkbox-input" value="' + escapeHtml(dept.id) + '"' + checked + ' />' +
+            '<span>' + escapeHtml(dept.name) + '</span>' +
+            '</label>';
+        $container.append(html);
+    });
+
+    updateDepartmentDropdownLabel();
+}
+
+function setSelectedDepartmentIds(idsArray) {
+    var selectedSet = new Set((idsArray || []).map(function (id) {
+        return String(id).trim();
+    }).filter(Boolean));
+
+    $('.dept-checkbox-input').each(function () {
+        var val = String($(this).val()).trim();
+        $(this).prop('checked', selectedSet.has(val));
+    });
+
+    updateDepartmentDropdownLabel();
+}
+
+function getSelectedDepartmentIds() {
+    var ids = [];
+    $('.dept-checkbox-input:checked').each(function () {
+        var val = String($(this).val()).trim();
+        if (val && ids.indexOf(val) === -1) {
+            ids.push(val);
+        }
+    });
+    return ids.join(',');
+}
+
+function updateDepartmentDropdownLabel() {
+    var checkedNames = [];
+    $('.dept-checkbox-input:checked').each(function () {
+        var labelText = $(this).closest('.dept-checkbox-item').find('span').text().trim();
+        if (labelText) checkedNames.push(labelText);
+    });
+
+    if (checkedNames.length === 0) {
+        $('#deptDropdownText').text('Select Departments');
+    } else if (checkedNames.length <= 2) {
+        $('#deptDropdownText').text(checkedNames.join(', '));
+    } else {
+        $('#deptDropdownText').text(checkedNames.length + ' Departments Selected');
+    }
+}
+
+function getDepartmentBadgesHtml(departmentIdsRaw) {
+    var ids = String(departmentIdsRaw || '')
+        .split(',')
+        .map(function (id) { return id.trim(); })
+        .filter(Boolean);
+
+    if (ids.length === 0) {
+        return '<span class="dept-badge empty">No department</span>';
+    }
+
+    var deptLookup = {};
+    allDepartments.forEach(function (d) {
+        deptLookup[String(d.id).trim()] = d.name;
+    });
+
+    var labels = ids.map(function (id) {
+        return deptLookup[id] || id;
+    });
+
+    var maxVisible = 3;
+    var visibleLabels = labels.slice(0, maxVisible);
+    var html = visibleLabels.map(function (label) {
+        return '<span class="dept-badge">' + escapeHtml(label) + '</span>';
+    }).join('');
+
+    if (labels.length > maxVisible) {
+        html += '<span class="dept-badge empty">+' + (labels.length - maxVisible) + ' more</span>';
+    }
+
+    return html;
+}
 
 function Encrypt(Value) {
     try {
@@ -337,7 +526,38 @@ $(document).ready(function () {
     $('#hfUserName').val(userName);
     $('#hfUserRole').val(userRole);
 
+    applyTenantConfigurationTab();
     InitChangePasswordValidation();
+    loadDepartments();
+    loadRoles();
+
+    $('#btnDeptDropdown').on('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#deptMultiSelect').toggleClass('open');
+        $('#deptDropdownMenu').toggleClass('open');
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#deptMultiSelect').length) {
+            $('#deptMultiSelect').removeClass('open');
+            $('#deptDropdownMenu').removeClass('open');
+        }
+    });
+
+    $('#btnSelectAllDepts').on('click', function (e) {
+        e.preventDefault();
+        setSelectedDepartmentIds(allDepartments.map(function (d) { return d.id; }));
+    });
+
+    $('#btnClearDepts').on('click', function (e) {
+        e.preventDefault();
+        setSelectedDepartmentIds([]);
+    });
+
+    $(document).on('change', '.dept-checkbox-input', function () {
+        updateDepartmentDropdownLabel();
+    });
 
     $('#ModalChangepwd').on('hidden.bs.modal', function () {
         $('#TxtCurPassword').val('');
@@ -353,8 +573,6 @@ $(document).ready(function () {
             return false;
         }
     });
-
-    loadRoles();
 
     $('#btnCreateRole').on('click', function (e) {
         e.preventDefault();
@@ -383,9 +601,11 @@ $(document).ready(function () {
     $('#btnRefresh').on('click', function () {
         var btn = $(this);
         btn.addClass('spinning');
-        loadRoles(function () {
-            btn.removeClass('spinning');
-            ShowToast('Roles refreshed successfully!', 'success');
+        loadDepartments(function () {
+            loadRoles(function () {
+                btn.removeClass('spinning');
+                ShowToast('Roles refreshed successfully!', 'success');
+            });
         });
     });
 
@@ -438,6 +658,8 @@ $(document).ready(function () {
 
     $(document).on('keydown', function (e) {
         if (e.key === 'Escape') {
+            $('#deptMultiSelect').removeClass('open');
+            $('#deptDropdownMenu').removeClass('open');
             if ($('#createRoleModal').hasClass('active')) {
                 closeCreateRoleModal();
             }
@@ -461,6 +683,8 @@ function openCreateRoleModal() {
 }
 
 function closeCreateRoleModal() {
+    $('#deptMultiSelect').removeClass('open');
+    $('#deptDropdownMenu').removeClass('open');
     $('#createRoleModal').removeClass('active');
     $('body').css('overflow', '');
     resetCreateRoleModal();
@@ -475,6 +699,7 @@ function resetCreateRoleModal() {
     isEditMode = false;
     editRoleId = null;
     currentPermissions = {};
+    renderDepartmentCheckboxes([]);
     renderPermissions();
     $('#roleName').removeClass('error');
 }
@@ -498,11 +723,12 @@ function renderPermissions() {
     var container = $('#permissionsGrid');
     container.empty();
 
-    var groupOrder = ['Core', 'Masters', 'Food Dashboard', 'System'];
+    var groups = getPermissionGroups();
+    var groupOrder = Object.keys(groups);
     groupOrder.forEach(function (groupName) {
-        var groupPerms = permissionGroups[groupName] || [];
+        var groupPerms = groups[groupName] || [];
         if (groupPerms.length > 0) {
-            var groupHtml = '<div class="permission-group"><div class="permission-group-title">' + groupName + '</div><div class="permission-group-grid">';
+            var groupHtml = '<div class="permission-group"><div class="permission-group-title">' + escapeHtml(groupName) + '</div><div class="permission-group-grid">';
             groupPerms.forEach(function (permId) {
                 var perm = permissionList.find(function (p) { return p.id === permId; });
                 if (perm) {
@@ -511,7 +737,7 @@ function renderPermissions() {
                     groupHtml += `
                         <div class="permission-item" data-perm="${perm.key}">
                             <img src="${imgSrc}" class="perm-icon" onclick="togglePermission(this, '${perm.key}')" />
-                            <span class="perm-label">${perm.label}</span>
+                            <span class="perm-label">${escapeHtml(perm.label)}</span>
                         </div>
                     `;
                 }
@@ -541,7 +767,7 @@ function getPermissionsTree() {
 }
 
 function loadRoles(callback) {
-    $('#tblRolesBody').html('<tr><td colspan="4" style="text-align:center; padding:30px; color:#888;"><i class="fas fa-spinner fa-spin"></i> Loading roles...</td></tr>');
+    $('#tblRolesBody').html(getRolesEmptyRowHtml('Loading roles...', true));
 
     var encProcess = encryptAES('GETROLESWEBUSER');
     var encSearch = encryptAES('');
@@ -562,64 +788,26 @@ function loadRoles(callback) {
         success: function (response) {
             if (response && response.length > 0) {
                 allRoles = response.map(function (item) {
-                    return {
+                    var mappedRole = {
                         Id: item.ID || 0,
                         RoleName: item.ROLENAME || '',
                         IsActive: item.ISACTIVE || 0,
-                        HOME: item.HOME || 0,
-                        TRACK: item.TRACK || 0,
-                        REPORTS: item.REPORTS || 0,
-                        ROUTINE: item.ROUTINE || 0,
-                        PORTER: item.PORTER || 0,
-                        TASKTYPE: item.TASKTYPE || 0,
-                        LOCATIONS: item.LOCATIONS || 0,
-                        UPLOAD: item.UPLOAD || 0,
-                        GROUP: item.GROUP || 0,
-                        REMARKS: item.REMARKS || 0,
-                        USERS: item.USERS || 0,
-                        ROLES: item.ROLES || 0,
-                        P3RFORMLOGS: item.P3RFORMLOGS || item.FOODREQUEST || 0,
-                        BREAKS: item.BREAKS || 0,
-                        STARTCOMPLETE: item.STARTCOMPLETE || item.STARTCOMPLETE_TASK || 0,
-                        CANCELTASK: item.CANCELTASK || 0,
-                        EQUIPMENT: item.EQUIPMENT || 0,
-                        DEPARTMENT: item.DEPARTMENT || 0,
-                        DIETTYPES: item.DIETTYPES || 0,
-                        MENUMASTER: item.MENUMASTER || 0,
-                        PATIENT: item.PATIENT || 0,
-                        KITCHEN: item.KITCHEN || 0,
-                        ORDERS: item.ORDERS || 0,
-                        PREORDERSHEETS: item.PREORDERSHEETS || 0,
-                        MENUDOCKET: item.MENUDOCKET || 0,
-                        DELIVERIES: item.DELIVERIES || 0,
-                        DASHBOARD: item.DASHBOARD || 0,
-                        USERMANAGEMENT: item.USERMANAGEMENT || 0,
-                        PATIENTSATISFACTION: item.PATIENTSATISFACTION || 0,
-                        KITCHENORDERREPORT: item.KITCHENORDERREPORT || 0,
-                        MYSTATION: item.MYSTATION || 0,
-                        DELIVERYMASTER: item.DELIVERYMASTER || 0,
-                        ASSEMBLER: item.ASSEMBLER || 0,
-                        DISCHARGEFEEDBACK: item.DISCHARGEFEEDBACK || 0,
-                        SERVINGMASTER: item.SERVINGMASTER || 0,
-                        AUDITLOG: item.AUDITLOG || 0,
-                        QUALITY: item.QUALITY || 0,
-                        DIETITIANPREORDER: item.DIETITIANPREORDER || 0,
-                        DIETREPORT: item.DIETREPORT || 0,
-                        LIVEORDERS: item.LIVEORDERS || 0,
-                        ALLERGYMASTER: item.ALLERGYMASTER || 0,
-                        TRAYVERIFICATION: item.TRAYVERIFICATION || 0,
-                        MEALORDERLIST: item.MEALORDERLIST || 0
+                        DepartmentIds: item.DEPARTMENTID || item.DepartmentIds || ''
                     };
+                    permissionList.forEach(function (perm) {
+                        mappedRole[perm.key] = getPermissionFlag(item, perm);
+                    });
+                    return mappedRole;
                 });
                 filterRoles();
                 if (callback) callback();
             } else {
-                $('#tblRolesBody').html('<tr><td colspan="4" style="text-align:center; padding:30px; color:#888;">No roles found</td></tr>');
+                $('#tblRolesBody').html(getRolesEmptyRowHtml('No roles found', false));
                 if (callback) callback();
             }
         },
         error: function (xhr, status, error) {
-            $('#tblRolesBody').html('<tr><td colspan="4" style="text-align:center; padding:30px; color:#888;">Error loading roles</td></tr>');
+            $('#tblRolesBody').html(getRolesEmptyRowHtml('Error loading roles', false));
             if (callback) callback();
         }
     });
@@ -647,7 +835,7 @@ function renderRolesTable(roles) {
     tbody.empty();
 
     if (!roles || roles.length === 0) {
-        tbody.html('<tr><td colspan="4" style="text-align:center; padding:30px; color:#888;">No roles found</td></tr>');
+        tbody.html(getRolesEmptyRowHtml('No roles found', false));
         return;
     }
 
@@ -657,29 +845,12 @@ function renderRolesTable(roles) {
         var status = role.IsActive == 1 ? 'Active' : 'Inactive';
         var statusClass = status === 'Active' ? 'active' : 'inactive';
 
-        var permissions = [];
-        var permMap = {
-            'HOME': 'Home', 'TRACK': 'Track', 'REPORTS': 'Reports', 'ROUTINE': 'Planner',
-            'PORTER': 'Operative', 'TASKTYPE': 'Task Types', 'LOCATIONS': 'Location',
-            'UPLOAD': 'Upload', 'GROUP': 'Group', 'REMARKS': 'Remarks', 'USERS': 'Users',
-            'ROLES': 'Roles', 'P3RFORMLOGS': 'Logs / Food Request', 'BREAKS': 'Breaks',
-            'STARTCOMPLETE': 'StartComplete', 'CANCELTASK': 'CancelTask',
-            'EQUIPMENT': 'Equipment', 'DEPARTMENT': 'Dept', 'DIETTYPES': 'Diet Types',
-            'MENUMASTER': 'Menu Master', 'PATIENT': 'Patient', 'KITCHEN': 'Kitchen',
-            'ORDERS': 'Orders', 'PREORDERSHEETS': 'Pre-Order Sheets', 'MENUDOCKET': 'Menu Docket',
-            'DELIVERIES': 'Deliveries', 'DASHBOARD': 'Dashboard', 'USERMANAGEMENT': 'User Mgmt',
-            'PATIENTSATISFACTION': 'Satisfaction', 'KITCHENORDERREPORT': 'Order Report',
-            'MYSTATION': 'My Station', 'DELIVERYMASTER': 'Delivery Master', 'ASSEMBLER': 'Assembler',
-            'DISCHARGEFEEDBACK': 'Feedback', 'SERVINGMASTER': 'Serving Master',
-            'AUDITLOG': 'Audit Log', 'QUALITY': 'Quality', 'DIETITIANPREORDER': 'Dietitian Pre Order',
-            'DIETREPORT': 'Diet Report', 'LIVEORDERS': 'Live Orders', 'ALLERGYMASTER': 'Allergy Master',
-            'TRAYVERIFICATION': 'Tray Verification', 'MEALORDERLIST': 'Meal Order List'
-        };
+        var deptBadges = getDepartmentBadgesHtml(role.DepartmentIds);
 
+        var permissions = [];
         permissionList.forEach(function (perm) {
-            var key = perm.key;
-            if (role[key] == 1 || role[key] === true) {
-                permissions.push(permMap[key] || key);
+            if (role[perm.key] == 1 || role[perm.key] === true || role[perm.key] === '1') {
+                permissions.push(perm.label);
             }
         });
 
@@ -687,7 +858,7 @@ function renderRolesTable(roles) {
         if (permissions.length > 0) {
             var displayPerms = permissions.slice(0, 5);
             permBadges = displayPerms.map(function (p) {
-                return '<span class="permission-badge active">' + p + '</span>';
+                return '<span class="permission-badge active">' + escapeHtml(p) + '</span>';
             }).join('');
             if (permissions.length > 5) {
                 permBadges += '<span class="permission-badge">+' + (permissions.length - 5) + ' more</span>';
@@ -699,14 +870,15 @@ function renderRolesTable(roles) {
         var row = `
             <tr data-id="${id}">
                 <td><span class="role-name">${escapeHtml(name)}</span></td>
+                <td><div class="permission-badges">${deptBadges}</div></td>
                 <td><div class="permission-badges">${permBadges}</div></td>
                 <td><span class="status-badge ${statusClass}">${status}</span></td>
                 <td>
                     <div class="action-buttons">
-                        <button class="action-btn edit-btn" data-roleid="${id}" title="Edit Role">
+                        <button type="button" class="action-btn edit-btn" data-roleid="${id}" title="Edit Role">
                             <img src="../images/edit-icon.png" alt="Edit" />
                         </button>
-                        <button class="action-btn delete-btn" data-roleid="${id}" title="Delete Role">
+                        <button type="button" class="action-btn delete-btn" data-roleid="${id}" title="Delete Role">
                             <img src="../images/delete-icon.png" alt="Delete" />
                         </button>
                     </div>
@@ -734,6 +906,19 @@ function editRole(roleId) {
     $('#roleName').val(role.RoleName || '');
     $('#chkActive').prop('checked', role.IsActive == 1);
 
+    var depIds = String(role.DepartmentIds || '')
+        .split(',')
+        .map(function (d) { return d.trim(); })
+        .filter(Boolean);
+
+    if (allDepartments.length === 0) {
+        loadDepartments(function () {
+            setSelectedDepartmentIds(depIds);
+        });
+    } else {
+        setSelectedDepartmentIds(depIds);
+    }
+
     currentPermissions = {};
 
     permissionList.forEach(function (perm) {
@@ -758,6 +943,7 @@ function updateRole() {
     var roleName = $('#roleName').val().trim();
     var isActive = $('#chkActive').is(':checked') ? '1' : '0';
     var treeId = getPermissionsTree();
+    var departmentIds = getSelectedDepartmentIds();
 
     if (!roleName) {
         $('#roleName').addClass('error');
@@ -773,6 +959,7 @@ function updateRole() {
     var encIsActive = Encrypt(isActive);
     var encAction = Encrypt('UPDATE');
     var encTreeId = treeId ? Encrypt(treeId) : '';
+    var encDepartmentIds = Encrypt(departmentIds);
     var encId = Encrypt(editRoleId.toString());
 
     var url = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(encProcess) +
@@ -780,6 +967,7 @@ function updateRole() {
         "&ISACTIVE=" + encodeURIComponent(encIsActive) +
         "&ACTION=" + encodeURIComponent(encAction) +
         "&TREEID=" + encodeURIComponent(encTreeId) +
+        "&DEPARTMENTIDS=" + encodeURIComponent(encDepartmentIds) +
         "&ID=" + encodeURIComponent(encId);
 
     $.ajax({
@@ -816,6 +1004,7 @@ function createRole() {
     var roleName = $('#roleName').val().trim();
     var isActive = $('#chkActive').is(':checked') ? '1' : '0';
     var treeId = getPermissionsTree();
+    var departmentIds = getSelectedDepartmentIds();
 
     if (!roleName) {
         $('#roleName').addClass('error');
@@ -831,6 +1020,7 @@ function createRole() {
     var encIsActive = Encrypt(isActive);
     var encAction = Encrypt('INSERT');
     var encTreeId = treeId ? Encrypt(treeId) : '';
+    var encDepartmentIds = Encrypt(departmentIds);
     var encId = Encrypt('0');
 
     var url = hurl + "Service/Service.aspx?Process=" + encodeURIComponent(encProcess) +
@@ -838,6 +1028,7 @@ function createRole() {
         "&ISACTIVE=" + encodeURIComponent(encIsActive) +
         "&ACTION=" + encodeURIComponent(encAction) +
         "&TREEID=" + encodeURIComponent(encTreeId) +
+        "&DEPARTMENTIDS=" + encodeURIComponent(encDepartmentIds) +
         "&ID=" + encodeURIComponent(encId);
 
     $.ajax({
@@ -987,8 +1178,14 @@ function InitChangePassword() {
 var allTenants = [];
 
 function initTabs() {
+    applyTenantConfigurationTab();
+
     $('#rolePageTabs .page-tab').on('click', function () {
         var target = $(this).data('tab');
+
+        if (target === 'tenant' && !(Number(Tenantconfiguration) === 1 || Tenantconfiguration === true)) {
+            return;
+        }
 
         $('#rolePageTabs .page-tab').removeClass('active');
         $(this).addClass('active');
