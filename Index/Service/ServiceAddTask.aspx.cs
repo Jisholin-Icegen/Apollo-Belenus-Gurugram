@@ -64,8 +64,15 @@ public partial class RequestNew_Service_ServiceAddTask : System.Web.UI.Page
 
     public DataSet GetPendingTasks()
     {
-        string PorterID = string.IsNullOrEmpty(Request.QueryString["PORTERID"]) ? "" : AESEncrytDecry.DecryptStringAES( Request.QueryString["PORTERID"].ToString()),
-        ServiceID = ((!string.IsNullOrEmpty(Request.QueryString["SERVICEID"])) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["SERVICEID"].ToString()) : "");
+        string PorterID = string.IsNullOrEmpty(Request.QueryString["PORTERID"]) ? "" : AESEncrytDecry.DecryptStringAES(Request.QueryString["PORTERID"].ToString());
+        string ServiceID = (!string.IsNullOrEmpty(Request.QueryString["SERVICEID"])) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["SERVICEID"].ToString()) : "";
+        string rawUserId = (!string.IsNullOrEmpty(Request.QueryString["USERID"])) ? AESEncrytDecry.DecryptStringAES(Request.QueryString["USERID"].ToString()) : "";
+
+        int userId = 0;
+        if (!int.TryParse(rawUserId.Trim(), out userId) && Session["ID"] != null)
+        {
+            int.TryParse(Session["ID"].ToString().Trim(), out userId);
+        }
 
         DataSet dt = new DataSet();
 
@@ -74,8 +81,9 @@ public partial class RequestNew_Service_ServiceAddTask : System.Web.UI.Page
             SqlConnection Con = new SqlConnection(Tenant.ConnectionString);
             SqlCommand cmd = new SqlCommand("SP_PENDINGTASK_ADDTASKS", Con);
             cmd.CommandTimeout = 1000;
-            cmd.Parameters.AddWithValue("@PORTERID", (PorterID.Trim()));
-            cmd.Parameters.AddWithValue("@SERVICEID", (ServiceID.Trim()));
+            cmd.Parameters.AddWithValue("@PORTERID", PorterID.Trim());
+            cmd.Parameters.AddWithValue("@SERVICEID", ServiceID.Trim());
+            cmd.Parameters.AddWithValue("@UserId", userId);
             SqlDataAdapter adpt = new SqlDataAdapter(cmd);
             cmd.CommandType = CommandType.StoredProcedure;
             try

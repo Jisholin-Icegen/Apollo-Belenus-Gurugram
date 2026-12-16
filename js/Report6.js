@@ -6,7 +6,7 @@
     EscalationInnerOption = ["EOption1", "EOption2", "EOption3"];
 
 function selectReport(Opt, PageFrom) {
-    RenderAt = 'EscalationChart'; 
+    RenderAt = (Opt == "Report8") ? 'EscalationChart' : 'ChartRenderAt';
 
     var InnerArray = ReportOption;
 
@@ -30,6 +30,8 @@ function selectReport(Opt, PageFrom) {
     $('#tdRefresh').css('display', 'none');
     $('#ChartType').val('bar2d');
 
+    var alreadyLoaded = false;
+
     $.each(InnerArray, function (index, value) {
         if (value == Opt) {
             $('#' + value).addClass('SelectReqIcon');
@@ -42,6 +44,7 @@ function selectReport(Opt, PageFrom) {
                 InnerOption = 'Option1';
                 setDateDW('CURRENT');
                 SValidate(true, document.getElementById("txtfromdate").value, document.getElementById("txttodate").value);
+                alreadyLoaded = true;
             }
             else if (Opt == "Report2") {
                 $('#ChartType').val('doughnut3d');
@@ -79,7 +82,6 @@ function selectReport(Opt, PageFrom) {
                 $('#tdRefresh').css('display', 'inline-block');
             }
             else if (Opt == "Report8") {
-
                 $('#ChartDept').css('display', 'table-row');
                 $('#divChartType').css('display', 'none');
                 $('#DateFilter').css('display', 'flex');
@@ -92,109 +94,96 @@ function selectReport(Opt, PageFrom) {
 
                 var multiChartHtml = '<div id="multiChartContainer" style="width: 100%;">' +
 
-                    '<div style="display: flex; flex-wrap: wrap; gap: 30px; margin-bottom: 40px;">' +
+                    '<div style="display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 20px;">' +
 
-                    '<div style="flex: 1; min-width: 400px;">' +
-                    '<div style="background: rgba(255, 255, 255, 0.75);' +
+                    '<div style="flex: 1; min-width: 360px;">' +
+                    '<div style="background: rgba(255, 255, 255, 0.9);' +
                     'box-sizing: border-box;' +
                     'width: 100%;' +
-                    'backdrop-filter: blur(12px);' +
-                    '-webkit-backdrop-filter: blur(12px);' +
-                    'border-radius: 16px;' +
-                    'border: 1px solid rgba(255, 255, 255, 0.4);' +
-                    'box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);' +
-                    'transition: transform 0.3s ease, box-shadow 0.3s ease;' +
+                    'border-radius: 14px;' +
+                    'border: 1px solid #e1e8f0;' +
+                    'box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);' +
+                    'overflow: hidden;' +
                     'cursor: default;' +
-                    '" ' +
-                    'onmouseover="this.style.transform=\'translateY(-4px)\'; this.style.boxShadow=\'0 12px 48px rgba(31, 38, 135, 0.25)\';" ' +
-                    'onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 8px 32px rgba(31, 38, 135, 0.1)\';">' +
+                    '">' +
 
                     '<div style="' +
-                    'padding: 16px 22px;' +
+                    'padding: 12px 18px;' +
                     'font-weight: 700;' +
                     'font-family: \'Segoe UI\', Tahoma, Geneva, Verdana, sans-serif;' +
-                    'font-size: 17px;' +
+                    'font-size: 15px;' +
                     'color: #2c4c63;' +
-                    'border-bottom: 1.5px solid #e1e8f0;' +
-                    'letter-spacing: 0.03em;' +
+                    'border-bottom: 1px solid #e1e8f0;' +
                     'background: transparent;' +
                     'box-sizing: border-box;' +
                     '">' +
                     'Service Level Weekly Trend' +
                     '</div>' +
 
-                    '<div style="padding: 22px; box-sizing: border-box;">' +
-                    '<div id="weeklyTrendChart" style="height: 450px; width: 100%; opacity: 0; animation: fadeIn 1s forwards;"></div>' +
+                    '<div style="padding: 14px; box-sizing: border-box;">' +
+                    '<div id="weeklyTrendChart" style="height: 310px; width: 100%;"></div>' +
                     '</div></div></div>' +
 
-
-                    '<div style="flex: 1; min-width: 400px;">' +
-                    '<div style="background: rgba(255, 255, 255, 0.75);' +
-                    'backdrop-filter: blur(12px);' +
-                    '-webkit-backdrop-filter: blur(12px);' +
-                    'border-radius: 16px;' +
-                    'border: 1px solid rgba(255, 255, 255, 0.4);' +
-                    'box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);' +
-                    'transition: transform 0.3s ease, box-shadow 0.3s ease;' +
+                    '<div style="flex: 1; min-width: 360px;">' +
+                    '<div style="background: rgba(255, 255, 255, 0.9);' +
+                    'box-sizing: border-box;' +
+                    'width: 100%;' +
+                    'border-radius: 14px;' +
+                    'border: 1px solid #e1e8f0;' +
+                    'box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);' +
                     'overflow: hidden;' +
                     'cursor: default;' +
-                    '" ' +
-                    'onmouseover="this.style.transform=\'scale(1.03)\'; this.style.boxShadow=\'0 12px 48px rgba(31, 38, 135, 0.25)\';" ' +
-                    'onmouseout="this.style.transform=\'scale(1)\'; this.style.boxShadow=\'0 8px 32px rgba(31, 38, 135, 0.1)\';">' +
+                    '">' +
 
                     '<div style="' +
-                    'padding: 16px 22px;' +
+                    'padding: 12px 18px;' +
                     'font-weight: 700;' +
                     'font-family: \'Segoe UI\', Tahoma, Geneva, Verdana, sans-serif;' +
-                    'font-size: 17px;' +
+                    'font-size: 15px;' +
                     'color: #2c4c63;' +
-                    'border-bottom: 1.5px solid #e1e8f0;' +
-                    'letter-spacing: 0.03em;' +
-                    'background: transparent;' + '">' +
+                    'border-bottom: 1px solid #e1e8f0;' +
+                    'background: transparent;' +
+                    'box-sizing: border-box;' +
+                    '">' +
                     'Service Level By Departments' +
                     '</div>' +
 
-                    '<div style="padding: 22px;">' +
-                    '<div id="deptChart" style="height: 450px; opacity: 0; animation: fadeIn 1s forwards;"></div>' +
+                    '<div style="padding: 14px; box-sizing: border-box;">' +
+                    '<div id="deptChart" style="height: 310px; width: 100%;"></div>' +
                     '</div></div></div>' +
 
                     '</div>' +
 
                     '<div style="display: flex; flex-wrap: wrap;">' +
-                    '<div style="flex: 1; min-width: 800px;">' +
-                    '<div style="background: rgba(255, 255, 255, 0.75);' +
-                    'backdrop-filter: blur(12px);' +
-                    '-webkit-backdrop-filter: blur(12px);' +
-                    'border-radius: 16px;' +
-                    'border: 1px solid rgba(255, 255, 255, 0.4);' +
-                    'box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);' +
-                    'transition: transform 0.3s ease, box-shadow 0.3s ease;' +
+                    '<div style="flex: 1; min-width: 100%;">' +
+                    '<div style="background: rgba(255, 255, 255, 0.9);' +
+                    'box-sizing: border-box;' +
+                    'width: 100%;' +
+                    'border-radius: 14px;' +
+                    'border: 1px solid #e1e8f0;' +
+                    'box-shadow: 0 4px 16px rgba(31, 38, 135, 0.06);' +
                     'overflow: hidden;' +
                     'cursor: default;' +
-                    '" ' +
-                    'onmouseover="this.style.transform=\'scale(1.03)\'; this.style.boxShadow=\'0 12px 48px rgba(31, 38, 135, 0.25)\';" ' +
-                    'onmouseout="this.style.transform=\'scale(1)\'; this.style.boxShadow=\'0 8px 32px rgba(31, 38, 135, 0.1)\';">' +
+                    '">' +
 
                     '<div style="' +
-                    'padding: 16px 22px;' +
+                    'padding: 12px 18px;' +
                     'font-weight: 700;' +
                     'font-family: \'Segoe UI\', Tahoma, Geneva, Verdana, sans-serif;' +
-                    'font-size: 17px;' +
+                    'font-size: 15px;' +
                     'color: #2c4c63;' +
-                    'border-bottom: 1.5px solid #e1e8f0;' +  
-                    'letter-spacing: 0.03em;' +
+                    'border-bottom: 1px solid #e1e8f0;' +
                     'background: transparent;' +
+                    'box-sizing: border-box;' +
                     '">' +
                     'Service Level By Top 7 Tasks' +
                     '</div>' +
 
-                    '<div style="padding: 25px;">' +
-                    '<div id="tasksChart" style="height: 550px; opacity: 0; animation: fadeIn 1s forwards;"></div>' +
+                    '<div style="padding: 14px; box-sizing: border-box;">' +
+                    '<div id="tasksChart" style="height: 350px; width: 100%;"></div>' +
                     '</div></div></div>' +
 
-                    '</div></div>' +
-
-                    '<style>@keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }</style>';
+                    '</div></div>';
 
                 $('#EscalationChart').html(multiChartHtml);
 
@@ -220,7 +209,9 @@ function selectReport(Opt, PageFrom) {
 
     $('#EscalationChart').css('display', 'block');
 
-    GetReport();
+    if (!alreadyLoaded) {
+        GetReport();
+    }
 }
 
 function changeCheck(ele) {
@@ -647,7 +638,7 @@ function bindEscalationChartToContainer(msg, containerId, xAxis, yAxis, chartTit
             showValues: "1",
             placeValuesInside: "0",
             valuePosition: "ABOVE",
-            valuePadding: "6",
+            valuePadding: "10",
             valueFontColor: "#0F172A",
             valueFontSize: "11",
             valueFontBold: "1",
@@ -795,6 +786,23 @@ function bindEscalationChartToContainer(msg, containerId, xAxis, yAxis, chartTit
         }
     });
 }
+
+function disposeExistingChart(containerId) {
+    var chartVarName = containerId + "Chart";
+    try {
+        if (window[chartVarName] && typeof window[chartVarName].dispose === "function") {
+            window[chartVarName].dispose();
+            window[chartVarName] = null;
+        }
+    } catch (e) { }
+
+    try {
+        if (window.FusionCharts && FusionCharts.items && FusionCharts.items[containerId]) {
+            FusionCharts.items[containerId].dispose();
+        }
+    } catch (e) { }
+}
+
 function loadAllEscalationReports() {
     var from = convertDate(document.getElementById("txtfromdate").value + "T00:00");
     var to = convertDate(document.getElementById("txttodate").value + "T23:59");
@@ -951,8 +959,23 @@ function Getreqdetails(ReqID) {
 }
 
 function GetDate(date) {
-    return date.split('/')[1] + '/' + date.split('/')[0] + '/' + date.split('/')[2];
+    if (!date || typeof date !== "string") return "";
+    var clean = date.trim().split(/[T\s]/)[0];
+    if (clean.indexOf("/") > -1) {
+        var p = clean.split("/");
+        if (p.length === 3) {
+            return (p[0].length === 4) ? (p[1] + "/" + p[2] + "/" + p[0]) : (p[1] + "/" + p[0] + "/" + p[2]);
+        }
+    }
+    if (clean.indexOf("-") > -1) {
+        var d = clean.split("-");
+        if (d.length === 3) {
+            return (d[0].length === 4) ? (d[1] + "/" + d[2] + "/" + d[0]) : (d[1] + "/" + d[0] + "/" + d[2]);
+        }
+    }
+    return clean;
 }
+
 function GetChartData(URL, xAxis, yAxis, chartTitle) {
 
     $.ajax({
@@ -1025,7 +1048,6 @@ function BindChart(msg, xAxis, yAxis) {
 }
 
 function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
-
     var chartType = (typeof Type === 'string') ? Type : $('#ChartType').val();
 
     if (!msg || msg.length === 0) {
@@ -1036,21 +1058,30 @@ function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
     var validChartTypes = [
         'column2d', 'line', 'bar2d', 'pie2d', 'doughnut2d', 'area2d',
         'msline', 'mscolumn2d', 'stackedcolumn2d', 'stackedbar2d',
-        'doughnut3d', 'pie3d', 'line', 'bar2d'
+        'doughnut3d', 'pie3d'
     ];
 
     if (!validChartTypes.includes(chartType)) {
         chartType = 'column2d';
     }
 
+    var targetEl = document.getElementById(RenderAt);
+    var hostCell = targetEl ? targetEl.closest('.rpt-chart-cell') : null;
+    var measuredWidth = hostCell ? hostCell.clientWidth - 24 : (targetEl ? targetEl.clientWidth - 24 : width);
+    var finalWidth = Math.max(320, measuredWidth || width || 800);
+
+    try {
+        if (window.FusionCharts && FusionCharts.items && FusionCharts.items[RenderAt]) {
+            FusionCharts.items[RenderAt].dispose();
+        }
+    } catch (e) { }
+
     FusionCharts.ready(function () {
         try {
-
             var revenueChart = new FusionCharts({
                 type: chartType,
                 renderAt: RenderAt,
-
-                width: "100%",
+                width: finalWidth,
                 height: ChartHeight,
                 dataFormat: "json",
                 dataSource: {
@@ -1059,15 +1090,15 @@ function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
                         "subCaption": "",
                         "theme": "fusion",
                         "baseFont": "'Inter', 'Segoe UI', sans-serif",
-                        "baseFontSize": "13",
+                        "baseFontSize": "12",
                         "baseFontColor": "#0F172A",
                         "captionFontSize": "18",
                         "captionFontBold": "1",
                         "captionFontColor": "#0F172A",
                         "xAxisName": xAxis,
                         "yAxisName": yAxis,
-                        "xAxisNameFontSize": "14",
-                        "yAxisNameFontSize": "14",
+                        "xAxisNameFontSize": "13",
+                        "yAxisNameFontSize": "13",
                         "xAxisNameFontBold": "1",
                         "yAxisNameFontBold": "1",
                         "xAxisNameFontColor": "#1E293B",
@@ -1084,7 +1115,7 @@ function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
                         "axisLineColor": "#94A3B8",
                         "axisLineThickness": "1",
                         "showValues": "1",
-                        "valueFontSize": "12",
+                        "valueFontSize": "11",
                         "valueFontBold": "1",
                         "valueFontColor": "#0F172A",
                         "showLegend": "1",
@@ -1099,7 +1130,7 @@ function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
                         "usePlotGradientColor": "0",
                         "plotFillAlpha": "100",
                         "showPlotBorder": "0",
-                        "maxColWidth": "30",
+                        "maxColWidth": "24",
                         "plotPaddingPercent": "10",
                         "formatNumberScale": "0",
                         "labelDisplay": "ROTATE",
@@ -1109,15 +1140,12 @@ function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
                         "enableSmartLabels": "0",
                         "labelStep": "1"
                     },
-
                     "data": msg
                 }
             });
 
             revenueChart.render(RenderAt);
-
         } catch (error) {
-
             $('#' + RenderAt).html(
                 '<div style="display:flex; justify-content:center; align-items:center; height:300px; color:#E53E3E; font-size:16px;">' +
                 '<p>Error rendering chart: ' + error.message + '</p>' +
@@ -2957,20 +2985,34 @@ function RowSelecting(sender, eventArgs) {
 }
 
 
-function PValidate() {
-    var from = GetDate(Sfrom.value), to = GetDate(Sto.value), FromDate = new Date(from), ToDate = new Date(to);
-    if (Sfrom.value.length == 0)
-        Sfrom.focus();
-    else if (Sto.value.length == 0)
-        Sto.focus();
-    else if (FromDate > ToDate)
-        Sto.focus();
-    else {
-        BindGrid();
+function PValidate(FromDocReady, Sfrom, Sto) {
+    var fromEl = Sfrom || document.getElementById("txtfromdate");
+    var toEl = Sto || document.getElementById("txttodate");
+    var fromRaw = FromDocReady ? Sfrom : (fromEl ? fromEl.value : "");
+    var toRaw = FromDocReady ? Sto : (toEl ? toEl.value : "");
+
+    if (!fromRaw || fromRaw.length === 0) {
+        if (fromEl) fromEl.focus();
         return false;
     }
-}
+    if (!toRaw || toRaw.length === 0) {
+        if (toEl) toEl.focus();
+        return false;
+    }
 
+    var from = GetDate(fromRaw);
+    var to = GetDate(toRaw);
+    var FromDate = new Date(from);
+    var ToDate = new Date(to);
+
+    if (FromDate > ToDate) {
+        if (toEl) toEl.focus();
+        return false;
+    }
+
+    BindGrid();
+    return false;
+}
 
 function BindGridReport() {
     var status = $('#RequestStatus').val(), FinalUrl = ReportUrl + "PROCESS=" + encodeURIComponent(Encrypt("GET")) + "&Status=" + encodeURIComponent(Encrypt(status)) + "&From=" + encodeURIComponent(Encrypt(convertDate(Sfrom.value))) + "&To=" + encodeURIComponent(Encrypt(convertDate(Sto.value))) + "&Search=" + encodeURIComponent(Encrypt($('#txtAssignTo').val())) + "&DEPTIDS=" + encodeURIComponent(Encrypt(selDeptIDs)) + "&PageIndex=" + encodeURIComponent(Encrypt(pageIndex)) + "&PageSize=" + encodeURIComponent(Encrypt(pageSize));

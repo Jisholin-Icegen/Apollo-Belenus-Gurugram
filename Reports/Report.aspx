@@ -1,14 +1,12 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Report.aspx.cs" Inherits="Planner_Planner" EnableEventValidation="false"%>
-  
+<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Report.aspx.cs" Inherits="Planner_Planner" EnableEventValidation="false" %>
+
 <html lang="en">
 
 <head>
     <title>Reports | TRACZO</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Favicon -->
     <link rel="icon" href="../favicon.png" />
-    <!-- CSS -->
     <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css" />
     <link rel="stylesheet" type="text/css" href="../css/sumoselect.min.css">
     <link rel="stylesheet" type="text/css" href="../css/style.css" />
@@ -30,11 +28,8 @@
                 CryptoPwd = '<%=ConfigurationManager.AppSettings["CryptoIV"].ToString() %>',
                 ConProtocol = '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>',
                 urlPageValidation = '<%=ConfigurationManager.AppSettings["HTTP"].ToString() %>' + '://' + '<%=ConfigurationManager.AppSettings["EPEServer"].ToString() %>' + ':' + '<%=ConfigurationManager.AppSettings["AppPort"].ToString() %>' + "/MasterPage/Service/Service.aspx?",
-                RenderAt = 'ChartRenderAt', InnerReport = '1', InnerOption = '1', selDeptIDs = '', PFrom = '', PTo = '', pageSize = 15, pageIndex = 0, OldCatID = 0, ServiceCode = '1', EServiceCode = '', callFrom = 'Parent';
+                RenderAt = 'ChartRenderAt', InnerReport = '1', InnerOption = '1', selDeptIDs = '', PFrom = '', PTo = '', pageSize = 10, pageIndex = 0, OldCatID = 0, ServiceCode = '1', EServiceCode = '', callFrom = 'Parent';
             var ackImgPath1 = "", ackImgPath2 = "", ackImgPath3 = "", ackLoc1 = "", ackLoc2 = "", ackLoc3 = "";
-
-
-
 
             var width = ($(window).width() * 70) / 100, ChartHeight = '420';
 
@@ -49,16 +44,10 @@
                 Sto = document.getElementById("<%= HFTo.ClientID %>").value;
                 document.getElementById("txtfromdate").value = Sfrom;
                 document.getElementById("txttodate").value = Sto;
-                //GetReport();
-
 
                 $('.services-btn-icon').click(function () {
-                    // Remove 'active' class from all buttons
-
                     ServiceCode = $(this).attr('id').replace("divService", ""); callFrom = 'Parent'
                     setRootServices(this);
-                    // Add 'active' class to the clicked button
-
                 });
                 if (ServiceCode == null)
                     $('.services-btn-icon').first().trigger('click');
@@ -71,65 +60,44 @@
 
                 $('.services-btn-icon-modal').click(function () {
                     var Process = (($("#TaskHeader").html() == 'New Task') ? "New" : "Edit");
-
-
                     var selServiceCode = $(this).attr('id').replace("divRService", "");
 
-                    if (EServiceCode == selServiceCode) { // Process == 'New' ||
-                        var eleParent = $('#divService' + selServiceCode);
-                        // Remove 'active' class from all buttons
-
-                        // Add 'active' class to the clicked button
+                    if (EServiceCode == selServiceCode) {
                         ServiceCode = selServiceCode;
-
                         callFrom = "innerElement";
                         setRequestChanges(selServiceCode, Process);
-                        //setRootServices(eleParent);
                         setInnerServices(this);
-
-                        /*$('#divRService' + selServiceCode).addClass('active');
-                        // Get the rgb color of the clicked button
-                        var rgbColor = $('#divRService' + selServiceCode).data('color');
-
-                        // Convert rgb to rgba by appending the opacity
-                        var rgbaColor = rgbColor.replace('rgb', 'rgba').replace(')', ', 0.1)');
-
-                        // Set the new rgba color to the CSS variable
-                        $(':root').css('--active-color-modal', rgbColor);
-                        $(':root').css('--active-bg-color-modal', rgbaColor);*/
                     }
-
                 });
 
                 $('.services-btn-icon-modal').first().trigger('click');
-                $('textarea').keypress(function (event) {
 
+                $('textarea').keypress(function (event) {
                     var regex = new RegExp("^[a-zA-Z0-9]+$");
                     var arrValid = ["*", ",", ".", "-", "_"];
                     var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
-
-                    //alert(key);
                     if (!regex.test(key) && (event.which !== 32) && (event.which !== 13) && (!(arrValid.indexOf(key) > -1))) {
                         event.preventDefault();
                         return false;
                     }
-
                 });
 
-
-
                 $('input[type=search]').keypress(function (event) {
-
                     var regex = new RegExp("^[a-zA-Z0-9]+$");
                     var arrValid = ["*", ",", ".", "-", "_"];
                     var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
-
-                    //alert(key);
                     if (!regex.test(key) && (event.which !== 32) && (event.which !== 13) && (!(arrValid.indexOf(key) > -1))) {
                         event.preventDefault();
                         return false;
                     }
+                });
 
+                $('#txtSearchTask, #txtSearchPatient').on('keydown', function (event) {
+                    if (event.which === 13) {
+                        event.preventDefault();
+                        GetReport();
+                        return false;
+                    }
                 });
                 return false;
 
@@ -172,16 +140,12 @@
             function setRootServices(ele) {
                 $('.services-btn-icon').removeClass('active');
                 $(ele).addClass('active');
-                // Get the rgb color of the clicked button
                 var rgbColor = $(ele).data('color'); sessionStorage.setItem('ServiceCode', ServiceCode);
 
                 document.getElementById("<%= HFServiceCode.ClientID %>").value = ServiceCode;
-                // Convert rgb to rgba by appending the opacity
                 var rgbaColor = rgbColor.replace('rgb', 'rgba').replace(')', ', 0.1)');
                 setServiceUpdates(ServiceCode);
-                //sen   $(".caterEles").css("visibility", ((ServiceCode == "2") ? "visible" : "hidden"));
                 $(".caterEles").css("display", ((ServiceCode == "2") ? "flex" : "none"));
-                // Set the new rgba color to the CSS variable
                 $(':root').css('--active-color', rgbColor);
                 $(':root').css('--active-bg-color', rgbaColor);
             }
@@ -189,27 +153,19 @@
 
                 $('.services-btn-icon-modal').removeClass('active');
                 $(ele).addClass('active');
-                // Get the rgb color of the clicked button
                 var rgbColor = $(ele).data('color');
 
-                // Convert rgb to rgba by appending the opacity
                 var rgbaColor = rgbColor.replace('rgb', 'rgba').replace(')', ', 0.1)');
 
-                // Set the new rgba color to the CSS variable
                 $(':root').css('--active-color-modal', rgbColor);
                 $(':root').css('--active-bg-color-modal', rgbaColor);
             }
 
             function setServiceUpdates(ServiceCode) {
-                switch (ServiceCode) {
-                    case "2":
-                        $("#pageLinkPlanner").html('<a href="../Planner/SheduledBreakfast.aspx"> <span> <img src="../images/spiral-calendar.png" alt="Planner"></span> Shed. Breakfast </a> ');
-                        break;
-                    default:
-                        $("#pageLinkPlanner").html('<a href="../Planner/Planner.aspx"> <span> <img src="../images/spiral-calendar.png" alt="Planner"></span> Planner </a>');
-
-
-                }
+                var isBreakfast = (ServiceCode == "2");
+                var href = isBreakfast ? '../Planner/SheduledBreakfast.aspx' : '../Planner/Planner.aspx';
+                var label = isBreakfast ? 'Shed. Breakfast' : 'Planner';
+                $("#pageLinkPlanner").html('<a href="' + href + '"><span class="left-nav-icon"><img src="../images/spiral-calendar.png" alt="Planner"></span><span class="left-nav-text">' + label + '</span></a>');
                 if (callFrom == "Parent")
                     GetReport();
             }
@@ -255,6 +211,9 @@
                 ChartType = $('#ChartType').val();
                 Sfrom = document.getElementById("txtfromdate");
                 Sto = document.getElementById("txttodate");
+                $('#pillDatewise').toggle(InnerReport == 'Report7');
+                $('#pillPorter').toggle(InnerReport == 'Report0');
+                $('#divselRequestStatus').toggle(InnerReport == 'Report7');
                 $('#trDatewiseFilters').css("display", "none");
                 if (InnerReport == 'Report1')
                     SValidate(false, Sfrom, Sto);
@@ -278,7 +237,7 @@
                     ResouceUsage(false, Sfrom, Sto, fileName);
                     return false;
                 } else if (InnerReport == 'Report7') {
-                    $('#trDatewiseFilters').css("display", "table-row");
+                    $('#trDatewiseFilters').css("display", "flex");
                     LoadPresetRemarks();
                     Datewise(false, Sfrom, Sto);
                     return false;
@@ -303,7 +262,6 @@
                 return false;
             }
 
-
             function BindGrid() {
                 $('.loaderElement').css("display", "inline-block");
                 PFrom = document.getElementById("txtfromdate").value + "T00:00";
@@ -318,24 +276,21 @@
                 PTo = document.getElementById("txttodate").value + "T23:59";
                 grid = $find('<%= GridReport.ClientID %>');
                 BindGridDateWise();
-
             }
+
             function BindDateGrids() {
                 $('.loaderElement').css("display", "inline-block");
                 PFrom = document.getElementById("txtfromdate").value + "T00:00";
                 PTo = document.getElementById("txttodate").value + "T23:59";
                 grid = $find('<%= GridReports.ClientID %>');
                 BindGridDateWises();
-
             }
-
 
             function FinaceReport() {
                 var Sfrom = document.getElementById("txtfromdate"),
                     Sto = document.getElementById("txttodate");
                 ExportFinancialReport(Sfrom, Sto);
             }
-
 
             function DetailReport() {
                 var Sfrom = document.getElementById("txtfromdate"),
@@ -358,7 +313,6 @@
                 if (locationIds.includes('All') || locationIds.length === 0) {
                     locationIds = '';
                 } else {
-
                     locationIds = locationIds.filter(function (id) {
                         return id !== "0";
                     });
@@ -399,64 +353,19 @@
 
                         ServiceCode = this.id.replace("divService", "");
                         sessionStorage.setItem('ServiceCode', ServiceCode);
-
-                        console.log("Selected service:", ServiceCode);
                     });
                 });
 
                 const defaultBtn = document.getElementById('divService1');
                 if (defaultBtn) {
                     defaultBtn.click();
-                } else {
-                    //console.warn("divService1 not found.");
                 }
             });
-
-
         </script>
     </telerik:RadCodeBlock>
     <style type="text/css">
-        .Export {
-            position: relative;
-            height: 70px;
-            width: 140px;
-            cursor: pointer
-        }
-
-
-        .ExportOverlay {
-            position: absolute;
-            bottom: 100%;
-            left: 0;
-            right: 0;
-            background-color: rgb(30, 70, 129);
-            overflow: hidden;
-            width: 100%;
-            height: 0;
-            transition: .3s ease !important;
-            border-radius: 5px;
-        }
-
-        .Export:hover .ExportOverlay {
-            bottom: 0;
-            height: 100%;
-        }
-        .valignmid
-        {
-
-            vertical-align:middle;
-        }
-
-        .ExportText {
-            line-height: 1.35;
-            color: white;
-            font-family: Lucida Console;
-            font-size: 12px;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            -ms-transform: translate(-50%, -50%);
+        .valignmid {
+            vertical-align: middle;
         }
 
         div.polaroid {
@@ -471,43 +380,8 @@
             padding: 10px 20px;
         }
 
-        .MultiPorter {
-            display: block;
-            margin-top: 15px;
-            margin-left: 15px;
-            cursor: pointer;
-        }
-
-        legend {
-            font-size: 1rem !important;
-            color: red !important;
-            background: white;
-            width: 140px;
-            padding: 0px 15px;
-            font-weight: bold;
-        }
-
-        fieldset {
-            border: 1px solid gray;
-            padding: 15px;
-            width: 100%;
-        }
-
         .form-control {
             background-color: white;
-        }
-
-        .SumoSelect > .optWrapper > .options li label {
-            font-size: 14px !important;
-        }
-
-        .SumoSelect .select-all > span, .SumoSelect > .optWrapper.multiple > .options li.opt span {
-            position: absolute;
-            display: none !important;
-            width: 30px;
-            top: 0;
-            bottom: 0;
-            margin-left: -35px;
         }
 
         .btnOk {
@@ -520,87 +394,9 @@
             background-color: #f5f5f5 !important;
         }
 
-        .RadGrid_Metro .rgHeader, .RadGrid_Metro th.rgResizeCol, .RadGrid_Metro .rgMultiHeaderRow th.rgHeader, .RadGrid_Metro .rgMultiHeaderRow th.rgResizeCol {
-            border: 0 !important;
-            border-bottom: 0px solid #e5e5e5 !important;
-            border-left: 0px solid #e5e5e5 !important;
-        }
-
-        table#ctl00_ContentMaster_GridReport_ctl00_Header thead tr th:last-child {
-            border-radius: 0 10px 10px 0;
-            border: none !important;
-        }
-
-        .RadGrid_Metro .rgHeader, .RadGrid_Metro .rgHeader a {
-            color: white !important;
-            background-color: #0d6efd !important;
-            font-family: monospace !important;
-            font-size: 14px !important;
-            height: 25px !important;
-            vertical-align: middle !important;
-            border-right: 1px solid #0d6efd !important;
-            padding: 15px 20px !important;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .RadGrid_Metro .rgRow td, .RadGrid_Metro .rgAltRow td, .RadGrid_Metro .rgEditRow td, .RadGrid_Metro .rgFooter td {
-            border-style: none !important;
-            border-width: 0 0 0px 0px !important;
-        }
-
-        .RadGrid_Metro .rgHeader {
-            font-weight: bold !important;
-            color: white !important;
-            font-size: 16px !important;
-        }
-
-        .RadGrid_Metro .rgMasterTable .rgSelectedCell, .RadGrid_Metro .rgSelectedRow {
-            color: #fff !important;
-            background: #9E9E9E !important;
-        }
-
-        .RadGrid_Metro .rgAltRow, .RadGrid_Metro .rgHoveredRow {
-            background-color: White !important;
-        }
-
-        .RadGrid .rgClipCells .rgHeader, .RadGrid .rgClipCells .rgFilterRow > td, .RadGrid .rgClipCells .rgRow > td, .RadGrid .rgClipCells .rgAltRow > td, .RadGrid .rgClipCells .rgEditRow > td, .RadGrid .rgClipCells .rgFooter > td {
-            overflow: hidden !important;
-            vertical-align: middle !important;
-            /*text-align: center !important;*/
-            font-size: 14px !important;
-            padding: 10px !important;
-            font-family: monospace !important;
-        }
-
-        table#ctl00_ContentMaster_GridReport_ctl00 {
-            font-weight: bold;
-        }
-
-        .RadGrid_Metro {
-            border-color: #ffffff !important;
-            border-color: #ffffff !important;
-            padding: 15px;
-            border-radius: 10px;
-        }
-
-        table.ctl00_ContentMaster_GridReport_ctl00_Header thead tr th {
-            background: #0d6efd !important;
-            text-align: center;
-            padding: 15px 20px;
-            border-right: 1px solid #2784F4 !important;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .table-wrap table {
-            border-radius: 0px;
-        }
-
         .TatExceed {
             background-color: #fce4ec !important;
         }
-
 
         .msgContainer {
             border-bottom: 2px dotted gray;
@@ -617,10 +413,8 @@
                 display: table;
             }
 
-
         .mitigation-right {
             float: right;
-            color: gray;
             font-size: 11px;
             margin-right: 10px;
             font-weight: 600;
@@ -633,7 +427,7 @@
         .time-right {
             float: right;
             color: gray;
-            font-weight: 12px;
+            font-size: 12px;
             margin-right: 10px;
         }
 
@@ -642,57 +436,9 @@
             font-weight: bold;
         }
 
-        .table-wrap table th, .table-wrap table td {
-            padding: 5px;
-        }
-
         .RadGrid_Metro .rgMasterTable .rgSelectedCell, .RadGrid_Metro .rgSelectedRow {
             color: #fff !important;
             background: #9E9E9E !important;
-        }
-
-/*        .ChartOption {
-            cursor: pointer;
-            padding: 10px 15px;
-            background-color: #f5f5f5;
-            border: 1px solid #ddd;
-            text-align: center;
-            font-size: 12px;
-            font-weight: bold;
-            color: #757575;
-            border-radius: 5px;
-            margin: 0 5px;
-        }
-
-        .ChartOptionSelected {
-            background-color: #0d6efd !important;
-            color: white !important;
-            border-color: #0d6efd !important;
-        }
-
-        .ChartOption:hover {
-            background-color: #e9ecef;
-        }*/
-
-        #tblEscalationOptions .ChartOption {
-            cursor: pointer;
-            padding: 10px;
-            text-align: center;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background-color: #f8f9fa;
-        }
-
-        #tblEscalationOptions .ChartOptionSelected {
-            background-color: #0d6efd;
-            color: white;
-            border-color: #0d6efd;
-        }
-
-        #tblEscalationOptions img {
-            width: 50px;
-            height: 50px;
-            margin-bottom: 5px;
         }
 
         .legend-container {
@@ -721,12 +467,24 @@
             color: #333;
         }
 
-        .color-not-escalated { background-color: #4CAF50; }
-        .color-esc1 { background-color: #FF9800; }
-        .color-esc2 { background-color: #F44336; }
-        .color-esc3 { background-color: #9C27B0; }
-        .color-service-level { 
-            background-color: #2196F3; 
+        .color-not-escalated {
+            background-color: #4CAF50;
+        }
+
+        .color-esc1 {
+            background-color: #FF9800;
+        }
+
+        .color-esc2 {
+            background-color: #F44336;
+        }
+
+        .color-esc3 {
+            background-color: #9C27B0;
+        }
+
+        .color-service-level {
+            background-color: #2196F3;
             border: 1px solid #1565C0;
         }
 
@@ -736,224 +494,1413 @@
             position: relative;
         }
 
-        #ChartRenderAt, #EscalationChart {
-            background-color: white;
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .SumoSelect {
-            min-width: 250px !important;
-            width: 250px !important;
-            max-width: 250px !important;
-        }
-
-        .SumoSelect > .CaptionCont {
-            max-height: 40px !important;
-            height: 40px !important;
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-            resize: none !important;
-            box-sizing: border-box !important;
-            padding: 5px !important;
-            border: 1px solid #ced4da !important;
-            border-radius: 4px !important;
-            background-color: white !important;
-        }
-
-        .SelectBox {
-            max-height: 200px !important;
-            overflow-y: auto !important;
-        }
-
-        #EscalationChart,
-        #EscalationChart *,
         .fusioncharts-container,
         .fusioncharts-container svg {
-            margin-left: 0 !important;
-            text-align: left !important;
-        }
-
-        #EscalationChart {
-            width: 80% !important;
-            min-height: 650px !important;
-            height: auto !important;
-            position: relative !important;
-            left: 0 !important;
-            right: auto !important;
-            margin: 0 !important;
-            float: left !important;
-            display: block !important;
-        }
-
-        #ChartDept td[align="center"] {
-            text-align: left !important;
-            vertical-align: top !important;
-            padding-left: 0 !important;
-            display: block !important;
-        }
-
-        .fusioncharts-container {
             display: block !important;
             margin: 0 !important;
         }
-
-        .fusioncharts-container svg {
-            display: block !important;
-            margin: 0 !important;
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 400;
+            src: url('../webfonts/Inter-Regular.woff2') format('woff2');
         }
 
-        .InnerReqIcon {
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 500;
+            src: url('../webfonts/Inter-Medium.woff2') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 600;
+            src: url('../webfonts/Inter-SemiBold.woff2') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 700;
+            src: url('../webfonts/Inter-Bold.woff2') format('woff2');
+        }
+
+        :root {
+            --navy: #04475B;
+            --side: #02465C;
+            --teal: #007A9A;
+            --amber: #FDB913;
+            --page: #F3F6F8;
+            --line: #E1E8ED;
+            --ink: #102A36;
+            --muted: #5F7484;
+            --orange: #E8A55D;
+            --font: 'Plus Jakarta Sans','Inter','Segoe UI',Arial,sans-serif
+        }
+
+        body {
+            background: var(--page);
+            font-family: var(--font);
+            color: var(--ink);
+        }
+
+        #mainRightPanel, #mainRightPanel button, #mainRightPanel input, #mainRightPanel select, #mainRightPanel textarea, .modal-content, .modal-content .form-control {
+            font-family: var(--font) !important;
+            -webkit-font-smoothing: antialiased
+        }
+
+        .navigation-tabs-wrapper, .section-head-right {
+            display: none !important;
+        }
+
+        .screen-left-panel,
+        .screen-left-panel .screen-left-sticky,
+        #leftNavigationPanel.screen-left-panel,
+        #leftNavigationPanel .screen-left-sticky {
+            background: #02465C !important;
+            background-color: #02465C !important;
+            background-image: none !important;
+            color: #fff !important;
+            border-right: 1px solid rgba(255,255,255,.12) !important;
+        }
+
+            .screen-left-panel .add-task-link {
+                display: none !important;
+            }
+
+        #leftNavigationPanel .left-panel-inner {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 16px 12px 14px;
+            box-sizing: border-box
+        }
+
+        #leftNavigationPanel .left-brand {
+            padding: 2px 2px 12px
+        }
+
+        #leftNavigationPanel .left-brand-image {
+            width: 100%;
+            height: 88px;
+            border-radius: 12px;
+            overflow: hidden;
             position: relative;
-            padding: 11px 26px;
-            margin: 0 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,.3)
+        }
+
+            #leftNavigationPanel .left-brand-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block
+            }
+
+            #leftNavigationPanel .left-brand-image::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 55%;
+                background: linear-gradient(to top,rgba(2,70,92,.92) 0%,rgba(2,70,92,.35) 55%,rgba(2,70,92,0) 100%)
+            }
+
+        #leftNavigationPanel .left-brand-text {
+            padding: 10px 4px 0
+        }
+
+        #leftNavigationPanel .left-brand-welcome {
+            display: block;
+            color: var(--amber);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .3px
+        }
+
+        #leftNavigationPanel .left-brand-text h6 {
+            margin: 1px 0 0;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 18px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-brand-text p {
+            margin: 1px 0 0;
+            color: rgba(255,255,255,.66);
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-nav {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            margin: 0 -2px;
+            padding: 0 2px
+        }
+
+            #leftNavigationPanel .left-nav::-webkit-scrollbar {
+                width: 6px
+            }
+
+            #leftNavigationPanel .left-nav::-webkit-scrollbar-thumb {
+                background: rgba(255,255,255,.18);
+                border-radius: 4px
+            }
+
+        #leftNavigationPanel .left-nav-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 14px 10px 6px;
+            color: rgba(255,255,255,.5);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .6px;
+            text-transform: uppercase
+        }
+
+        #leftNavigationPanel .left-nav-list {
+            list-style: none;
+            margin: 0 0 4px;
+            padding: 0
+        }
+
+        #leftNavigationPanel .left-nav-item > a,
+        #leftNavigationPanel .left-nav-item > .left-nav-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: rgba(255,255,255,.86);
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
+            position: relative;
+            transition: background .15s ease,color .15s ease
+        }
+
+            #leftNavigationPanel .left-nav-item > a:hover,
+            #leftNavigationPanel .left-nav-item > .left-nav-row:hover {
+                background: rgba(255,255,255,.08);
+                color: #fff
+            }
+
+        #leftNavigationPanel .left-nav-item.is-active > .left-nav-row {
+            background: rgba(255,255,255,.13);
+            color: #fff;
+            font-weight: 700
+        }
+
+            #leftNavigationPanel .left-nav-item.is-active > .left-nav-row::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 7px;
+                bottom: 7px;
+                width: 4px;
+                border-radius: 0 4px 4px 0;
+                background: var(--amber)
+            }
+
+        #leftNavigationPanel .left-nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            flex-shrink: 0;
+            color: rgba(255,255,255,.92)
+        }
+
+            #leftNavigationPanel .left-nav-icon img,
+            #leftNavigationPanel .left-footer-logout img {
+                width: 18px;
+                height: 18px;
+                object-fit: contain;
+                filter: brightness(0) invert(1);
+                opacity: .92;
+                display: block
+            }
+
+        #leftNavigationPanel .left-nav-text {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-nav-chevron {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            transition: transform .2s ease
+        }
+
+            #leftNavigationPanel .left-nav-chevron img {
+                width: 14px;
+                height: 14px;
+                object-fit: contain;
+                filter: brightness(0) invert(1);
+                opacity: .75;
+                display: block
+            }
+
+            #leftNavigationPanel .left-nav-chevron.is-rotated {
+                transform: rotate(90deg)
+            }
+
+        #leftNavigationPanel .left-nav-children {
+            display: none;
+            list-style: none;
+            margin: 2px 0 8px 12px;
+            padding: 0 0 0 10px;
+            border-left: 1.5px solid rgba(255,255,255,.18)
+        }
+
+            #leftNavigationPanel .left-nav-children.is-open {
+                display: block
+            }
+
+            #leftNavigationPanel .left-nav-children li {
+                margin: 0
+            }
+
+        #leftNavigationPanel .home-child-link {
+            display: block;
+            width: 100%;
+            padding: 5px 8px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: rgba(255,255,255,.72);
+            font-family: var(--font);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .1px;
+            line-height: 1.3;
+            text-align: left;
+            cursor: pointer;
+            transition: background .15s ease,color .15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+            #leftNavigationPanel .home-child-link::before {
+                content: "–";
+                color: var(--amber);
+                margin-right: 6px;
+                font-weight: 700
+            }
+
+            #leftNavigationPanel .home-child-link:hover {
+                background: rgba(255,255,255,.09);
+                color: #fff
+            }
+
+            #leftNavigationPanel .home-child-link.is-active {
+                background: rgba(255,255,255,.18) !important;
+                color: #fff !important;
+                font-weight: 700
+            }
+
+        #leftNavigationPanel .left-footer {
+            flex: 0 0 auto;
+            margin-top: 10px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,.14);
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        #leftNavigationPanel .left-footer-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.18);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0
+        }
+
+        #leftNavigationPanel .left-footer-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1
+        }
+
+        #leftNavigationPanel .left-footer-name {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-footer-sub {
+            color: rgba(255,255,255,.6);
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        #leftNavigationPanel .left-footer-logout {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s ease
+        }
+
+            #leftNavigationPanel .left-footer-logout:hover {
+                background: rgba(255,255,255,.14)
+            }
+
+        .app-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column
+        }
+
+        .app-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            padding: 6px 16px;
+            min-height: 54px
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0
+        }
+
+        .crumb {
+            font-size: 11px;
             font-weight: 600;
-            min-width: 140px;
-            text-align: center;
-            transition: all 0.3s ease;
-
-            background: #F8FAFC;   
-            color: #2E3A4E;        
-
-            border-top: 1.5px solid #D1D9E2;
-            border-left: 1.5px solid #D1D9E2;
-            border-right: none;
-            border-bottom: none;
-
-            border-radius: 0;
+            color: var(--muted);
+            letter-spacing: .7px;
+            text-transform: uppercase;
+            line-height: 15px
         }
 
-        .InnerReqIcon + .InnerReqIcon {
-            border-left: 1px solid #E0E6ED; 
+            .crumb b {
+                color: var(--ink);
+                font-weight: 700
+            }
+
+        #dashboardMainTitle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 2px 0 0;
+            font-size: 22px;
+            line-height: 28px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: -.3px
         }
 
-        .InnerReqIcon:hover {
-            background-color: #EDF2F7; 
-            color: #1E293B;
-        }
-
-        .InnerReqIcon.SelectReqIcon,
-        .InnerReqIcon:active {
-            background-color: #CDE4F7;   
-            color: #0F3A5F;              
-    
-            border-top: 1.5px solid #92C1E9;
-            border-left: 1.5px solid #92C1E9;
-    
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-        }
-
-        .InnerReqText {
+        #watchTutorial {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 24px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: #fff;
+            color: var(--teal);
+            font-size: 12px;
             font-weight: 600;
-            font-size: 14px;
-            letter-spacing: 0.4px;
+            cursor: pointer;
+            letter-spacing: 0
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-left: auto
+        }
+
+        .user-profile-wrap {
+            position: relative;
+            display: flex;
+            align-items: center
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 10px 0 6px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: background .15s ease,border-color .15s ease
+        }
+
+            .user-chip:hover {
+                background: #F3FAFC;
+                border-color: var(--teal)
+            }
+
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+            .user-avatar svg {
+                width: 14px;
+                height: 14px;
+                fill: none;
+                stroke: #fff;
+                stroke-width: 2
+            }
+
+        .user-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 16px;
+            white-space: nowrap;
+            text-transform: uppercase
+        }
+
+        .user-caret {
+            width: 14px;
+            height: 14px;
+            stroke: var(--muted);
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0
+        }
+
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: 44px;
+            right: 0;
+            min-width: 176px;
+            padding: 6px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(4,40,55,.16);
+            z-index: 3500;
+            text-align: left
+        }
+
+            .user-dropdown.is-open {
+                display: block
+            }
+
+        .user-dropdown-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 11px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer
+        }
+
+            .user-dropdown-btn:hover {
+                background: #F3FAFC;
+                color: var(--navy)
+            }
+
+            .user-dropdown-btn.is-logout {
+                color: var(--navy);
+                border-top: 1px solid var(--line);
+                margin-top: 4px;
+                padding-top: 10px;
+                border-radius: 0 0 8px 8px
+            }
+
+            .user-dropdown-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.9;
+                flex-shrink: 0
+            }
+
+        #mainRightPanel.screen-right-panel {
+            min-width: 0;
+            padding: 0 !important;
+            background: var(--page) !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 16px;
+            color: var(--ink);
+            font-size: 13px;
+            text-align: left;
+            overflow: visible !important
+        }
+
+        #mainRightPanel * {
+            box-sizing: border-box
+        }
+
+        #mainRightPanel .app-top {
+            position: relative;
+            z-index: 50;
+            border-radius: 16px 16px 0 0;
+            padding: 6px 16px
+        }
+
+        .app-content {
+            padding: 8px 12px 10px;
+        }
+
+        .modal-content {
+            border: 0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 24px 60px rgba(4,71,91,.28) !important;
+            background: #fff
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg,#04475B 0%,#007A9A 100%) !important;
+            border-bottom: 0 !important;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 14px 20px !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+            .modal-header .modal-title {
+                color: #fff !important;
+                font-size: 15px !important;
+                font-weight: 700 !important;
+                letter-spacing: .2px;
+                margin: 0 !important
+            }
+
+            .modal-header .btn-close {
+                background: transparent !important;
+                border: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                opacity: 1 !important;
+                display: flex;
+                align-items: center;
+                cursor: pointer
+            }
+
+                .modal-header .btn-close img {
+                    width: 18px;
+                    height: 18px
+                }
+
+        .modal-body {
+            padding: 18px 20px !important;
+            color: #102A36
+        }
+
+        .modal-footer {
+            border-top: 1px solid #E5EEF1 !important;
+            border-radius: 0 0 16px 16px !important;
+            padding: 12px 20px !important;
+            background: #F8FBFC
+        }
+
+        #addTask .addtask-header {
+            padding: 14px 18px !important;
+            border-radius: 10px;
+            margin: 0 0 16px
+        }
+
+            #addTask .addtask-header h5, #addTask .addtask-header span {
+                font-weight: 700 !important
+            }
+
+            #addTask .addtask-header .btn-close {
+                border: 0;
+                border-radius: 50%;
+                padding: 6px;
+                opacity: 1;
+                display: flex;
+                align-items: center;
+                cursor: pointer
+            }
+
+                #addTask .addtask-header .btn-close img, #addTask .floating.btn-close img {
+                    width: 18px;
+                    height: 18px
+                }
+
+        #mainRightPanel .section-head, #mainRightPanel .Report-master {
             margin: 0;
             padding: 0;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            display: block;
+        }
+
+        #mainRightPanel .table-wrap {
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+            border: 0;
+        }
+
+        #rptTypeTabs, #rptTypeTabs tbody {
+            display: block;
+            width: 100%;
+        }
+
+            #rptTypeTabs tr {
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 6px;
+                padding: 6px;
+                margin-bottom: 8px;
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                box-shadow: 0 1px 3px rgba(16,42,54,.06);
+                overflow-x: auto;
+                scrollbar-width: thin;
+            }
+
+        .InnerReqIcon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 0 120px;
+            height: 38px !important;
+            min-height: 0 !important;
+            padding: 0 8px !important;
+            background: #fff;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+
+            .InnerReqIcon:hover {
+                background: #F3FAFC;
+                border-color: var(--teal);
+            }
+
+            .InnerReqIcon.SelectReqIcon, .InnerReqIcon.SelectReqIcon:hover {
+                background: var(--navy);
+                border-color: var(--navy);
+                color: #fff;
+                box-shadow: 0 8px 18px rgba(4,71,91,.28);
+            }
+
+        .InnerReqText {
+            margin: 0 !important;
+            line-height: 1.2;
+            font-size: 11.5px;
+            font-weight: 700;
             color: inherit;
+            text-transform: uppercase;
+        }
+
+        .rpt-filter-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 8px 12px;
+            margin: 0 0 8px;
+            padding: 0 2px;
+        }
+
+        .rpt-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .rpt-label {
+            margin: 0;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 16px;
+        }
+
+        .rpt-date-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 18px;
+            min-height: 34px;
+        }
+
+        .rpt-date-pair {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rpt-to {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .rpt-date {
+            height: 34px;
+            width: 146px;
+            padding: 0 8px;
+            border: 1px solid #C9D6DE;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+        }
+
+            .rpt-date:focus {
+                border-color: var(--teal);
+                box-shadow: 0 0 0 2px rgba(0,122,154,.15);
+            }
+
+        .rpt-quick {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+        }
+
+        .rpt-quick-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .MultiPorter {
+            display: block;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .rpt-check {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            line-height: 1.2;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .rpt-break {
+            flex: 0 0 100%;
+            height: 0;
+        }
+
+        .rpt-push {
+            margin-left: auto;
+        }
+
+        #roleWiseLoc, #roleWiseDept {
+            flex: 0 0 220px;
+            width: 220px;
+            max-width: 100%;
+        }
+
+        #divselRequestStatus {
+            flex: 0 0 150px;
+            width: 150px;
+            max-width: 100%;
+        }
+
+        .rpt-datewise {
+            flex: 1 1 480px;
+            gap: 12px;
+            min-width: 0;
+            align-items: flex-end;
+        }
+
+        #trDatewiseFilters[style*="table-row"] {
+            display: flex !important;
+        }
+
+        .rpt-card {
+            flex: 1 1 220px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rpt-card-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .rpt-card-select {
+            flex: 0 0 185px;
+            width: 185px;
+            min-width: 0;
+        }
+
+        .rpt-searchbox {
+            flex: 1 1 auto;
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+        }
+
+            .rpt-searchbox input[type="search"] {
+                flex: 1 1 auto;
+                min-width: 0;
+                height: 34px;
+                padding: 0 10px;
+                border: 1px solid #C9D6DE;
+                border-right: 0;
+                border-radius: 8px 0 0 8px;
+                background: #fff;
+                color: var(--ink);
+                font-size: 13px;
+                outline: none;
+            }
+
+            .rpt-searchbox .search-submit {
+                flex: 0 0 40px;
+                width: 40px;
+                height: 34px;
+                padding: 0;
+                border: 0;
+                border-radius: 0 8px 8px 0;
+                cursor: pointer;
+                font-size: 0;
+                background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 15px no-repeat;
+            }
+
+        .rpt-hidden-fields {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            #roleWiseLoc, #roleWiseDept, #divselRequestStatus {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+
+            .rpt-card {
+                flex: 1 1 100%;
+            }
+
+            .rpt-push {
+                margin-left: 0;
+            }
+        }
+
+
+        #divChartType {
+            min-width: 130px;
+        }
+
+        .rpt-count {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 18px;
+            border-radius: 20px;
+            background: #E3F1F5;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+            .rpt-count b {
+                margin-left: 4px;
+                font-weight: 700;
+            }
+
+        .rpt-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 34px;
+            padding: 0 14px;
+            border: 1px solid var(--navy);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            cursor: pointer;
+            user-select: none;
+        }
+
+            .rpt-btn:hover {
+                background: #EEF6F9;
+                color: var(--navy);
+                text-decoration: none;
+            }
+
+            .rpt-btn svg {
+                width: 16px;
+                height: 16px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex-shrink: 0;
+            }
+
+        .rpt-btn-primary, .rpt-btn-primary:hover {
+            background: var(--navy);
+            color: #fff;
+        }
+
+            .rpt-btn-primary:hover {
+                background: #035670;
+            }
+
+        .caterEles {
+            display: none;
+        }
+
+        .rpt-charge {
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 8px;
+        }
+
+            .rpt-charge select {
+                min-width: 260px;
+            }
+
+        .SumoSelect {
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            text-align: left;
+        }
+
+            .SumoSelect > .CaptionCont {
+                display: flex;
+                align-items: center;
+                height: 34px !important;
+                padding: 0 30px 0 12px !important;
+                border: 1px solid #C9D6DE !important;
+                border-radius: 8px !important;
+                background-color: #fff !important;
+                color: var(--ink);
+                font-size: 13px;
+                font-weight: 500;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+            }
+
+            .SumoSelect.open > .CaptionCont, .SumoSelect:focus > .CaptionCont {
+                border-color: var(--teal) !important;
+                box-shadow: 0 0 0 2px rgba(0,122,154,.15);
+            }
+
+            .SumoSelect > .optWrapper {
+                z-index: 2000;
+                text-align: left;
+                border-radius: 10px;
+                box-shadow: 0 12px 28px rgba(4,40,55,.16);
+            }
+
+                .SumoSelect > .optWrapper > .options li label {
+                    font-size: 14px !important;
+                }
+
+                .SumoSelect .select-all > span,
+                .SumoSelect > .optWrapper.multiple > .options li.opt span {
+                    position: absolute;
+                    display: none !important;
+                    width: 30px;
+                    top: 0;
+                    bottom: 0;
+                    margin-left: -35px;
+                }
+
+        #roleWiseLoc .SumoSelect > .CaptionCont,
+        #roleWiseDept .SumoSelect > .CaptionCont,
+        #divselRequestStatus .SumoSelect > .CaptionCont {
+            border: 1.5px solid var(--orange) !important;
+        }
+
+        .rpt-category-cell {
+            padding: 0 8px;
+            vertical-align: middle;
+        }
+
+        .rpt-category td {
+            padding: 0 4px;
+            font-family: var(--font);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        #mainRightPanel #DrpCategory {
+            width: 200px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid #C9D6DE;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .rpt-options-wrap {
+            text-align: center;
+        }
+
+        .rpt-options {
+            margin: 0 auto 6px;
+            max-width: 100%;
+            border-collapse: separate;
+            border-spacing: 4px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+
+            .rpt-options td.ChartOption {
+                height: 30px !important;
+                max-height: 30px !important;
+                min-width: 92px;
+                padding: 2px 10px !important;
+                line-height: 1.05 !important;
+                vertical-align: middle !important;
+                text-align: center;
+                background: #fff;
+                color: var(--muted);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                font-size: 10.5px;
+                font-weight: 700;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+
+                .rpt-options td.ChartOption span {
+                    display: inline-block;
+                    line-height: 1.05 !important;
+                }
+
+                .rpt-options td.ChartOption br {
+                    display: none;
+                }
+
+            .rpt-options td.ChartOptionSelected,
+            .rpt-options td.ChartOptionSelected:hover {
+                background: var(--navy);
+                border-color: var(--navy);
+                color: #fff;
+            }
+
+        .ChartOption, .ChartOption span {
+            font-family: var(--font) !important;
         }
 
         .ChartOption {
+            height: 32px !important;
+            min-width: 96px;
+            padding: 2px 10px !important;
+            line-height: 1.15;
             vertical-align: middle;
-            height: 46px;
-            min-width: 125px;
-            padding: 0 20px;
-
-            background-color: #F8FAFC;
-            color: #2E3A4E;
-
-            border-top: 1.5px solid #D1D9E2;
-            border-left: 1.5px solid #D1D9E2;
-            border-right: none;
-            border-bottom: none;
-
-            font-family: "Segoe UI", Arial, sans-serif;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-
-            cursor: pointer;
             text-align: center;
-            transition: all 0.3s ease;
+            background: #fff;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .ChartOption:hover {
-            background-color: #EDF2F7;
-            color: #1E293B;
+            .ChartOption br {
+                display: none;
+            }
+
+            .ChartOption:hover {
+                background: #F3FAFC;
+                border-color: var(--teal);
+            }
+
+        .ChartOptionSelected, .ChartOptionSelected:hover {
+            background: var(--navy);
+            border-color: var(--navy);
+            color: #fff;
         }
 
-        .ChartOptionSelected {
-            background-color: #B0CFEF; 
-            color: #0F3A5F;            
-
-            border-top: 1.5px solid #92C1E9;
-            border-left: 1.5px solid #92C1E9;
-    
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        #ChartDept {
+            padding: 0 0 8px;
         }
 
+            #ChartDept[style*="table-row"], #tdDatewise[style*="table-row"], #tdDatewises[style*="table-row"] {
+                display: block !important;
+            }
+
+        #tdGridPorter[style*="table-cell"] {
+            display: block !important;
+        }
+
+        .rpt-chart-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .rpt-chart-cell {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: 100%;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #DivPorter {
+            margin-top: 0 !important;
+            min-width: 440px;
+            display: inline-block;
+        }
+
+        #tdGridPorter .RadGrid {
+            max-width: 440px !important;
+        }
+
+        #ChartRenderAt, #EscalationChart {
+            background-color: white;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        #ChartRenderAt {
+            padding: 8px;
+        }
+
+        #EscalationChart {
+            width: 100% !important;
+            min-height: 500px;
+            padding: 8px;
+        }
+
+            #ChartRenderAt:empty, #EscalationChart:empty {
+                height: 0 !important;
+                min-height: 0 !important;
+                padding: 0;
+                border: 0;
+            }
+
+        .dataTable th {
+            background: var(--navy);
+            color: #fff;
+            padding: 10px;
+        }
+
+        .vm-text {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            line-height: 1.35;
+        }
+
+            .vm-text.is-open {
+                display: block;
+                -webkit-line-clamp: unset;
+            }
+
+        .vm-toggle {
+            display: inline-block;
+            margin-top: 2px;
+            color: var(--teal);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .rpt-grid-wrap {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #mainRightPanel .RadGrid {
+            width: 100% !important;
+            max-width: 100%;
+            text-align: left;
+            border: 1px solid var(--line) !important;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+            font-family: var(--font);
+        }
+
+            #mainRightPanel .RadGrid .rgHeader,
+            #mainRightPanel .RadGrid th.rgResizeCol,
+            #mainRightPanel .RadGrid .rgHeaderDiv,
+            #mainRightPanel .RadGrid .rgHeaderWrapper {
+                background: var(--navy) !important;
+                border: 0 !important;
+            }
+
+                #mainRightPanel .RadGrid .rgHeader, #mainRightPanel .RadGrid .rgHeader a {
+                    color: #fff !important;
+                    font-family: var(--font) !important;
+                    font-size: 12px !important;
+                    font-weight: 700 !important;
+                    padding: 8px 6px !important;
+                    vertical-align: middle !important;
+                }
+
+            #mainRightPanel .RadGrid .rgRow td, #mainRightPanel .RadGrid .rgAltRow td {
+                padding: 6px 8px !important;
+                border-style: none none solid !important;
+                border-width: 0 0 1px !important;
+                border-color: var(--line) !important;
+                font-family: var(--font) !important;
+                font-size: 12.5px !important;
+                vertical-align: middle !important;
+                overflow: hidden;
+                overflow-wrap: anywhere;
+            }
+
+            #mainRightPanel .RadGrid .rgRow td {
+                background: #fff;
+            }
+
+            #mainRightPanel .RadGrid .rgAltRow td {
+                background: #F8FAFB;
+            }
+
+            #mainRightPanel .RadGrid .rgHoveredRow td {
+                background: #EEF6F9;
+            }
+
+            #mainRightPanel .RadGrid .rgSelectedRow td {
+                background: #E3F1F5 !important;
+                color: var(--ink) !important;
+            }
+
+            #mainRightPanel .RadGrid .TatExceed td, #mainRightPanel .RadGrid tr.TatExceed > td {
+                background-color: #fce4ec;
+            }
+
+            #mainRightPanel .RadGrid .rgPager td {
+                padding: 4px 10px;
+                background: #fff;
+                border: 0;
+                border-bottom: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 12.5px;
+                font-weight: 600;
+            }
     </style>
 </head>
 <body>
     <form id="form1" runat="server">
         <telerik:RadScriptManager ID="scriptMangager" runat="server"></telerik:RadScriptManager>
         <asp:HiddenField ID="HFCancelReqID" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="HFERID" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="HFERNO" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="HFStatusID" runat="server" ClientIDMode="Static" />
-
-
         <asp:HiddenField ID="HFDWExportHeader" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="HFDWSearchQuery" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="hdnLocationIds" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="hdnDepartmentIds" runat="server" ClientIDMode="Static" />
-
         <asp:HiddenField ID="hdnUserId" runat="server" ClientIDMode="Static" />
 
-                <style>
-            @keyframes tutorialBlink {
-                0%, 100% {
-                    opacity: 1;
-                    transform: scale(1);
-                }
-
-                50% {
-                    opacity: .35;
-                    transform: scale(1.25);
-                }
-            }
-        </style>
-
-        <div id="tutorialPopup"
-             style="position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 100001;">
-            <div style="width: 910px; max-width: 95%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.35);">
-
-                <div style="height: 78px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ECECEC; background: #fff;">
-                    <div style="display: flex; align-items: center; gap: 14px;">
-                        <div style="width: 38px; height: 38px; border-radius: 50%; background: #DDF8EF; color: #00A86B; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: 0 0 auto;">?</div>
+        <div id="tutorialPopup" style="position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 100001;">
+            <div style="width: 910px; max-width: 95%; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35);">
+                <div style="height: 68px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ECECEC; background: #fff;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: #DBEAFE; color: #1E40AF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">?</div>
                         <div>
-                            <h3 style="margin: 0; font-size: 20px; color: #16213E; font-weight: 700; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">Video Tutorial</h3>
-                            <p style="margin: 2px 0 0; font-size: 14px; color: #8A94A6; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">A quick walkthrough of the admin console</p>
+                            <h3 style="margin: 0; font-size: 17px; color: #111827; font-weight: 700;">Video Tutorial</h3>
+                            <p style="margin: 1px 0 0; font-size: 12px; color: #6B7280;">A quick walkthrough of the admin console</p>
                         </div>
                     </div>
-                    <button type="button" id="closeTutorial"
-                            style="width: 42px; height: 42px; min-width: 42px; min-height: 42px; border: none; border-radius: 50%; background: #EEF3F8; color: #6B7280; font-size: 20px; font-weight: 700; cursor: pointer; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; font-family: Arial, sans-serif;">&#10005;</button>
+                    <button type="button" id="closeTutorial" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F3F4F6; color: #4B5563; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;">&#10005;</button>
                 </div>
-
-                <div style="background: #1B1B1B; min-height: 420px; display: flex; align-items: center; justify-content: center;">
-                    <video id="tutorialVideo" controls preload="metadata"
-                           style="width: 100%; display: block; background: #000; min-height: 420px; max-height: 520px;">
+                <div style="background: #1B1B1B; min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                    <video id="tutorialVideo" controls preload="metadata" style="width: 100%; display: block; background: #000; min-height: 400px; max-height: 500px;">
                         <source src="/videos/AdminTutorial.mp4" type="video/mp4">
                         Your browser does not support the video tag.
+                   
                     </video>
                 </div>
-
             </div>
         </div>
 
@@ -1015,1354 +1962,775 @@
             <div class="main-screen-wrap">
                 <div class="main-screen-inner">
 
-                    <!-- Left Panel -->
-
-                    <div class="screen-left-panel">
+                    <div class="screen-left-panel" id="leftNavigationPanel">
                         <div class="screen-left-sticky">
-                            <div>
-                                <div class="traczo-logo">
-                                    <a href="../Index/Index.aspx">
-                                        <img src="../images/Traczo.svg" alt="Traczo">
-                                    </a>
+                            <div class="left-panel-inner">
+                                <div class="left-brand">
+                                    <div class="left-brand-image">
+                                        <img src="../images/hospital.jpg" alt="Hospital">
+                                    </div>
+                                    <div class="left-brand-text">
+                                        <span class="left-brand-welcome">Welcome</span>
+                                        <h6>Apollo Hospitals</h6>
+                                        <p>Jubilee Hills, Hyderabad</p>
+                                    </div>
                                 </div>
-                                <div class="hospital-img">
-                                    <img src="../images/hospital.jpg" alt="Hospital">
-                                </div>
-                                <div class="hospital-title">
-                                    <h5>Welcome</h5>
-                                   <h6>Burjeel Medical City (BMC)</h6>
-<p>Mohamed Bin Zayed City - Abu Dhabi - United Arab Emirates</p>
-                                </div>
-                                <br />
-                                <div class="add-task-link" onclick="setNewTask();" style="display: none;">
-                                    <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#addTask"
-                                        class="btn btn-primary">
-                                        <img src="../images/memo.png" alt="Add Task">
-                                        Add task
-                                    </a>
-                                </div>
-                                <br />
-                                <div class="left-panel-menu">
-                                    <ul>
-                                        <li>
-                                            <a href="../Index/Index.aspx">
-                                                <span>
-                                                    <img src="../images/home.png" alt="Home"></span> Home
-                                            </a>
-                                        </li>
-                                        <li style="display: none">
-                                            <a href="dashboard.html">
-                                                <span>
-                                                    <img src="../images/dashboard.png" alt="Dashboard"></span> Dashboard
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#" onclick="redirectFloorwiseTrac()">
-                                                <span>
-                                                    <img src="../images/world-map.png" alt="Map"></span> Map
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Track/TrackNew.aspx">
-                                                <span>
-                                                    <img src="../images/doc.png" alt="Track"></span> Track
-                                            </a>
-                                        </li>
-                                        <li class="current-menu-item">
-                                            <a href="../Reports/Report.aspx">
-                                                <span>
-                                                    <img src="../images/clipboard.png" alt="Reports"></span> Reports
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Planner/Planner.aspx">
-                                                <span>
-                                                    <img src="../images/spiral-calendar.png" alt="Planner"></span> Planner
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/Category.aspx">
-                                                <span>
-                                                    <img src="../images/category-master.png" alt="Task Types"></span> Task Types
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Porter.aspx">
-                                                <span>
-                                                    <img src="../images/porter-master.png" alt="Porter Master"></span> Porter Master
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/Users.aspx">
-                                                <span>
-                                                    <img src="../images/porter-master.png" alt="Location Master"></span> User Master
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Locations.aspx">
-                                                <span>
-                                                    <img src="../images/location.png" alt="Location Master"></span> Location Master
-                                            </a>
-                                        </li>
-                                          <li>
-                                            <a href="../Master/Department.aspx">
-                                                <span>
-                                                    <img src="../images/Equipment.png" alt="Location Master"></span> Department Master
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/PerformLogs.aspx">
-                                                <span>
-                                                    <img src="../images/priority.png" alt="Location Master"></span> P3rform Logs
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a onclick="javascript:Bulk();" href="#">
-                                                <span>
-                                                    <img src="../images/upload-task.png" alt="Upload Tasks"></span> Upload Tasks
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/Roles.aspx">
-                                                <span>
-                                                    <img src="../images/UserRole.png" alt="Role Master"></span> Role Master
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Group.aspx">
-                                                <span>
-                                                    <img src="../images/group-master.png" alt="Group Master"></span> Group Master
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Remarks.aspx">
-                                                <span>
-                                                    <img src="../images/memo.png" alt="Group Master"></span> Remarks Master
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <br />
-                                <br />
-                                <br />
-                                <div>
-                                    <div class="profile-link" onmouseover="HoverOpenSideBar()" onmouseout="OutOpenSideBar()">
-                                        <div class="profile-img">
-                                            <%--<img src="../images/User.png" class="ImgUser" alt="Profile">--%>
-                                        </div>
-                                        <div class="profile-designation">
-                                            <h6><span id="spanUserName"></span>
-                                                <br />
-                                                <br />
-                                                <span style="text-decoration: underline; font-size: 12px;">Log out</span></h6>
-                                        </div>
-                                        <a href="../login.aspx" class="stretched-link"></a>
-                                        <img src="../images/User.png" class="ImgUser" onmouseover="HoverOpenSideBar()" alt="Profile" />
-
-
-                                        <div class="DivPassword" id="DivPassword" style="display: none" align="left">
-                                            <ul class='Pmenu'>
-                                                <li><a onclick="ChangePassword();">Change Password </a></li>
-
+                                <nav class="left-nav">
+                                    <div class="left-nav-section">Operations</div>
+                                    <ul class="left-nav-list">
+                                        <li class="left-nav-item is-open" id="homeNavItem">
+                                            <div class="left-nav-row" onclick="handleHomeMenuClick(event);">
+                                                <span class="left-nav-icon">
+                                                    <img src="../images/home.png" alt="Home"></span>
+                                                <span class="left-nav-text">Home</span>
+                                                <span class="left-nav-chevron is-rotated" id="homeExpandArrow">
+                                                    <img src="../images/right-arrow.png" alt=""></span>
+                                            </div>
+                                            <ul id="homeChildDashboardsList" class="left-nav-children is-open">
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divExecutiveDashboard" onclick="goHomeTab(&#39;divExecutiveDashboard&#39;);">Executive / Operations</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divCommandCenter" onclick="goHomeTab(&#39;divCommandCenter&#39;);">Department Command</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divWorkforce" onclick="goHomeTab(&#39;divWorkforce&#39;);">Workforce Optimization</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divAIModules" onclick="goHomeTab(&#39;divAIModules&#39;);">AI Modules</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divPatientExp" onclick="goHomeTab(&#39;divPatientExp&#39;);">Patient Experience</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divPredictive" onclick="goHomeTab(&#39;divPredictive&#39;);">Predictive Demand</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divSLA" onclick="goHomeTab(&#39;divSLA&#39;);">SLA &amp; Compliance</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divTraczo" onclick="goHomeTab(&#39;divTraczo&#39;);">Dial 50 Tasks</button>
+                                                </li>
                                             </ul>
-                                        </div>
+                                        </li>
+                                        <li class="left-nav-item is-active"><a class="left-nav-row" href="../Reports/Report.aspx"><span class="left-nav-icon">
+                                            <img src="../images/clipboard.png" alt="Reports"></span><span class="left-nav-text">Reports</span></a></li>
+                                        <li class="left-nav-item"><a href="../Track/TrackNew.aspx"><span class="left-nav-icon">
+                                            <img src="../images/doc.png" alt="Track"></span><span class="left-nav-text">Track</span></a></li>
+                                        <li class="left-nav-item tz-hide" id="pageLinkPlanner"><a href="../Planner/Planner.aspx"><span class="left-nav-icon">
+                                            <img src="../images/spiral-calendar.png" alt="Planner"></span><span class="left-nav-text">Planner</span></a></li>
+                                        <li class="left-nav-item tz-hide"><a href="#" onclick="Bulk();return false;"><span class="left-nav-icon">
+                                            <img src="../images/upload-task.png" alt="Upload Tasks"></span><span class="left-nav-text">Upload Tasks</span></a></li>
+                                    </ul>
+                                </nav>
+                                <div class="left-footer">
+                                    <div class="left-footer-avatar" id="leftFooterAvatar">AD</div>
+                                    <div class="left-footer-info">
+                                        <span class="left-footer-name" id="spanUserName">admin</span>
+                                        <span class="left-footer-sub">Powered by Dial50</span>
                                     </div>
-
+                                    <button type="button" class="left-footer-logout" onclick="handleTraczoLogout(event);" title="Logout" aria-label="Logout">
+                                        <img src="../images/logout.png" alt="Logout">
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-
-                    <!-- /Left Panel -->
-
-                    <!-- Right Panel -->
-                    <div class="screen-right-panel">
-                        <div class="navigation-tabs-wrapper" style="margin-bottom: 1em; visibility:hidden;">
-                            <div class="services-button">
-                                <label>Services</label>
-                            </div>
-                            <div class="services-tabs-wrapper">
-                                <div class="services-btn-icon" data-color="rgb(255, 116, 0)" id="divService1">
-                                    <img src="../images/porter-icon.svg">
-                                    <span>Porter</span>
-                                </div> <div class="services-btn-icon active" data-color="rgb(12, 188, 139)" id="divService3">
-                                    <img src="../images/cater-icon.png">
-                                    <span>Receipt and Distribution</span>
-                                </div>
-                                <div class="services-btn-icon" data-color="rgb(12, 188, 139)" id="divService2" style="
-    visibility: hidden;
-">
-                                    <img src="../images/cater-icon.svg">
-                                    <span>Cater</span>
-                                </div>
-                               
-                                <div class="services-btn-icon" data-color="rgb(255, 87, 51)" id="divService4" style="
-    visibility: hidden;
-">
-                                    <img src="../images/pest-icon.svg">
-                                    <span>Feedback</span>
-                                </div>
-                                <div class="services-btn-icon" data-color="rgb(255, 87, 51)" id="divService5" style="
-    visibility: hidden;
-">
-                                    <img src="../images/security-icon.svg">
-                                    <span>Security</span>
+                    <div class="screen-right-panel" id="mainRightPanel">
+                        <div class="app-top">
+                            <div class="top-left">
+                                <div>
+                                    <div class="crumb">Dashboards / <b>Reports</b></div>
+                                    <h1 id="dashboardMainTitle">
+                                        <span>Reports</span>
+                                        <button type="button" id="watchTutorial" title="Video Tutorial">
+                                            <svg viewBox="0 0 24 24" fill="none" style="width: 12px; height: 12px;">
+                                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                                                <path d="M12 10.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                                <circle cx="12" cy="7.5" r="1.2" fill="currentColor" />
+                                            </svg>
+                                            <span>Info</span>
+                                        </button>
+                                    </h1>
                                 </div>
                             </div>
-                            <div class="action-btn-wrapper"></div>
+                            <div class="top-right">
+                                <div class="user-profile-wrap" id="userProfileWrap">
+                                    <button type="button" class="user-chip" id="userChipTrigger" onclick="toggleUserProfileDropdown(event);" aria-expanded="false" aria-haspopup="true">
+                                        <div class="user-avatar">
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="M20 21v-2c0-2.200-1.800-4-4-4H8c-2.200 0-4 1.800-4 4v2" />
+                                                <circle cx="12" cy="7" r="4" />
+                                            </svg>
+                                        </div>
+                                        <span class="user-name" id="spndepNursname">Loading...</span>
+                                        <svg class="user-caret" viewBox="0 0 24 24">
+                                            <path d="M6 9l6 6 6-6" />
+                                        </svg>
+                                    </button>
+                                    <div class="user-dropdown" id="userProfileDropdown" role="menu">
+                                        <button type="button" class="user-dropdown-btn" onclick="closeUserProfileDropdown(); ChangePassword();">
+                                            <svg viewBox="0 0 24 24">
+                                                <rect x="3" y="11" width="18" height="11" rx="2" />
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                            </svg>
+                                            <span>Change Password</span>
+                                        </button>
+                                        <button type="button" class="user-dropdown-btn is-logout" onclick="handleTraczoLogout(event);">
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                                            </svg>
+                                            <span>Logout</span>
+                                        </button>
+                                    </div>
+                                    <div class="user-dept" style="display: none;"><span id="spnUserTypeLabel"></span><span id="spndepNurslocdept"></span></div>
+                                </div>
+                            </div>
                         </div>
 
-                                                <div style="display: flex; padding: 4px 0 10px 2px;">
-                                            <button type="button" id="watchTutorial"
-                                                title="Diet Type Management Info"
-                                                onmouseover="this.style.background='rgba(100,116,139,.18)';"
-                                                onmouseout="this.style.background='rgba(100,116,139,.10)';"
-                                                style="background: rgba(100,116,139,.10); border: 1px solid rgba(100,116,139,.18); border-radius: 20px; height: 30px; padding: 0 11px 0 8px; display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; font-weight: 600; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: .2s;">
+                        <div class="app-content">
+                            <div class="navigation-tabs-wrapper" style="margin-bottom: 1em; visibility: hidden;">
+                                <div class="services-button">
+                                    <label>Services</label>
+                                </div>
+                                <div class="services-tabs-wrapper">
+                                    <div class="services-btn-icon" data-color="rgb(255, 116, 0)" id="divService1">
+                                        <img src="../images/porter-icon.svg">
+                                        <span>Porter</span>
+                                    </div>
+                                    <div class="services-btn-icon active" data-color="rgb(12, 188, 139)" id="divService3">
+                                        <img src="../images/cater-icon.png">
+                                        <span>Receipt and Distribution</span>
+                                    </div>
+                                    <div class="services-btn-icon" data-color="rgb(12, 188, 139)" id="divService2" style="visibility: hidden;">
+                                        <img src="../images/cater-icon.svg">
+                                        <span>Cater</span>
+                                    </div>
+                                    <div class="services-btn-icon" data-color="rgb(255, 87, 51)" id="divService4" style="visibility: hidden;">
+                                        <img src="../images/pest-icon.svg">
+                                        <span>Feedback</span>
+                                    </div>
+                                    <div class="services-btn-icon" data-color="rgb(255, 87, 51)" id="divService5" style="visibility: hidden;">
+                                        <img src="../images/security-icon.svg">
+                                        <span>Security</span>
+                                    </div>
+                                </div>
+                                <div class="action-btn-wrapper"></div>
+                            </div>
 
-                                                <svg viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    style="width: 16px; height: 16px; flex-shrink: 0;">
-                                                    <circle cx="12" cy="12" r="9"
-                                                        stroke="currentColor"
-                                                        stroke-width="2.5" />
-                                                    <path d="M12 10.5V16"
-                                                        stroke="currentColor"
-                                                        stroke-width="2.5"
-                                                        stroke-linecap="round" />
-                                                    <circle cx="12" cy="7.5" r="1.4"
-                                                        fill="currentColor" />
+                            <div class="section-head">
+                                <div class="section-head-left">
+                                    <table id="rptTypeTabs">
+                                        <tr>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report7" onclick="selectReport('Report7','Cat'); return false;">
+                                                <p class="InnerReqText">DATE-WISE</p>
+                                            </td>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report0" onclick="selectReport('Report0','Cat'); return false;">
+                                                <p class="InnerReqText">Porter-Trac</p>
+                                            </td>
+                                            <td align="center" valign="middle" class="InnerReqIcon SelectReqIcon" id="Report1" onclick="selectReport('Report1','Cat'); return false;">
+                                                <p class="InnerReqText">STATUS-WISE</p>
+                                            </td>
+                                            <td style="display: none" class="InnerReqIcon" valign="middle" align="center" id="Report2" onclick="selectReport('Report2','Cat'); return false;">
+                                                <p class="InnerReqText">CATEGORY-WISE</p>
+                                            </td>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report3" onclick="selectReport('Report3','Cat'); return false;">
+                                                <p class="InnerReqText">TIME-WISE</p>
+                                            </td>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report4" onclick="selectReport('Report4','Cat'); return false;">
+                                                <p class="InnerReqText">PORTER-WISE</p>
+                                            </td>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report5" onclick="selectReport('Report5','Cat'); return false;">
+                                                <p class="InnerReqText">OVERRUNS</p>
+                                            </td>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report6" onclick="selectReport('Report6','Cat'); return false;">
+                                                <p class="InnerReqText">RESOURCE USAGE</p>
+                                            </td>
+                                            <td class="InnerReqIcon" valign="middle" align="center" id="Report8" onclick="selectReport('Report8','Cat'); return false;">
+                                                <p class="InnerReqText">ESCALATION REPORTS</p>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="section-head-right d-flex align-items-center" style="visibility: hidden">
+                                    <div class="search-wrap shadow w-100">
+                                        <div class="search-box">
+                                            <form>
+                                                <input type="search" maxlength="30" autocomplete="off webauthn" class="form-control">
+                                                <input type="submit" value="" class="search-submit">
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="Report-master">
+                                <div class="table-wrap">
+                                    <div id="tblReports">
+                                        <asp:HiddenField ID="HFFrom" ClientIDMode="Static" runat="server" />
+                                        <asp:HiddenField ID="HFTo" ClientIDMode="Static" runat="server" />
+                                        <asp:HiddenField ID="RStatus" ClientIDMode="Static" runat="server" />
+                                        <asp:HiddenField ID="HFServiceCode" ClientIDMode="Static" runat="server" />
+
+                                        <div class="rpt-filter-card">
+
+                                            <div class="rpt-field rpt-date-field">
+                                                <label class="rpt-label" for="txtfromdate">Date Range</label>
+                                                <div class="rpt-date-line">
+                                                    <div class="rpt-date-pair" id="DateFilter">
+                                                        <input type="date" id="txtfromdate" class="rpt-date" required />
+                                                        <label class="rpt-to" for="txttodate">to</label>
+                                                        <input type="date" id="txttodate" class="rpt-date" required />
+                                                    </div>
+                                                    <div class="rpt-quick" id="divDWDateFilter">
+                                                        <div class="rpt-quick-item" onclick="setRCheckbyIDDW('chkThisMonth','chkLastMonth','chkThisYear');GetReport(); return false;">
+                                                            <img src="../images/CNoCheck.png" id="chkThisMonth" class="MultiPorter" alt="This Month">
+                                                            <label class="rpt-check">This Month</label>
+                                                        </div>
+                                                        <div class="rpt-quick-item" onclick="setRCheckbyIDDW('chkLastMonth','chkThisMonth','chkThisYear');GetReport(); return false;">
+                                                            <img src="../images/CNoCheck.png" id="chkLastMonth" class="MultiPorter" alt="Last Month">
+                                                            <label class="rpt-check">Last Month</label>
+                                                        </div>
+                                                        <div class="rpt-quick-item" onclick="setRCheckbyIDDW('chkThisYear','chkThisMonth','chkLastMonth');GetReport(); return false;">
+                                                            <img src="../images/CNoCheck.png" id="chkThisYear" class="MultiPorter" alt="This Year">
+                                                            <label class="rpt-check">This Year</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <span class="rpt-count" id="pillDatewise" style="display: none">Total Count : <b id="spanRequestCounts">0</b></span>
+                                            <span class="rpt-count" id="pillPorter" style="display: none">Total Count : <b id="spanRequestCount">0</b></span>
+
+                                            <div id="divChartType" class="rpt-push">
+                                                <select id="ChartType" name="selectFloor" class="form-control search_test" onchange="GetReport();return false;">
+                                                    <option value="bar2d">bar</option>
+                                                    <option value="line">line</option>
+                                                    <option value="doughnut3d">doughnut</option>
+                                                    <option value="pie3d">pie</option>
+                                                </select>
+                                            </div>
+                                            <asp:ImageButton ID="BBtnSearch" runat="server" ImageUrl="~/Reports/Images/search.PNG" OnClientClick="GetReport(); return false;" Style="display: none" />
+                                            <a href="#" id="btnSearchRpt" class="rpt-btn rpt-btn-primary" onclick="GetReport(); return false;">
+                                                <svg viewBox="0 0 24 24">
+                                                    <circle cx="11" cy="11" r="8" />
+                                                    <path d="M21 21l-4.35-4.35" />
                                                 </svg>
+                                                <span>Search</span>
+                                            </a>
+                                            <div id="tdRefresh" style="display: none">
+                                                <a href="#" class="rpt-btn" onclick="RefreshDW(); return false;">
+                                                    <svg viewBox="0 0 24 24">
+                                                        <path d="M21 12a9 9 0 1 1-3-6.7" />
+                                                        <path d="M21 3v6h-6" />
+                                                    </svg>
+                                                    <span>Refresh</span>
+                                                </a>
+                                            </div>
+                                            <div id="tdExport" style="display: none">
+                                                <asp:LinkButton ID="ExportDatewise" runat="server" CssClass="rpt-btn" OnClientClick="return DatValidate();" OnClick="Export_Datewise">
+                                                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
+                                                    <span>Export</span>
+                                                </asp:LinkButton>
+                                            </div>
+                                            <div id="tdExports" style="display: none">
+                                                <asp:LinkButton ID="LinkButton12" runat="server" CssClass="rpt-btn" OnClientClick="return DatValidate();" OnClick="ExportTrack_Datewise">
+                                                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
+                                                    <span>Export</span>
+                                                </asp:LinkButton>
+                                            </div>
+                                            <div class="caterEles">
+                                                <div id="Div1" onclick="FinaceReport();return false;" class="rpt-btn">
+                                                    <svg viewBox="0 0 24 24">
+                                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                        <path d="M7 10l5 5 5-5" />
+                                                        <path d="M12 15V3" />
+                                                    </svg>
+                                                    <span>Finance Report</span>
+                                                </div>
+                                            </div>
+                                            <div class="caterEles">
+                                                <div id="Div2" onclick="DetailReport();return false;" class="rpt-btn">
+                                                    <svg viewBox="0 0 24 24">
+                                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                        <path d="M7 10l5 5 5-5" />
+                                                        <path d="M12 15V3" />
+                                                    </svg>
+                                                    <span>Detailed Report</span>
+                                                </div>
+                                            </div>
 
-                                                <span>Info</span>
+                                            <div class="rpt-break"></div>
 
-                                            </button>
-                        </div>
+                                            <div class="rpt-field" id="roleWiseLoc">
+                                                <label for="search_NurseLocation" class="rpt-label">Location</label>
+                                                <select name="search_NurseLocation" id="search_NurseLocation" multiple="multiple" class="form-control">
+                                                    <option value="0">--Select--</option>
+                                                </select>
+                                            </div>
 
-                        <div class="section-head">
-                            <div class="section-head-left">
-                                <table>
-                                    <tr>
-                                        <td>
-                                            <h5 style="color: #757575;">Reports</h5>
-                                        </td>
-                                        <td style="padding: 20px;">
-                                            <table style="position: absolute; min-width: 1000px; margin-top: 5px;">
+                                            <div class="rpt-field" id="roleWiseDept">
+                                                <label for="search_Department" class="rpt-label">Department</label>
+                                                <select name="search_Department" id="search_Department" multiple="multiple" class="form-control">
+                                                    <option value="0">--Select--</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="rpt-datewise" id="trDatewiseFilters" style="display: none;">
+                                                <div class="rpt-card">
+                                                    <label class="rpt-label" for="search_TaskFields">Task Filters</label>
+                                                    <div class="rpt-card-row">
+                                                        <div class="rpt-card-select">
+                                                            <select name="selectFloor" id="search_TaskFields" tabindex="1" class="form-control search_test" onchange="OnchangeFilter('search_TaskFields','txtSearchTask');return false;">
+                                                                <option value="R.REQUESTID" selected>REQ #</option>
+                                                                <option value="REQUESTORNAME">Requested By</option>
+                                                                <option value="CATEGORYNAME_LONG#CategoryName">Task Type</option>
+                                                                <option value="[FROM]">From Location</option>
+                                                                <option value="[TO]">To Location</option>
+                                                                <option value="ZONE_FROM">Zone Name</option>
+                                                                <option value="CONTACTNO">Contact No</option>
+                                                                <option value="PORTERNAME">Porter Name</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="rpt-searchbox">
+                                                            <input type="search" maxlength="30" autocomplete="off webauthn" id="txtSearchTask" placeholder="Enter Here">
+                                                            <input type="button" value="" class="search-submit" aria-label="Search" onclick="GetReport(); return false;">
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="rpt-card">
+                                                    <label class="rpt-label" for="search_PatientRemarks">Patient/Notes Filters</label>
+                                                    <div class="rpt-card-row">
+                                                        <div class="rpt-card-select">
+                                                            <select name="selectFloor" id="search_PatientRemarks" class="form-control search_test" onchange="OnchangeFilter('search_PatientRemarks','txtSearchPatient');return false;">
+                                                                <option value="PATIENTNAME" selected>Name</option>
+                                                                <option value="COMPLETEDREMARKS">Task Notes</option>
+                                                                <option value="PORTERREMARKS">Porter Remarks</option>
+                                                                <option value="REMARKS">Cancel Remarks</option>
+                                                                <option value="REQUESTDESKREMARKS">Request Desk Remarks</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="rpt-searchbox">
+                                                            <input type="search" maxlength="30" autocomplete="off webauthn" id="txtSearchPatient" placeholder="Enter Here">
+                                                            <input type="button" value="" class="search-submit" aria-label="Search" onclick="GetReport(); return false;">
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="rpt-hidden-fields">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkADF','chkADP');GetReport(); return false;" id="chkADF" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkRDF','chkRDP');GetReport(); return false;" id="chkRDF" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkCDF','chkCDP');GetReport(); return false;" id="chkCDF" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkADP','chkADF');GetReport(); return false;" id="chkADP" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkRDP','chkRDF');GetReport(); return false;" id="chkRDP" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkCDP','chkCDF');GetReport(); return false;" id="chkCDP" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkMitigated','chkNotMitigated');GetReport(); return false;" id="chkMitigated" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkNotMitigated','chkMitigated');GetReport(); return false;" id="chkNotMitigated" class="MultiPorter" alt="">
+                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkCRDF','chkCDF','chkRDF');GetReport(); return false;" id="chkCRDF" class="MultiPorter" alt="">
+                                                    <img src="../images/NoMCheck.jpg" id="chkMitigationIcon" style="width: 20px; cursor: pointer;" onclick="setCheckbyID('chkMitigationIcon');GetReport(); return false;" alt="">
+                                                    <img src="../images/NoMCheck.jpg" id="chkKPIFailed" style="width: 20px; cursor: pointer;" onclick="setCheck(this);GetReport(); return false;" alt="">
+                                                </div>
+                                            </div>
+
+                                            <div class="rpt-field" id="divselRequestStatus" style="display: none">
+                                                <label class="rpt-label" for="selRequestStatus">Status</label>
+                                                <select id="selRequestStatus" name="selectFloor" class="form-control search_test" onchange="BindDateGrid();return false;">
+                                                    <option value="0">All</option>
+                                                    <option value="6">Completed</option>
+                                                    <option value="7">Cancelled</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="rpt-charge caterEles">
+                                            <label class="rpt-label" for="search_CatChargeGroup">Charge Group</label>
+                                            <select name="selectFloor" id="search_CatChargeGroup" tabindex="1" class="form-control search_test search_CatChargeGroup" onchange="GetReport();return false;">
+                                                <option value="All" selected>All</option>
+                                                <option value="Non-chargable">Non-chargable</option>
+                                                <option value="Cooked BreakFast">Cooked BreakFast</option>
+                                                <option value="Cultural Requisitions">Cultural Requisitions</option>
+                                                <option value="Gluten Free Requisitions">Gluten Free Requisitions</option>
+                                                <option value="Kosher Requisitions">Kosher Requisitions</option>
+                                                <option value="Renal/Low Potassium Requisitions">Renal/Low Potassium Requisitions</option>
+                                                <option value="Snack Boxes">Snack Boxes</option>
+                                                <option value="Requisitions-Normal via Patient Services">Requisitions-Normal via Patient Services</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="rpt-options-wrap" id="trCatOptions">
+                                            <table class="rpt-options" style="display: none;" id="tblCatOptions">
                                                 <tr>
-                                                     
-                                                    <td style="background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report7" onclick="selectReport('Report7','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            DATE-WISE
-                                                        </p>
-                                                    </td>
-                                                    <td style="background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report0" onclick="selectReport('Report0','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            Porter-Trac
-                                                        </p>
-                                                    </td>
-                                                    <td align="center" valign="middle" style="background-repeat: no-repeat; background-position: center; background-size: 65% 95%;"
-                                                        class="InnerReqIcon  SelectReqIcon" id="Report1" onclick="selectReport('Report1','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            STATUS-WISE
-                                                        </p>
-                                                    </td>
-                                                    <td style="background-repeat: no-repeat; background-position: center; background-size: 85% 100%; display: none"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report2" onclick="selectReport('Report2','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            CATEGORY-WISE
-                                                        </p>
-                                                    </td>
-                                                    <td style="background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report3" onclick="selectReport('Report3','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            TIME-WISE
-                                                        </p>
-                                                    </td>
-                                                    <td style="background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report4" onclick="selectReport('Report4','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            PORTER-WISE
-                                                        </p>
-                                                    </td>
-                                                    <td style="border-radius: 0px 0px 0px 5px; background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report5" onclick="selectReport('Report5','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            OVERRUNS
-                                                        </p>
-                                                    </td>
-                                                    <td style="background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report6" onclick="selectReport('Report6','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            RESOURCE
-                                                            <br />
-                                                            USAGE
-                                                        </p>
-                                                    </td>
-                                                    <td style="background-repeat: no-repeat; background-position: center;"
-                                                        class="InnerReqIcon" valign="middle" align="center" id="Report8" onclick="selectReport('Report8','Cat'); return false;">
-                                                        <p class="InnerReqText">
-                                                            ESCALATION
-                                                            <br />
-                                                            REPORTS
-                                                        </p>
+                                                    <td class="ChartOption" id="Option1" onclick="selectOption('Option1','Cat'); return false;">
+                                                        <span>COUNT</span>
                                                     </td>
                                                 </tr>
                                             </table>
-
-                                        </td>
-                                    </tr>
-                                </table>
-
-                            </div>
-                            <div class="section-head-right d-flex align-items-center" style="visibility: hidden">
-
-                                <div class="search-wrap shadow w-100">
-                                    <div class="search-box">
-                                        <form>
-                                            <input type="search" maxlength="30" autocomplete="off webauthn" class="form-control">
-                                            <input type="submit" value="" class="search-submit">
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <div class="Report-master">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <div class="table-wrap" style="min-height: 800px;">
-
-                                        <div class="table-responsive" id="tblReports" style="overflow-y: hidden">
-                                            <table style='width: 100%;'>
+                                            <table class="rpt-options" style="display: none;" id="tblTimeOptions">
                                                 <tr>
-                                                    <td align="center">
-                                                        <div>
-                                                            <table style="margin-left: 100px; width: 95vw;">
-                                                                <tr>
-                                                                    <td>
-                                                                        <asp:HiddenField ID="HFFrom" ClientIDMode="Static" runat="server" />
-                                                                        <asp:HiddenField ID="HFTo" ClientIDMode="Static" runat="server" />
-                                                                        <asp:HiddenField ID="RStatus" ClientIDMode="Static" runat="server" />
-                                                                        <asp:HiddenField ID="HFServiceCode" ClientIDMode="Static" runat="server" />
-                                                                        <table cellpadding="10px" cellspacing="10px" style="width: 95%; color: white;">
-                                                                            <tbody>
-
-                                                                                <tr style="background-color: white; height: 50px;">
-                                                                                    <td colspan="4">
-                                                                                        <div class="row" style="margin: 10px 0px;">
-
-                                                                                            <div class="col-md-5">
-                                                                                                <div class="row" id="DateFilter">
-                                                                                                    <div class="col-md-5">
-                                                                                                        <input type="date" id="txtfromdate" style="text-align: center; background: none; outline: none; color: #757575; padding: 4px; border: 1px solid #ddd6d6; font-weight: bold;"
-                                                                                                            clientidmode="Static" required />
-                                                                                                    </div>
-                                                                                                    <div class="col-md-2" align="center">
-
-                                                                                                        <label style="color: #757575; font-weight: bold">-to-</label>
-                                                                                                    </div>
-                                                                                                    <div class="col-md-5">
-
-                                                                                                        <input type="date" id="txttodate" style="text-align: center; background: none; outline: none; color: #757575; padding: 4px; border: 1px solid #ddd6d6; font-weight: bold;"
-                                                                                                            clientidmode="Static" required />
-                                                                                                    </div>
-
-                                                                                                </div>
-                                                                                                <div class="row" id="divDWDateFilter">
-
-                                                                                                    <div class="col-md-4">
-                                                                                                        <div class="row">
-                                                                                                            <div class="col-md-2">
-                                                                                                                <img src="../images/CNoCheck.png" onclick="setRCheckbyIDDW('chkThisMonth','chkLastMonth','chkThisYear');GetReport(); return false;" width="20px" id="chkThisMonth" class="MultiPorter">
-                                                                                                            </div>
-                                                                                                            <div class="col-md-10">
-                                                                                                                <label style="font-size: 14px; margin: 15px; cursor: pointer" onclick="setRCheckbyIDDW('chkThisMonth','chkLastMonth','chkThisYear');GetReport(); return false;">
-                                                                                                                    THIS MONTH
-                                                                                                                </label>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                    </div>
-
-                                                                                                    <div class="col-md-4">
-                                                                                                        <div class="row">
-                                                                                                            <div class="col-md-2">
-                                                                                                                <img src="../images/CNoCheck.png" onclick="setRCheckbyIDDW('chkLastMonth','chkThisMonth','chkThisYear');GetReport(); return false;" width="20px" id="chkLastMonth" class="MultiPorter">
-                                                                                                            </div>
-                                                                                                            <div class="col-md-10">
-                                                                                                                <label style="font-size: 14px; margin: 15px; cursor: pointer" onclick="setRCheckbyIDDW('chkLastMonth','chkThisMonth','chkThisYear');GetReport(); return false;">
-                                                                                                                    LAST MONTH
-                                                                                                                </label>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                    </div>
-
-                                                                                                    <div class="col-md-4">
-                                                                                                        <div class="row">
-                                                                                                            <div class="col-md-2">
-                                                                                                                <img src="../images/CNoCheck.png" onclick="setRCheckbyIDDW('chkThisYear','chkThisMonth','chkLastMonth');GetReport(); return false;" width="20px" id="chkThisYear" class="MultiPorter">
-                                                                                                            </div>
-                                                                                                            <div class="col-md-10">
-                                                                                                                <label style="font-size: 14px; margin: 15px; cursor: pointer" onclick="setRCheckbyIDDW('chkThisYear','chkThisMonth','chkLastMonth');GetReport(); return false;">
-                                                                                                                    THIS YEAR
-                                                                                                                </label>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-
-                                                                                            <div style="position: relative;
-                                                                                                right: -220px; 
-                                                                                                    top: 10px;
-                                                                                                        display: flex;
-                                                                                                            gap: 35px;
-                                                                                                        transform: scale(0.9);
-                                                                                                    transform-origin: top right;
-                                                                                                z-index:1;">
-                                                                                                
-                                                                                                    <div class="col-md-6" id="roleWiseLoc">
-                                                                                                        <div class="d-flex align-items-center gap-2">
-                                                                                                            <label for="search_NurseLocation" class="mb-0" style="min-width:110px;">
-                                                                                                                LOCATION :
-                                                                                                            </label>
-                                                                                                            <select name="search_NurseLocation" 
-                                                                                                                    id="search_NurseLocation" multiple="multiple" 
-                                                                                                                    class="form-control" 
-                                                                                                                    style="
-                                                                                                                        min-width: 250px !important;
-                                                                                                                           width: 250px !important;
-                                                                                                                              max-width: 250px !important;
-                                                                                                                                 max-height: 40px !important;
-                                                                                                                                    height: 80px !important;
-                                                                                                                                        overflow-y: auto !important;
-                                                                                                                                    overflow-x: hidden !important;
-                                                                                                                                 resize: none !important;
-                                                                                                                                box-sizing: border-box !important;
-                                                                                                                             padding: 5px !important;
-                                                                                                                           border: 1px solid #ced4da !important;
-                                                                                                                          border-radius: 4px !important;
-                                                                                                                        background-color: white !important;
-                                                                                                                    ">
-                                                                                                                <option value="0">--Select--</option>
-                                                                                                            </select>
-                                                                                                        </div>
-                                                                                                    </div>
-    
-                                                                                                    <div class="col-md-6" id="roleWiseDept">
-                                                                                                        <div class="d-flex align-items-center gap-2">
-                                                                                                            <label for="search_Department" class="mb-0" style="min-width:115px;">
-                                                                                                                DEPARTMENT :
-                                                                                                            </label>
-                                                                                                            <select name="search_Department"
-                                                                                                                    id="search_Department" multiple="multiple"
-                                                                                                                    class="form-control" 
-                                                                                                                    style="
-                                                                                                                        min-width: 250px !important;
-                                                                                                                            width: 250px !important;
-                                                                                                                                max-width: 250px !important;
-                                                                                                                                    max-height: 40px !important;
-                                                                                                                                        height: 80px !important;
-                                                                                                                                            overflow-y: auto !important;
-                                                                                                                                        overflow-x: hidden !important;
-                                                                                                                                    resize: none !important;
-                                                                                                                                box-sizing: border-box !important;
-                                                                                                                             padding: 5px !important;
-                                                                                                                           border: 1px solid #ced4da !important;
-                                                                                                                          border-radius: 4px !important;
-                                                                                                                        background-color: white !important;
-                                                                                                                    ">
-                                                                                                                <option value="0">--Select--</option>
-                                                                                                            </select>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-
-                                                                                                <%-- <div class="row">
-                                                                                                        <div class="col-md-2">
-                                                                                                            <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkLastMonth','chkThisMonth');GetReport(); return false;" width="20px" id="chkLastMonth" class="MultiPorter">
-                                                                                                        </div>
-                                                                                                        <div class="col-md-10">
-                                                                                                            <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkLastMonth','chkThisMonth');GetReport(); return false;">
-                                                                                                                LAST MONTH
-                                                                                                            </label>
-                                                                                                        </div>
-
-                                                                                                    </div>
-
-                                                                                                    <div class="row">
-                                                                                                        <div class="col-md-2">
-                                                                                                            <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkThisMonth','chkLastMonth');GetReport(); return false;" width="20px" id="chkThisMonth" class="MultiPorter">
-                                                                                                        </div>
-                                                                                                        <div class="col-md-10">
-                                                                                                            <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkThisMonth','chkLastMonth');GetReport(); return false;">
-                                                                                                                THIS MONTH
-                                                                                                            </label>
-                                                                                                        </div>
-
-                                                                                                    </div>--%>
-                                                                                            </div>
-
-
-
-                                                                                            <div class="col-md-2" id="divChartType">
-
-                                                                                                <select id='ChartType' name="selectFloor" class="form-control search_test"
-                                                                                                    onchange='GetReport();return false;'>
-                                                                                                    <option value='bar2d'>bar</option>
-                                                                                                    <option value='line'>line</option>
-                                                                                                    <option value='doughnut3d'>doughnut</option>
-                                                                                                    <option value='pie3d'>pie</option>
-                                                                                                </select>
-
-                                                                                            </div>
-
-                                                                                            <div class="col-md-2">
-                                                                                                <div class="row">
-
-                                                                                                    <div class="col-md-12" id="divselRequestStatus" style="display: none">
-                                                                                                        <select id='selRequestStatus' name="selectFloor" class="form-control search_test"
-                                                                                                            onchange='BindDateGrid();return false;'>
-                                                                                                            <option value='0'>All</option>
-                                                                                                            <option value='6'>Completed</option>
-                                                                                                            <option value='7'>Cancelled</option>
-                                                                                                        </select>
-                                                                                                    </div>
-                                                                                             </div>
-
-
-                                                                                          </div>
-                                                                                            <div class="col-md-3">
-                                                                                                <div class="row">
-                                                                                                    <div class="col-md-3">
-                                                                                                        <asp:ImageButton ID="BBtnSearch" runat="server" ImageUrl="~/Reports/Images/search.PNG"
-                                                                                                            OnClientClick="GetReport(); return false;" />
-
-                                                                                                    </div>
-                                                                                                    <div class="col-md-4" id="tdRefresh" style="display: none">
-                                                                                                        <a href="#" class="btn btn-primary w-100" onclick='RefreshDW(); return false;' style="height: 55px;">
-                                                                                                            <img src="../images/refresh.png" alt="Refresh">
-                                                                                                            Refresh
-                                                                                                        </a>
-                                                                                                    </div>
-                                                                                                    <div class="col-md-2" id="tdExport" style="display: none; text-align: right;">
-
-                                                                                                        <asp:LinkButton ID="ExportDatewise" runat="server" class="GridHeader" OnClientClick="return DatValidate();"
-                                                                                                            OnClick="Export_Datewise">
-                                                                                                                    <img src="../images/Exports.PNG" style="max-width:40px">
-                                                                                                            <span style="color: #314780 !important;font-weight: bold;font-size: 14px"> Export</span>
-                                                                                                        </asp:LinkButton>
-
-                                                                                                    </div>
-                                                                                                    
-                                                                                                    <div class="col-md-2" id="tdExports" style="display: none; text-align: right;">
-
-                                                                                                        <asp:LinkButton ID="LinkButton12" runat="server" class="GridHeader" OnClientClick="return DatValidate();"
-                                                                                                            OnClick="ExportTrack_Datewise">
-                                                                                                                    <img src="../images/Exports.PNG" style="max-width:40px">
-                                                                                                            <span style="color: #314780 !important;font-weight: bold;font-size: 14px"> Export</span>
-                                                                                                        </asp:LinkButton>
-
-                                                                                                    </div>
-                                                                                                    <div class="col-md-2 caterEles">
-                                                                                                        <div id="Div1" onclick="FinaceReport();return false;" align="center" class="Export"
-                                                                                                            style="width: 60px; height: 80px;">
-                                                                                                            <img src="../images/Exports.PNG" style="max-width: 40px">
-                                                                                                            <span style="color: #314780 !important; font-weight: bold; font-size: 14px">Finace Report</span>
-                                                                                                            <div class="ExportOverlay">
-                                                                                                                <div class="ExportText">
-                                                                                                                    FINANCE REPORT
-                                                                                                                </div>
-                                                                                                            </div>
-                                                                                                        </div>
-                                                                                                    </div>
-
-                                                                                                    <div class="col-md-2 caterEles">
-                                                                                                        <div id="Div2" onclick="DetailReport();return false;" align="center" class="Export"
-                                                                                                            style="width: 60px; height: 80px;">
-                                                                                                            <img src="../images/Exports.PNG" style="max-width: 40px">
-                                                                                                            <span style="color: #314780 !important; font-weight: bold; font-size: 14px">Detailed Report</span>
-                                                                                                            <div class="ExportOverlay">
-                                                                                                                <div class="ExportText">
-                                                                                                                    DETAILED REPORT
-                                                                                                                </div>
-                                                                                                            </div>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-
-                                                                                                <div class="row caterEles" style="margin-top: 20px;">
-                                                                                                    <div class="col-md-4">
-                                                                                                        <label style="font-size: 14px; margin: 10px 5px; font-weight: bold;">CHARGE GROUP</label>
-                                                                                                    </div>
-                                                                                                    <div class="col-md-8">
-                                                                                                        <select name="selectFloor" id="search_CatChargeGroup" tabindex="1" class="form-control search_test search_CatChargeGroup" onchange="GetReport();return false;">
-                                                                                                            <option value="All" selected>All</option>
-                                                                                                            <option value="Non-chargable">Non-chargable</option>
-                                                                                                            <option value="Cooked BreakFast">Cooked BreakFast</option>
-                                                                                                            <option value="Cultural Requisitions">Cultural Requisitions</option>
-                                                                                                            <option value="Gluten Free Requisitions">Gluten Free Requisitions</option>
-                                                                                                            <option value="Kosher Requisitions">Kosher Requisitions</option>
-                                                                                                            <option value="Renal/Low Potassium Requisitions">Renal/Low Potassium Requisitions</option>
-                                                                                                            <option value="Snack Boxes">Snack Boxes</option>
-                                                                                                            <option value="Requisitions-Normal via Patient Services">Requisitions-Normal via Patient Services</option>
-                                                                                                        </select>
-
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-
-                                                                                            <%--<div class="col-md-4">
-                                                                                                <label>Charge Group</label>
-                                                                                            </div>
-                                                                                            <div class="col-md-8">
-                                                                                                <select name="selectFloor" id="search_CatChargeGroup" tabindex="1" class="form-control search_test search_CatChargeGroup">
-                                                                                                    <option value="Non-chargable" selected>Non-chargable</option>
-                                                                                                    <option value="Cooked BreakFast">Cooked BreakFast</option>
-                                                                                                    <option value="Cultural Requisitions">Cultural Requisitions</option>
-                                                                                                    <option value="Gluten Free Requisitions">Gluten Free Requisitions</option>
-                                                                                                    <option value="Kosher Requisitions">Kosher Requisitions</option>
-                                                                                                    <option value="Renal/Low Potassium Requisitions">Renal/Low Potassium Requisitions</option>
-                                                                                                    <option value="Snack Boxes">Snack Boxes</option>
-                                                                                                    <option value="Requisitions-Normal via Patient Services">Requisitions-Normal via Patient Services</option>
-                                                                                                </select>
-
-                                                                                            </div>--%>
-                                                                                        </div>
-                                                                                    </td>
-                                                                                </tr>
-                                                                                <tr id="trDatewiseFilters" style="display: none;">
-                                                                                    <td colspan="4">
-                                                                                        <div class="row" style="margin-left: -127px;">
-
-                                                                                            <div class="col-md-2">
-                                                                                                <fieldset style="height: 195px;">
-                                                                                                    <legend style="margin: -25px 0px 25px 15px">Task Filters</legend>
-
-
-                                                                                                    <div class="row">
-
-                                                                                                        <div class="col-md-12">
-                                                                                                            <select name="selectFloor" id="search_TaskFields" tabindex="1" class="form-control search_test" onchange="OnchangeFilter('search_TaskFields','txtSearchTask');return false;">
-                                                                                                                <option value="R.REQUESTID" selected>REQ #</option>
-                                                                                                                <option value="REQUESTORNAME">Requested By</option>
-                                                                                                                <option value="CATEGORYNAME_LONG#CategoryName">Task Type</option>
-                                                                                                               
-                                                                                                                <option value="[FROM]">From Location</option>
-                                                                                                                <option value="[TO]">To Location</option>
-                                                                                                                <option value="ZONE_FROM">Zone Name</option>
-                                                                                                                <option value="CONTACTNO">Contact No</option>
-                                                                                                               
-                                                                                                                <option value="PORTERNAME">Porter Name</option>
-                                                                                                                 
-                                                                                                            </select>
-                                                                                                            <div class="search-wrap w-100">
-                                                                                                                <div class="search-box">
-                                                                                                                    <form>
-                                                                                                                        <input type="search" maxlength="30" autocomplete="off webauthn" id="txtSearchTask" class="form-control" style="height: 60px !important;" placeholder="Enter Here">
-                                                                                                                        <%--<textarea name="txtSearchTask" rows="1" class="form-control" placeholder="Enter Here" id="txtSearchTask" style="margin-top: 15px;"></textarea>--%>
-                                                                                                                        <input type="submit" value="" class="search-submit" onclick="GetReport(); return false;">
-                                                                                                                    </form>
-                                                                                                                </div>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-12">
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </fieldset>
-
-                                                                                            </div>
-                                                                                            <div class="col-md-3">
-
-                                                                                                <fieldset style="height: 195px;">
-                                                                                                    <legend style="margin: -25px 0px 25px 15px; width: 200px;">Patient/Notes Filters</legend>
-                                                                                                    <div class="row">
-
-                                                                                                        <div class="col-md-12">
-                                                                                                            <select name="selectFloor" id="search_PatientRemarks" class="form-control search_test" onchange="OnchangeFilter('search_PatientRemarks','txtSearchPatient');return false;">
-                                                                                                                <option value="PATIENTNAME" selected>Name</option>
-                                                                                                                <option value="COMPLETEDREMARKS">Task Notes</option>
-                                                                                                                <option value="PORTERREMARKS">Porter Remarks</option>
-                                                                                                                <option value="REMARKS">Cancel Remarks</option>
-                                                                                                                <option value="REQUESTDESKREMARKS">Request Desk Remarks</option>
-                                                                                                            </select>
-                                                                                                            <div class="search-wrap w-100">
-                                                                                                                <div class="search-box">
-                                                                                                                    <form>
-                                                                                                                        <input type="search" maxlength="30" autocomplete="off webauthn" id="txtSearchPatient" class="form-control" style="height: 60px !important;" placeholder="Enter Here">
-                                                                                                                        <input type="submit" value="" class="search-submit" onclick="GetReport(); return false;">
-                                                                                                                    </form>
-                                                                                                                </div>
-                                                                                                            </div>
-
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-12">
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </fieldset>
-                                                                                            </div>
-
-                                                                                            <div class="col-md-5">
-
-<%--                                                                                                <fieldset>
-                                                                                                    <legend style="margin: -25px 0px 25px 15px; width: 230px;">Task Actioning Fields</legend>
-                                                                                                    <div class="row">
-                                                                                                        <div class="col-md-4"  style="display:none">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkADF','chkADP');GetReport(); return false;" width="20px" id="chkADF" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkADF','chkADP');GetReport(); return false;">
-                                                                                                                        Allocation  Duration
-                                                                                                                        <br />
-                                                                                                                        Failed</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkRDF','chkRDP');GetReport(); return false;" width="20px" id="chkRDF" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkRDF','chkRDP');GetReport(); return false;">
-                                                                                                                        Response Duration<br />
-                                                                                                                        Failed</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkCDF','chkCDP');GetReport(); return false;" width="20px" id="chkCDF" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkCDF','chkCDP');GetReport(); return false;">
-                                                                                                                        Completion Duration
-                                                                                                                        <br />
-                                                                                                                        Failed</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                    <div class="row">
-                                                                                                        <div class="col-md-4"  style="display:none">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkADP','chkADF');GetReport(); return false;" width="20px" id="chkADP" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkADP','chkADF');GetReport(); return false;">
-                                                                                                                        Allocation Duration
-                                                                                                                        <br />
-                                                                                                                        Passed</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkRDP','chkRDF');GetReport(); return false;" width="20px" id="chkRDP" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkRDP','chkRDF');GetReport(); return false;">
-                                                                                                                        Response Duration
-                                                                                                                        <br />
-                                                                                                                        Passed</label>
-                                                                                                                </div>
-
-                                                                                                            </div>
-                                                                                                        </div>
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkCDP','chkCDF');GetReport(); return false;" width="20px" id="chkCDP" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkCDP','chkCDF');GetReport(); return false;">
-                                                                                                                        Completion Duration
-                                                                                                                            <br />
-                                                                                                                        Passed</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                    <div class="row">
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkMitigated','chkNotMitigated');GetReport(); return false;" width="20px" id="chkMitigated" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; padding-top: 15px; cursor: pointer;" onclick="setRCheckbyID('chkMitigated','chkNotMitigated');GetReport(); return false;">Mitigated</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-                                                                                                        </div>
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkNotMitigated','chkMitigated');GetReport(); return false;" width="20px" id="chkNotMitigated" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; padding-top: 15px; cursor: pointer;" onclick="setRCheckbyID('chkNotMitigated','chkMitigated');GetReport(); return false;">Not Mitigated</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-                                                                                                        </div>
-
-                                                                                                        <div class="col-md-4">
-                                                                                                            <div class="row">
-                                                                                                                <div class="col-md-2">
-                                                                                                                    <img src="../images/CNoCheck.png" onclick="setRCheckbyID('chkCRDF','chkCDF','chkRDF');GetReport(); return false;" width="20px" id="chkCRDF" class="MultiPorter">
-                                                                                                                </div>
-                                                                                                                <div class="col-md-10">
-                                                                                                                    <label style="font-size: 14px; margin-left: 10px; cursor: pointer" onclick="setRCheckbyID('chkCRDF','chkCDF','chkRDF');GetReport(); return false;">
-                                                                                                                        Completion/Response Duration
-                                                                                                                        <br />
-                                                                                                                        Failed</label>
-                                                                                                                </div>
-                                                                                                            </div>
-
-
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </fieldset>--%>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="row" style="display: none">
-                                                                                            <div class="col-md-5">
-                                                                                                <div class="row">
-                                                                                                    <div class="col-md-3" align="center" style="padding-top: 17px;">
-                                                                                                        <img src="../images/NoMCheck.jpg" id="chkMitigationIcon" style="width: 20px; cursor: pointer;" onclick="setCheckbyID('chkMitigationIcon');GetReport(); return false;">
-                                                                                                    </div>
-                                                                                                    <div class="col-md-9 mb-3" align="center" style="margin-top: 10px; margin-bottom: 3px !important;">
-                                                                                                        <label style="font-weight: 600; text-decoration: underline; cursor: pointer; padding: 5px;"
-                                                                                                            onclick="setCheckbyID('chkMitigationIcon');GetReport(); return false;">
-                                                                                                            With Mitigation notes
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="col-md-1"></div>
-                                                                                            <div class="col-md-3">
-                                                                                                <div class="row">
-                                                                                                    <div class="col-md-3" align="center" style="padding-top: 17px;">
-                                                                                                        <img src="../images/NoMCheck.jpg" id="chkKPIFailed" style="width: 20px; cursor: pointer;" onclick="setCheck(this);GetReport(); return false;">
-                                                                                                    </div>
-                                                                                                    <div class="col-md-9 mb-3" align="center" style="margin-top: 10px; margin-bottom: 3px !important;">
-                                                                                                        <label style="font-weight: 600; text-decoration: underline; cursor: pointer; padding: 5px;"
-                                                                                                            onclick="setCheckbyID('chkKPIFailed');GetReport(); return false;">
-                                                                                                            KPI Failed
-                                                                                                        </label>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div class="col-md-2"></div>
-                                                                                        </div>
-                                                                                    </td>
-                                                                                    <td colspan="2"></td>
-                                                                                </tr>
-                                                                        </table>
-                                                                    </td>
-                                                                </tr>
-                                                            </table>
-                                                        </div>
+                                                    <td class="ChartOption" id="TOption1" onclick="selectOption('TOption1','Time'); return false;" style="height: 28px; min-height: 28px; padding: 2px 10px;">
+                                                        <span>PEAK HOUR</span>
                                                     </td>
-                                                </tr>
-                                                <tr style="padding-top: 30px; vertical-align: top;">
-                                                    <td align="center" style="padding-top: 10px;">
-                                                        <div align="center">
-                                                            <table cellpadding="5" cellspacing="5" width="100%">
-                                                                <tr id="trCatOptions" style="position: absolute; margin-top: -56px;">
-
-                                                                    <td colspan='2' align="center" style="z-index: 1000; padding: 5px 0px 5px 0px; border-top: none; border-radius: 5px;">
-                                                                        <table width='130px' style="border-collapse: separate; display: none; margin-top: 20px;" id="tblCatOptions">
-                                                                            <tr>
-                                                                                <td class="ChartOption" id="Option1" onclick="selectOption('Option1','Cat'); return false;">
-                                                                                    <span>COUNT</span>
-                                                                                </td>
-<%--                                                                                <td class="ChartOption" id="Option2" onclick="selectOption('Option2','Cat'); return false;">
-                                                                                    <span>REQ - ASSIGN
-                                                                                    <br />
-                                                                                        (AVG-TIME)</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="Option3" onclick="selectOption('Option3','Cat'); return false;">
-                                                                                    <span>ASSIGN - START<br />
-                                                                                        (AVG-TIME) </span>
-                                                                                </td>--%>
-
-                                                                            </tr>
-                                                                        </table>
-                                                                        <table width='700px' style="border-collapse: separate; margin-top: 20px; margin-left: -20px; display: none;" id="tblTimeOptions">
-                                                                            <tr>
-                                                                                <td class="ChartOption" id="TOption1" onclick="selectOption('TOption1','Time'); return false;">
-                                                                                    <span>PEAK HOUR</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="TOption2" onclick="selectOption('TOption2','Time'); return false;">
-                                                                                    <span>REQ - ASSIGN
-                                                                                    <br />
-                                                                                        (AVG-TIME)</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="TOption3" onclick="selectOption('TOption3','Time'); return false;">
-                                                                                    <span>ASSIGN - START<br />
-                                                                                        (AVG-TIME) </span>
-                                                                                </td>
-                                                                                 <td class="ChartOption" id="TOption4" onclick="selectOption('TOption4','Time'); return false;">
-                                                                                    <span>START- END
-                                                                                    <br />
-                                                                                        AVG-TIME)</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="TOption5" onclick="selectOption('TOption5','Time'); return false;">
-                                                                                    <span>REQUEST - END<br />
-                                                                                        (AVG-TIME)</span>
-                                                                                </td>
-                                                                                <td style="vertical-align: middle; width: 160px">
-                                                                                    <table cellspacing='5' cellpadding='5' style="color: #757575; width: 150px; font-family: monospace; font-weight: bold; position: absolute; margin-top: -20px">
-                                                                                        <tr>
-                                                                                            <td>
-                                                                                                <span>CATEGORY </span>
-                                                                                            </td>
-                                                                                            <td valign="middle" style="vertical-align: middle">
-                                                                                                <select id='DrpCategory' style="width: 120px; height: 30px; font-family: monospace; background-color: #ffffff; color: #757575; border: 1px solid #ded6d6; border-radius: 5px; padding: 5px; font-weight: bold;"
-                                                                                                    onchange='GetReport();return false;'>
-                                                                                                </select>
-                                                                                            </td>
-                                                                                        </tr>
-                                                                                    </table>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-                                                                        <table width='700px' style="border-collapse: separate; margin-top: 20px; margin-left: -20px; display: none;" id="tblPorterOptions">
-                                                                            <tr>
-                                                                                <td class="ChartOption" id="POption1" onclick="selectOption('POption1','Porter'); return false;">
-                                                                                    <span>PEAK HOUR</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="POption2" onclick="selectOption('POption2','Porter'); return false;">
-                                                                                    <span>PERFORMANCE
-                                                                                    <br />
-                                                                                        (SLOT-WISE)</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="POption3" onclick="selectOption('POption3','Porter'); return false;">
-                                                                                    <span>CATEGORY-WISE</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="POption4" onclick="selectOption('POption4','Porter'); return false;">
-                                                                                    <span>PERFORMANCE<br />
-                                                                                        (CATEGORY-WISE) </span>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-                                                                        <table width='300px' style="border-collapse: separate; margin-left: -20px; display: none;" id="tblOROptions">
-                                                                            <tr>
-                                                                                <td class="ChartOption" id="OROption1" onclick="selectOption('OROption1','OR'); return false;">
-                                                                                    <span>RESPONSE
-                                                                                        <br />
-                                                                                        OVERRUN</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="OROption2" onclick="selectOption('OROption2','OR'); return false;">
-                                                                                    <span>DURATION
-                                                                                    <br />
-                                                                                        OVERRUN</span>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-                                                                        <table width='1000px' style="border-collapse: separate; margin-top: 20px ; margin-left: -20px; display: none;" id="tblEscalationOptions">
-                                                                            <tr>
-                                                                                <td class="ChartOption" id="EOption1" onclick="selectOption('EOption1','Escalation'); return false;">
-                                                                                    <span>WEEKLY<br/>TREND</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="EOption2" onclick="selectOption('EOption2','Escalation'); return false;">
-                                                                                    <span>BY<br/>DEPARTMENT</span>
-                                                                                </td>
-                                                                                <td class="ChartOption" id="EOption3" onclick="selectOption('EOption3','Escalation'); return false;">
-                                                                                    <span>BY<br/>TOP 7 TASKS</span>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </table>
-
-                                                                        <tr id="ChartDept" style="display:none;">
-                                                                            <td colspan="9" align="center" style="padding: 20px;">
-                                                                                <div id="EscalationChart" style="width: 1200px; height: 500px;"></div>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <table id="tblEscalationData" class="dataTable" style="display:none; width:100%;">
-                                                                            <thead>
-                                                                                <tr>
-                                                                                    <th>Department/Task</th>
-                                                                                    <th>Service Level %</th>
-                                                                                    <th>Escalated</th>
-                                                                                    <th>Not Escalated</th>
-                                                                                    <th>Total Requests</th>
-                                                                                </tr>
-                                                                            </thead>
-                                                                            <tbody id="tblEscalationBody">
-                                                                            </tbody>
-                                                                        </table>                                                                   
-
-                                                                    </td>
-                                                                </tr>
-                                                                <tr id="ChartDept">
-                                                                    <td valign="top" id="tdGridPorter" style="display: none">
-                                                                        <div id="DivPorter" style="min-width: 440px; display: inline-block; margin-top: 20px;">
-                                                                            <telerik:RadGrid ID="GridPorter" runat="server" AllowSorting="false" AutoGenerateColumns="false"
-                                                                                Style="height: 390px; width: 440px; background-color: #ffffff;" Skin="Metro">
-                                                                                <HeaderStyle HorizontalAlign="Center" />
-                                                                                <ItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
-                                                                                <AlternatingItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
-                                                                                <ClientSettings EnableRowHoverStyle="true">
-                                                                                    <Selecting AllowRowSelect="true" />
-                                                                                    <ClientEvents OnRowClick="RowSelecting" />
-                                                                                    <Scrolling AllowScroll="true" UseStaticHeaders="true" ScrollHeight="380"></Scrolling>
-                                                                                </ClientSettings>
-                                                                                <MasterTableView ClientDataKeyNames="ID,PORTERNAME,COUNT,EMPLOYEEID" NoMasterRecordsText="Please wait..">
-                                                                                    <Columns>
-                                                                                        <telerik:GridBoundColumn UniqueName="PORTERNAME" HeaderText="PORTER NAME" DataField="PORTERNAME">
-                                                                                            <HeaderStyle HorizontalAlign="Center" Width="200px" Font-Bold="true" />
-                                                                                        </telerik:GridBoundColumn>
-
-                                                                                        <telerik:GridBoundColumn UniqueName="COUNT" HeaderText="REQUEST COUNT" DataField="COUNT">
-                                                                                            <HeaderStyle HorizontalAlign="Center" Font-Bold="true" />
-                                                                                        </telerik:GridBoundColumn>
-                                                                                    </Columns>
-                                                                                </MasterTableView>
-                                                                            </telerik:RadGrid>
-                                                                        </div>
-                                                                    </td>
-
-                                                                    <td align="center" width="100%" style="padding-top: 30px;">
-                                                                        <div id="ChartRenderAt">
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr id="tdDatewises" style="display: none">
-                                                                    <td colspan="2">
-                                                                        <div class="row" style="height: 1px">
-                                                                            <div class="col-md-1" align="right">
-                                                                            </div>
-                                                                            <div class="col-md-2">
-                                                                                <span style="position: absolute;  top: 340px; right: 800px;">Total Count : <span id="spanRequestCount" style="font-weight: bold">0</span></span>
-                                                                            </div>
-                                                                        </div>
-                                                                        <telerik:RadGrid ID="GridReports" runat="server" AllowPaging="true" AutoGenerateColumns="false"
-                                                                            Style="min-height: 800px; background-color: White; margin-top: -30px;" Skin="Metro">
-                                                                            <HeaderStyle HorizontalAlign="Center" />
-                                                                            <PagerStyle AlwaysVisible="true" Position="Top"></PagerStyle>
-                                                                            <ItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
-                                                                            <AlternatingItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
-                                                                            <ClientSettings>
-                                                                                <Scrolling AllowScroll="true" UseStaticHeaders="true" ScrollHeight="780px"></Scrolling>
-                                                                             <ClientEvents  OnCommand="GridEquans_Command" />     
-                                                                            </ClientSettings>
-                                                                            <MasterTableView  
-                                                                                NoMasterRecordsText="NO REQUEST FOUND." TableLayout="Fixed" PageSize="15">
-                                                                                <Columns>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="STATUS" DataField="REQUESTSTATUS" UniqueName="REQUESTSTATUS">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="REF NO." DataField="REQUESTID" UniqueName="REQUESTID">
-                                                                                        <HeaderStyle Width="150px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="TASK TYPE" DataField="CATEGORYNAME" UniqueName="CATEGORYNAME">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="LOCATION FROM" DataField="FROM" UniqueName="FROM">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="LOCATION TO" DataField="TO" UniqueName="TO">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="PORTER" DataField="PORTERNAME" UniqueName="PORTERNAME">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="ASSISTANT" DataField="ASSISTANT" UniqueName="ASSISTANT">
-                                                                                        <HeaderStyle Width="150px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="BOOKED TIME" DataField="BOOKEDAT" UniqueName="BOOKEDAT">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="CREATED TIME" DataField="REQUESTTIME" UniqueName="REQUESTTIME">
-                                                                                        <HeaderStyle Width="150px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="RESPONDED TIME" DataField="ASSIGNEDTIME" UniqueName="ASSIGNEDTIME">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="STARTED TIME" DataField="STARTTIME" UniqueName="STARTTIME">
-                                                                                        <HeaderStyle Width="150px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="COMPLETED TIME" DataField="ENDTIME" UniqueName="ENDTIME">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                     <telerik:GridBoundColumn HeaderText="Hold Reason(s)" DataField="HoldReasons" UniqueName="HoldReasons">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                      <telerik:GridBoundColumn HeaderText="CANCEL REMARK" DataField="CANCELREMARK" UniqueName="CANCELREMARK">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                </Columns>
-                                                                            </MasterTableView>
-                                                                        </telerik:RadGrid>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr id="tdDatewise" style="display: none">
-                                                                    <td colspan="2">
-                                                                        <div class="row" style="height: 1px">
-                                                                            <div class="col-md-3" align="right">
-                                                                            </div>
-                                                                            <div class="col-md-2">
-                                                                                <span style="position: absolute; margin-top: -6px;">Total Count : <span id="spanRequestCounts" style="font-weight: bold">0</span></span>
-                                                                            </div>
-                                                                        </div>
-                                                                        <telerik:RadGrid ID="GridReport" runat="server" AllowPaging="true" AutoGenerateColumns="false"
-                                                                            Style="min-height: 800px; background-color: White; margin-top: -30px;" Skin="Metro">
-                                                                            <HeaderStyle HorizontalAlign="Center" />
-                                                                            <PagerStyle AlwaysVisible="true" Position="Top"></PagerStyle>
-                                                                            <ItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
-                                                                            <AlternatingItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
-                                                                            <ClientSettings>
-                                                                                <Scrolling AllowScroll="true" UseStaticHeaders="true" ScrollHeight="780px"></Scrolling>
-                                                                                <ClientEvents OnRowDataBound="GridDateWise_RowDataBound" OnCommand="GridDateWise_Command" />
-                                                                            </ClientSettings>
-                                                                            <MasterTableView ClientDataKeyNames="ROW_NO,REQUESTNO,REQUESTID,REQUESTSTATUSID,REQUESTLOCATIONID,DESTINATIONLOCATIONID,CATEGORYID,USERID,PORTERID,SUBPORTERID,CATEGORYNAME,FROM,TO,REQUESTDATE,REQUESTTIME,ASSIGNEDTIME,
-                                                                                                                STARTTIME,ENDTIME,TAT,TTAT,MULTITASKFLAG,PRIORITY,PORTERREMARKS,REQUESTSTATUS,REQUESTORNAME,PORTERNAME,ISMULTIPORTER,REMARKS,ISADHOC,PATIENTID,REQUESTDESKREMARKS,PATIENTNAME,CANCELLEDAT,
-                                                                                                                COMPLETEDREMARKS,ISRETURNREQUIRED,RETURNREQUESTOF,TATEXCEEDED,VIC, CONTACTNO,MULTITASKINDEX, QUANTITY,USER,LOGS,BOOKEDAT,ENTEREDBY,
-                                                                                                                ACKSIGN,ACKPHOTO,ACKPHOTOTIMESTAMP,SERVICEID, KITCHEN,ACKNAME,ACKCONTACT,ACKLOCATION,CLEANINGZONENAME,CLEANINGNOTES,STARTDATE,ENDDATE,
-                                                                                                                AUTHORISER,ACKPHOTO2,ACKPHOTOTIMESTAMP2,ACKLOCSTAMP2,ACKPHOTO3,ACKPHOTOTIMESTAMP3,ACKLOCSTAMP3,CLEAN_FEEDBACKMAIL,CLEAN_DAILYMAIL,BC_REQID"
-                                                                                NoMasterRecordsText="NO REQUEST FOUND." TableLayout="Fixed" PageSize="15">
-                                                                                <Columns>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="DATE" DataField="REQUESTDATE" UniqueName="REQUESTDATE">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="REQ #" DataField="REQUESTNO" UniqueName="REQUESTNO">
-                                                                                        <HeaderStyle Width="60px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridTemplateColumn UniqueName="COMPLETEREMARKS" HeaderText="NOTES">
-                                                                                        <HeaderStyle Width="130px" />
-                                                                                        <ClientItemTemplate>
-                                                                  
-                                                                                        </ClientItemTemplate>
-                                                                                    </telerik:GridTemplateColumn>
-                                                                                    <telerik:GridTemplateColumn UniqueName="LOGS" HeaderText="LOGS">
-                                                                                        <HeaderStyle Width="130px" />
-                                                                                        <ClientItemTemplate>
-                                                                  
-                                                                                        </ClientItemTemplate>
-                                                                                    </telerik:GridTemplateColumn>
-
-                                                                                    <telerik:GridTemplateColumn HeaderText="ACK.<BR/> SIGN" UniqueName="ACKSIGN">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                        <ClientItemTemplate>
-                                                                                        </ClientItemTemplate>
-                                                                                    </telerik:GridTemplateColumn>
-
-                                                                                    <telerik:GridTemplateColumn HeaderText="ACK.<BR/>PHOTO" UniqueName="ACKPHOTO">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                        <ClientItemTemplate>
-                                                                                        </ClientItemTemplate>
-                                                                                    </telerik:GridTemplateColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="BOOKED ON" DataField="BOOKEDAT" UniqueName="BOOKEDAT">
-                                                                                        <HeaderStyle Width="80px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="REQ <br/> TIME" DataField="REQUESTTIME" UniqueName="REQUESTTIME">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                      <telerik:GridBoundColumn HeaderText="REQUEST STATUS" DataField="REQUESTSTATUS" UniqueName="REQUESTSTATUS">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="PORTER(S)" DataField="PORTERNAME" UniqueName="PORTERNAME">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="ASSIGNED <br/> TIME" DataField="ASSIGNEDTIME" UniqueName="ASSIGNEDTIME">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="RE-ASSIGNED <br/> TIME" DataField="ASSIGNEDTIME1" UniqueName="ASSIGNEDTIME1">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="ASSIGNED <br/> LOCATION" DataField="ASSIGNEDLOCATION" UniqueName="ASSIGNEDLOCATION" Display="false">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="ASSIGN. LOC <br/> TIMESTAMP" DataField="ASSIGNEDLOCATIONTIMESTAMP" UniqueName="ASSIGNEDLOCATIONTIMESTAMP" Display="false">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="START <br/> TIME" DataField="STARTTIME" UniqueName="STARTTIME">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="RE-STARTED <br/> TIME" DataField="STARTTIME1" UniqueName="STARTTIME1">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="STARTED <br/> AT" DataField="STARTLOCATION" UniqueName="STARTLOCATION" Display="false">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="STARTED. LOC <br/> TIMESTAMP" DataField="STARTLOCATIONTIMESTAMP" UniqueName="STARTLOCATIONTIMESTAMP" Display="false">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-
-                                                                                    <telerik:GridBoundColumn HeaderText="END <br/> TIME" DataField="ENDTIME" UniqueName="ENDTIME">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="COMPLETED <br/> AT" DataField="ENDLOCATION" UniqueName="ENDLOCATION" Display="false">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="COMPLETED. LOC <br/> TIMESTAMP" DataField="ENDLOCATIONTIMESTAMP" UniqueName="ENDLOCATIONTIMESTAMP" Display="false">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-
-
-                                                                                    <telerik:GridBoundColumn HeaderText="RESPONSE TIME<br/>(Request to Start)" DataField="RSTIME" UniqueName="RSTIME">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="TAT(Start to End)<br/>  (MIN)" DataField="TAT" UniqueName="TAT">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="TAT(Request to End)<br/>  (MIN)" DataField="TTAT" UniqueName="TTAT">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="FROM" DataField="FROM" UniqueName="FROM">
-                                                                                        <HeaderStyle Width="200px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="TO" DataField="TO" UniqueName="TO">
-                                                                                        <HeaderStyle Width="200px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="TASK TYPE" DataField="CATEGORYNAME" UniqueName="CATEGORYNAME">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    
-                                                                                    <telerik:GridBoundColumn HeaderText="CONVERSATION ID" DataField="ConversationId" UniqueName="ConversationId">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="RATING" DataField="Rating" UniqueName="Rating">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="FEEDBACK" DataField="Feedback" UniqueName="Feedback">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="CHARGE GROUP" DataField="CHARGEGROUP" UniqueName="CHARGEGROUP">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="KPI REFERENCE" DataField="KPI_Reference" UniqueName="KPI_Reference">
-                                                                                        <HeaderStyle Width="120px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="QUANTITY" DataField="QUANTITY" UniqueName="QUANTITY">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="REQUESTED BY" DataField="REQUESTORNAME" UniqueName="REQUESTORNAME">
-                                                                                        <HeaderStyle Width="130px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="ENTERED BY" DataField="ENTEREDBY" UniqueName="ENTEREDBY">
-                                                                                        <HeaderStyle Width="130px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="REMARKS" DataField="REQUESTDESKREMARKS" UniqueName="REMARKS">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="PORTER REMARKS" DataField="PORTERREMARKS" UniqueName="PORTERREMARKS">
-                                                                                        <HeaderStyle Width="160px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    
-                                                                                    <telerik:GridBoundColumn HeaderText="KPI met" DataField="KPIMET" UniqueName="KPIMET">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText=" KPI RESPONSE<br/> met" DataField="KPIRESPONSEMET" UniqueName="KPIRESPONSEMET">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText=" KPI COMPLETION <br/>met" DataField="KPICOMPLETIONMET" UniqueName="KPICOMPLETIONMET">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="PATIENT<br/> NAME" DataField="PATIENTNAME" UniqueName="PATIENTNAME">
-                                                                                        <HeaderStyle Width="130px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="CONTACT<br/>  NO." DataField="CONTACTNO" UniqueName="CONTACTNO">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="CANCEL <BR\> REASON" DataField="REMARKS" UniqueName="CANCELREMARKS">
-                                                                                        <HeaderStyle Width="200px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="CANCELLED<br/>  TIME" DataField="CANCELLEDAT" UniqueName="CANCELLEDAT">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="ACK.<br/> TIME STAMP" DataField="ACKPHOTOTIMESTAMP" UniqueName="ACKPHOTOTIMESTAMP">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="ACK.<br/> BY" DataField="ACKNAME" UniqueName="ACKNAME">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="ACK.<br/> CONTACT" DataField="ACKCONTACT" UniqueName="ACKCONTACT">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="ACK.<br/> LOCATION" DataField="ACKLOCATION" UniqueName="ACKLOCATION">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-
-                                                                                    <telerik:GridBoundColumn HeaderText="CANCELLED<br/>  BY" DataField="UPDATEDBY" UniqueName="UPDATEDBY">
-                                                                                        <HeaderStyle Width="100px" />
-                                                                                    </telerik:GridBoundColumn>
-                                                                                    <telerik:GridBoundColumn HeaderText="REMARKS" DataField="REQUESTDESKREMARKS" UniqueName="REQUESTDESKREMARKS"><HeaderStyle Width="100px" />
-</telerik:GridBoundColumn>
-
-                                                                                </Columns>
-                                                                            </MasterTableView>
-                                                                        </telerik:RadGrid>
-                                                                    </td>
-                                                                </tr>
-                                                            </table>
+                                                    <td class="ChartOption" id="TOption2" onclick="selectOption('TOption2','Time'); return false;" style="height: 28px; min-height: 28px; padding: 2px 10px;">
+                                                        <span>REQ - ASSIGN (AVG-TIME)</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="TOption3" onclick="selectOption('TOption3','Time'); return false;" style="height: 28px; min-height: 28px; padding: 2px 10px;">
+                                                        <span>ASSIGN - START (AVG-TIME)</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="TOption4" onclick="selectOption('TOption4','Time'); return false;" style="height: 28px; min-height: 28px; padding: 2px 10px;">
+                                                        <span>START - END (AVG-TIME)</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="TOption5" onclick="selectOption('TOption5','Time'); return false;" style="height: 28px; min-height: 28px; padding: 2px 10px;">
+                                                        <span>REQUEST - END (AVG-TIME)</span>
+                                                    </td>
+                                                    <td class="rpt-category-cell" style="height: 28px; padding: 0 6px; vertical-align: middle;">
+                                                        <div style="display: inline-flex; align-items: center; gap: 6px; height: 28px;">
+                                                            <span style="font-size: 11px; font-weight: 700; color: var(--muted);">CATEGORY</span>
+                                                            <select id="DrpCategory" class="form-control" onchange="GetReport();return false;" style="height: 28px; min-height: 28px; padding: 0 8px; font-size: 12px;">
+                                                            </select>
                                                         </div>
                                                     </td>
                                                 </tr>
                                             </table>
+                                            <table class="rpt-options" style="display: none;" id="tblPorterOptions">
+                                                <tr>
+                                                    <td class="ChartOption" id="POption1" onclick="selectOption('POption1','Porter'); return false;">
+                                                        <span>PEAK HOUR</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="POption2" onclick="selectOption('POption2','Porter'); return false;">
+                                                        <span>PERFORMANCE<br />
+                                                            (SLOT-WISE)</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="POption3" onclick="selectOption('POption3','Porter'); return false;">
+                                                        <span>CATEGORY-WISE</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="POption4" onclick="selectOption('POption4','Porter'); return false;">
+                                                        <span>PERFORMANCE<br />
+                                                            (CATEGORY-WISE)</span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <table class="rpt-options" style="display: none;" id="tblOROptions">
+                                                <tr>
+                                                    <td class="ChartOption" id="OROption1" onclick="selectOption('OROption1','OR'); return false;">
+                                                        <span>RESPONSE<br />
+                                                            OVERRUN</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="OROption2" onclick="selectOption('OROption2','OR'); return false;">
+                                                        <span>DURATION<br />
+                                                            OVERRUN</span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <table class="rpt-options" style="display: none;" id="tblEscalationOptions">
+                                                <tr>
+                                                    <td class="ChartOption" id="EOption1" onclick="selectOption('EOption1','Escalation'); return false;">
+                                                        <span>WEEKLY<br />
+                                                            TREND</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="EOption2" onclick="selectOption('EOption2','Escalation'); return false;">
+                                                        <span>BY<br />
+                                                            DEPARTMENT</span>
+                                                    </td>
+                                                    <td class="ChartOption" id="EOption3" onclick="selectOption('EOption3','Escalation'); return false;">
+                                                        <span>BY<br />
+                                                            TOP 7 TASKS</span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+
+                                        <div id="ChartDept" style="display: none;">
+                                            <div id="EscalationChart"></div>
+                                        </div>
+
+                                        <table id="tblEscalationData" class="dataTable" style="display: none; width: 100%;">
+                                            <thead>
+                                                <tr>
+                                                    <th>Department/Task</th>
+                                                    <th>Service Level %</th>
+                                                    <th>Escalated</th>
+                                                    <th>Not Escalated</th>
+                                                    <th>Total Requests</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tblEscalationBody">
+                                            </tbody>
+                                        </table>
+
+                                        <div class="rpt-chart-row">
+                                            <div id="tdGridPorter" style="display: none">
+                                                <div id="DivPorter" style="margin-top: 20px;">
+                                                    <telerik:RadGrid ID="GridPorter" runat="server" AllowSorting="false" AutoGenerateColumns="false"
+                                                        Style="height: 390px; width: 440px; background-color: #ffffff;" Skin="Metro">
+                                                        <HeaderStyle HorizontalAlign="Center" />
+                                                        <ItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
+                                                        <AlternatingItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
+                                                        <ClientSettings EnableRowHoverStyle="true">
+                                                            <Selecting AllowRowSelect="true" />
+                                                            <ClientEvents OnRowClick="RowSelecting" />
+                                                            <Scrolling AllowScroll="true" UseStaticHeaders="true" ScrollHeight="380"></Scrolling>
+                                                        </ClientSettings>
+                                                        <MasterTableView ClientDataKeyNames="ID,PORTERNAME,COUNT,EMPLOYEEID" NoMasterRecordsText="Please wait..">
+                                                            <Columns>
+                                                                <telerik:GridBoundColumn UniqueName="PORTERNAME" HeaderText="PORTER NAME" DataField="PORTERNAME">
+                                                                    <HeaderStyle HorizontalAlign="Center" Width="200px" Font-Bold="true" />
+                                                                </telerik:GridBoundColumn>
+                                                                <telerik:GridBoundColumn UniqueName="COUNT" HeaderText="REQUEST COUNT" DataField="COUNT">
+                                                                    <HeaderStyle HorizontalAlign="Center" Font-Bold="true" />
+                                                                </telerik:GridBoundColumn>
+                                                            </Columns>
+                                                        </MasterTableView>
+                                                    </telerik:RadGrid>
+                                                </div>
+                                            </div>
+                                            <div class="rpt-chart-cell">
+                                                <div id="ChartRenderAt"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="rpt-grid-wrap" id="tdDatewises" style="display: none">
+                                            <telerik:RadGrid ID="GridReports" runat="server" AllowPaging="true" AutoGenerateColumns="false" Width="100%"
+                                                Style="background-color: White;" Skin="Metro">
+                                                <HeaderStyle HorizontalAlign="Center" />
+                                                <PagerStyle AlwaysVisible="true" Position="Top"></PagerStyle>
+                                                <ItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
+                                                <AlternatingItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
+                                                <ClientSettings>
+                                                    <Scrolling AllowScroll="true" UseStaticHeaders="true" ScrollHeight="620px"></Scrolling>
+                                                    <ClientEvents OnCommand="GridEquans_Command" />
+                                                </ClientSettings>
+                                                <MasterTableView NoMasterRecordsText="NO REQUEST FOUND." TableLayout="Fixed" PageSize="10">
+                                                    <Columns>
+                                                        <telerik:GridBoundColumn HeaderText="STATUS" DataField="REQUESTSTATUS" UniqueName="REQUESTSTATUS">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REF NO." DataField="REQUESTID" UniqueName="REQUESTID">
+                                                            <HeaderStyle Width="150px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="TASK TYPE" DataField="CATEGORYNAME" UniqueName="CATEGORYNAME">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="LOCATION FROM" DataField="FROM" UniqueName="FROM">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="LOCATION TO" DataField="TO" UniqueName="TO">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="PORTER" DataField="PORTERNAME" UniqueName="PORTERNAME">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ASSISTANT" DataField="ASSISTANT" UniqueName="ASSISTANT">
+                                                            <HeaderStyle Width="150px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="BOOKED TIME" DataField="BOOKEDAT" UniqueName="BOOKEDAT">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CREATED TIME" DataField="REQUESTTIME" UniqueName="REQUESTTIME">
+                                                            <HeaderStyle Width="150px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="RESPONDED TIME" DataField="ASSIGNEDTIME" UniqueName="ASSIGNEDTIME">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="STARTED TIME" DataField="STARTTIME" UniqueName="STARTTIME">
+                                                            <HeaderStyle Width="150px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="COMPLETED TIME" DataField="ENDTIME" UniqueName="ENDTIME">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="Hold Reason(s)" DataField="HoldReasons" UniqueName="HoldReasons">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CANCEL REMARK" DataField="CANCELREMARK" UniqueName="CANCELREMARK">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                    </Columns>
+                                                </MasterTableView>
+                                            </telerik:RadGrid>
+                                        </div>
+
+                                        <div class="rpt-grid-wrap" id="tdDatewise" style="display: none">
+                                            <telerik:RadGrid ID="GridReport" runat="server" AllowPaging="true" AutoGenerateColumns="false" Width="100%"
+                                                Style="background-color: White;" Skin="Metro">
+                                                <HeaderStyle HorizontalAlign="Center" />
+                                                <PagerStyle AlwaysVisible="true" Position="Top"></PagerStyle>
+                                                <ItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
+                                                <AlternatingItemStyle CssClass="ReportFont" HorizontalAlign="Center" />
+                                                <ClientSettings>
+                                                    <Scrolling AllowScroll="true" UseStaticHeaders="true" ScrollHeight="620px"></Scrolling>
+                                                    <ClientEvents OnRowDataBound="GridDateWise_RowDataBound" OnCommand="GridDateWise_Command" />
+                                                </ClientSettings>
+                                                <MasterTableView ClientDataKeyNames="ROW_NO,REQUESTNO,REQUESTID,REQUESTSTATUSID,REQUESTLOCATIONID,DESTINATIONLOCATIONID,CATEGORYID,USERID,PORTERID,SUBPORTERID,CATEGORYNAME,FROM,TO,REQUESTDATE,REQUESTTIME,ASSIGNEDTIME,STARTTIME,ENDTIME,TAT,TTAT,MULTITASKFLAG,PRIORITY,PORTERREMARKS,REQUESTSTATUS,REQUESTORNAME,PORTERNAME,ISMULTIPORTER,REMARKS,ISADHOC,PATIENTID,REQUESTDESKREMARKS,PATIENTNAME,CANCELLEDAT,COMPLETEDREMARKS,ISRETURNREQUIRED,RETURNREQUESTOF,TATEXCEEDED,VIC,CONTACTNO,MULTITASKINDEX,QUANTITY,USER,LOGS,BOOKEDAT,ENTEREDBY,ACKSIGN,ACKPHOTO,ACKPHOTOTIMESTAMP,SERVICEID,KITCHEN,ACKNAME,ACKCONTACT,ACKLOCATION,CLEANINGZONENAME,CLEANINGNOTES,STARTDATE,ENDDATE,AUTHORISER,ACKPHOTO2,ACKPHOTOTIMESTAMP2,ACKLOCSTAMP2,ACKPHOTO3,ACKPHOTOTIMESTAMP3,ACKLOCSTAMP3,CLEAN_FEEDBACKMAIL,CLEAN_DAILYMAIL,BC_REQID"
+                                                    NoMasterRecordsText="NO REQUEST FOUND." TableLayout="Fixed" PageSize="10">
+                                                    <Columns>
+                                                        <telerik:GridBoundColumn HeaderText="DATE" DataField="REQUESTDATE" UniqueName="REQUESTDATE">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REQ #" DataField="REQUESTNO" UniqueName="REQUESTNO">
+                                                            <HeaderStyle Width="60px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridTemplateColumn UniqueName="COMPLETEREMARKS" HeaderText="NOTES">
+                                                            <HeaderStyle Width="130px" />
+                                                            <ClientItemTemplate>
+                                                            </ClientItemTemplate>
+                                                        </telerik:GridTemplateColumn>
+                                                        <telerik:GridTemplateColumn UniqueName="LOGS" HeaderText="LOGS">
+                                                            <HeaderStyle Width="130px" />
+                                                            <ClientItemTemplate>
+                                                            </ClientItemTemplate>
+                                                        </telerik:GridTemplateColumn>
+                                                        <telerik:GridTemplateColumn HeaderText="ACK.<BR/> SIGN" UniqueName="ACKSIGN">
+                                                            <HeaderStyle Width="100px" />
+                                                            <ClientItemTemplate>
+                                                            </ClientItemTemplate>
+                                                        </telerik:GridTemplateColumn>
+                                                        <telerik:GridTemplateColumn HeaderText="ACK.<BR/>PHOTO" UniqueName="ACKPHOTO">
+                                                            <HeaderStyle Width="100px" />
+                                                            <ClientItemTemplate>
+                                                            </ClientItemTemplate>
+                                                        </telerik:GridTemplateColumn>
+                                                        <telerik:GridBoundColumn HeaderText="BOOKED ON" DataField="BOOKEDAT" UniqueName="BOOKEDAT">
+                                                            <HeaderStyle Width="80px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REQ <br/> TIME" DataField="REQUESTTIME" UniqueName="REQUESTTIME">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REQUEST STATUS" DataField="REQUESTSTATUS" UniqueName="REQUESTSTATUS">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="PORTER(S)" DataField="PORTERNAME" UniqueName="PORTERNAME">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ASSIGNED <br/> TIME" DataField="ASSIGNEDTIME" UniqueName="ASSIGNEDTIME">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="RE-ASSIGNED <br/> TIME" DataField="ASSIGNEDTIME1" UniqueName="ASSIGNEDTIME1">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ASSIGNED <br/> LOCATION" DataField="ASSIGNEDLOCATION" UniqueName="ASSIGNEDLOCATION" Display="false">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ASSIGN. LOC <br/> TIMESTAMP" DataField="ASSIGNEDLOCATIONTIMESTAMP" UniqueName="ASSIGNEDLOCATIONTIMESTAMP" Display="false">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="START <br/> TIME" DataField="STARTTIME" UniqueName="STARTTIME">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="RE-STARTED <br/> TIME" DataField="STARTTIME1" UniqueName="STARTTIME1">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="STARTED <br/> AT" DataField="STARTLOCATION" UniqueName="STARTLOCATION" Display="false">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="STARTED. LOC <br/> TIMESTAMP" DataField="STARTLOCATIONTIMESTAMP" UniqueName="STARTLOCATIONTIMESTAMP" Display="false">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="END <br/> TIME" DataField="ENDTIME" UniqueName="ENDTIME">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="COMPLETED <br/> AT" DataField="ENDLOCATION" UniqueName="ENDLOCATION" Display="false">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="COMPLETED. LOC <br/> TIMESTAMP" DataField="ENDLOCATIONTIMESTAMP" UniqueName="ENDLOCATIONTIMESTAMP" Display="false">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="RESPONSE TIME<br/>(Request to Start)" DataField="RSTIME" UniqueName="RSTIME">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="TAT(Start to End)<br/>  (MIN)" DataField="TAT" UniqueName="TAT">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="TAT(Request to End)<br/>  (MIN)" DataField="TTAT" UniqueName="TTAT">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="FROM" DataField="FROM" UniqueName="FROM">
+                                                            <HeaderStyle Width="200px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="TO" DataField="TO" UniqueName="TO">
+                                                            <HeaderStyle Width="200px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="TASK TYPE" DataField="CATEGORYNAME" UniqueName="CATEGORYNAME">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CONVERSATION ID" DataField="ConversationId" UniqueName="ConversationId">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="RATING" DataField="Rating" UniqueName="Rating">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="FEEDBACK" DataField="Feedback" UniqueName="Feedback">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CHARGE GROUP" DataField="CHARGEGROUP" UniqueName="CHARGEGROUP">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="KPI REFERENCE" DataField="KPI_Reference" UniqueName="KPI_Reference">
+                                                            <HeaderStyle Width="120px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="QUANTITY" DataField="QUANTITY" UniqueName="QUANTITY">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REQUESTED BY" DataField="REQUESTORNAME" UniqueName="REQUESTORNAME">
+                                                            <HeaderStyle Width="130px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ENTERED BY" DataField="ENTEREDBY" UniqueName="ENTEREDBY">
+                                                            <HeaderStyle Width="130px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REMARKS" DataField="REQUESTDESKREMARKS" UniqueName="REMARKS">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="PORTER REMARKS" DataField="PORTERREMARKS" UniqueName="PORTERREMARKS">
+                                                            <HeaderStyle Width="160px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="KPI met" DataField="KPIMET" UniqueName="KPIMET">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText=" KPI RESPONSE<br/> met" DataField="KPIRESPONSEMET" UniqueName="KPIRESPONSEMET">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText=" KPI COMPLETION <br/>met" DataField="KPICOMPLETIONMET" UniqueName="KPICOMPLETIONMET">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="PATIENT<br/> NAME" DataField="PATIENTNAME" UniqueName="PATIENTNAME">
+                                                            <HeaderStyle Width="130px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CONTACT<br/>  NO." DataField="CONTACTNO" UniqueName="CONTACTNO">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CANCEL <br/> REASON" DataField="REMARKS" UniqueName="CANCELREMARKS">
+                                                            <HeaderStyle Width="200px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CANCELLED<br/>  TIME" DataField="CANCELLEDAT" UniqueName="CANCELLEDAT">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ACK.<br/> TIME STAMP" DataField="ACKPHOTOTIMESTAMP" UniqueName="ACKPHOTOTIMESTAMP">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ACK.<br/> BY" DataField="ACKNAME" UniqueName="ACKNAME">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ACK.<br/> CONTACT" DataField="ACKCONTACT" UniqueName="ACKCONTACT">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="ACK.<br/> LOCATION" DataField="ACKLOCATION" UniqueName="ACKLOCATION">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="CANCELLED<br/>  BY" DataField="UPDATEDBY" UniqueName="UPDATEDBY">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                        <telerik:GridBoundColumn HeaderText="REMARKS" DataField="REQUESTDESKREMARKS" UniqueName="REQUESTDESKREMARKS">
+                                                            <HeaderStyle Width="100px" />
+                                                        </telerik:GridBoundColumn>
+                                                    </Columns>
+                                                </MasterTableView>
+                                            </telerik:RadGrid>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <!-- /Right Panel -->
 
                     <div class="loaderElement" style="display: none">
                         <div class="loader-spinner"></div>
@@ -2371,7 +2739,6 @@
                 </div>
             </div>
         </div>
-
 
         <div class="modal fade" id="ModalChangepwd" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-fullscreen-md-down">
@@ -2432,10 +2799,6 @@
                                                     <td valign="middle" align="center"></td>
                                                     <td align="right">
                                                         <div class="section-head-right d-flex align-items-center">
-                                                            <!-- <div class="date">
-                                        <img src="../images/spiral-calendar.png" alt="Date"> 03-Mar-2023
-                                    </div> -->
-
                                                         </div>
                                                         <div class="export-link" onclick="ValidatePassword()">
                                                             <a href="#" class="btn btn-secondary">
@@ -2443,9 +2806,6 @@
                                                                 Change
                                                             </a>
                                                         </div>
-                                                        <%--<asp:Button ID="BtnSave" runat="server" Text="CHANGE" Style="background-color: rgba(32, 72, 132, 1);
-                                                    border: none; padding: 5px 10px; color: white; font-weight: lighter !important;
-                                                    font-size: 14px; border-radius: 0px !important; font-family: monospace;" OnClientClick="ValidatePassword();return false;" />--%>
                                                     </td>
                                                 </tr>
                                             </table>
@@ -2455,7 +2815,7 @@
 
                             </div>
                             <div style="text-align: justify;">
-                                <span style="color: red; /* font-size: 15px; */">*</span><%-- The password must contain at least one digit and one lowercase English character and one uppercase English character and one special character from the specified set [!@#$%^&amp;*()\-+.]--%>
+                                <span style="color: red;">*</span>
 
                                 <div id="message">
                                     <h6>Password must contain the following:</h6>
@@ -2474,7 +2834,6 @@
             </div>
         </div>
 
-
         <div class="modal fade addTask" id="addTask" data-backdrop="static" tabindex="-1" aria-labelledby="addTaskLabel" aria-hidden="true">
             <div class="modal-dialog modal-xx2">
                 <div class="modal-content">
@@ -2490,38 +2849,19 @@
                     </div>
                     <div class="modal-body">
                         <div class="d-flex justify-content-between">
-                            <div class="form-wrap me-4" style="display:none">
-                                <div class=" align-items-center justify-content-between mb-5">
-                                    <%--d-flex--%>
+                            <div class="form-wrap me-4" style="display: none">
+                                <div class="align-items-center justify-content-between mb-5">
                                     <div class="addtask-header row">
                                         <div class="col-md-6">
                                             <h5><span id="TaskHeader"></span></h5>
                                         </div>
                                         <div class="col-md-6 text-with-btn">
-                                            <h5><span id="ReqUserLogin" <%-- style="margin-left: 20px; font-size: 19px;"--%>></span></h5>
+                                            <h5><span id="ReqUserLogin"></span></h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                                                 <img src="../images/close-white.svg">
                                             </button>
                                         </div>
                                     </div>
-
-                                    <%--<div style="font-family: monospace;" class="row">
-                                        <div class="col-md-4">
-                                            <h5><span id="TaskHeader"></span></h5>
-                                        </div>
-                                        <div class="col-md-6" style="text-align: right;">
-                                            <h5><span id="ReqUserLogin" style="margin-left: 20px; font-size: 19px;"></span></h5>
-                                        </div>
-                                        <div class="col-md-2" style="text-align: center;">
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                                <img src="../images/close-white.svg">
-                                            </button>
-                                        </div>
-                                    </div>--%>
-                                    <%--<h5 style="font-family: monospace; width: 700px;"><span id="TaskHeader"></span><span id="ReqUserLogin" style="margin-left: 200px; font-size: 19px;"></span></h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                        <img src="../images/close-white.svg">
-                                    </button>--%>
                                 </div>
 
                                 <div class="navigation-tabs-wrapper-modal mb-0 p-0">
@@ -2549,12 +2889,7 @@
                                             <img src="../images/security-icon.svg" />
                                             <span>Security</span>
                                         </div>
-                                        <%--<div class="services-btn-icon-modal" data-color="rgb(255, 87, 51)">
-             <span>Show All</span>
-         </div>--%>
                                     </div>
-
-
                                 </div>
                                 <form id="formRequest">
                                     <div class="row">
@@ -2563,7 +2898,6 @@
                                                 <h5 style="font-family: monospace; width: 700px; font-size: 20px;"><span id="spanRequestDate"></span></h5>
                                             </div>
                                         </div>
-
 
                                         <div class="col-md-6" id="containerFrom">
                                             <div class="mb-3">
@@ -2601,14 +2935,13 @@
                                             </div>
                                         </div>
 
-
                                         <div class="col-md-8" id="containerKPI" style="background-color: #84abf9; padding-bottom: 10px;">
-                                            <table style="height: 74px; /*position: absolute; */ background: white; width: 470px; margin-bottom: -15px;" cellpadding="8px">
-
+                                            <table style="height: 74px; background: white; width: 470px; margin-bottom: -15px;" cellpadding="8px">
                                                 <tr style="border: 3px solid white;">
                                                     <td style="text-align: center; width: 130px; background-color: #7eafff;" id="tdKPIResponse">
                                                         <label style="font-size: 14px;">
                                                             KPI
+                                                           
                                                             <br />
                                                             Response</label></td>
                                                     <td style="text-align: center; width: 105px;">
@@ -2617,14 +2950,13 @@
                                                     <td style="text-align: center; width: 130px; background-color: #7eafff;" id="tdKPICompletion">
                                                         <label style="font-size: 14px;">
                                                             KPI
+                                                           
                                                             <br />
                                                             Completion</label></td>
-
                                                     <td style="text-align: center; width: 105px;">
                                                         <label id="lblKPITE" style="font-size: 13px;">- </label>
                                                     </td>
                                                 </tr>
-
                                             </table>
                                         </div>
                                         <div class="col-md-4" style="background-color: #84abf9;" id="parentcontainerMP">
@@ -2644,8 +2976,6 @@
                                                                     </td>
                                                                 </tr>
                                                             </table>
-
-
                                                         </div>
                                                     </td>
                                                     <td onclick="setReturnCalls();" style="display: none">
@@ -2662,13 +2992,10 @@
                                                                     </td>
                                                                 </tr>
                                                             </table>
-
-
                                                         </div>
                                                     </td>
                                                 </tr>
                                             </table>
-
                                         </div>
 
                                         <div class="col-md-12 mt-4" id="containerPatient">
@@ -2679,10 +3006,7 @@
 
                                                     <div class="row">
                                                         <div class="col-md-6">
-                                                            <%-- <label>Name </label>
-                                                            <textarea name="txtPatientName" rows="2" class="form-control" placeholder="Name" id="txtPatientName"></textarea>--%>
                                                         </div>
-
                                                         <div class="col-md-3" style="display: none;">
                                                             <label>DOB </label>
                                                             <input type="date" id="txtPatientDOB" class="form-control" style="padding: 20px 12px;">
@@ -2690,7 +3014,6 @@
                                                         <div class="col-md-3" style="display: none;">
                                                             <label>Hospital No. </label>
                                                             <textarea name="txtPatientHNO" rows="2" class="form-control" placeholder="Hospital No." id="txtPatientHNO"></textarea>
-
                                                         </div>
                                                     </div>
                                                 </div>
@@ -2706,82 +3029,78 @@
 
                                 <div class="RequestIcons" style="padding: 20px">
 
-
-                                    <div class="col-md-12" id="containerRequestor" style="">
+                                    <div class="col-md-12" id="containerRequestor">
                                         <div class="mb-3">
-                                             <div class="modal-body" id="taskDetailsContent">
-              </div>
-                        <p><strong>Request Id:</strong> <span id="spanEReqId"></span></p>
-                           <p><strong>Request Date:</strong> <span id="spanRequestdate"></span></p>
-                         <p><strong>Category Name:</strong> <span id="CATEGORYNAME"></span></p>
-                        <p><strong>Remarks:</strong> <span id="RequestDeskRemarks"></span></p>
-                        <p><strong>From:</strong> <span id="FROM"></span></p>
-                        <p><strong>To:</strong> <span id="TO"></span></p>
-                        <p><strong>Requestor:</strong> <span id="REQUESTORNAME"></span></p>
-<%--                        <p><strong>Equipment Name:</strong> <span id="EquipmentName"></span></p>--%>
-                        <p><strong>Porter Description:</strong> <span id="IsMultiPorterDescription"></span></p>
-                        <p><strong>Porter:</strong> <span id="PORTERNAME"></span></p>
-                        <p><strong>Status:</strong> <span id="REQUESTSTATUS"></span></p>
-                        <p><strong>Time Difference:</strong> <span id="TimeDifference"></span></p>
+                                            <div class="modal-body" id="taskDetailsContent">
+                                            </div>
+                                            <p><strong>Request Id:</strong> <span id="spanEReqId"></span></p>
+                                            <p><strong>Request Date:</strong> <span id="spanRequestdate"></span></p>
+                                            <p><strong>Category Name:</strong> <span id="CATEGORYNAME"></span></p>
+                                            <p><strong>Remarks:</strong> <span id="RequestDeskRemarks"></span></p>
+                                            <p><strong>From:</strong> <span id="FROM"></span></p>
+                                            <p><strong>To:</strong> <span id="TO"></span></p>
+                                            <p><strong>Requestor:</strong> <span id="REQUESTORNAME"></span></p>
+                                            <p><strong>Porter Description:</strong> <span id="IsMultiPorterDescription"></span></p>
+                                            <p><strong>Porter:</strong> <span id="PORTERNAME"></span></p>
+                                            <p><strong>Status:</strong> <span id="REQUESTSTATUS"></span></p>
+                                            <p><strong>Time Difference:</strong> <span id="TimeDifference"></span></p>
 
                                             <label></label>
-											<div> </div>
-                                            <textarea maxlength="50" style="display:none" name="txtRequestorName" rows="2" class="form-control" placeholder="Requestor Name" id="txtRequestorName"></textarea>
+                                            <div></div>
+                                            <textarea maxlength="50" style="display: none" name="txtRequestorName" rows="2" class="form-control" placeholder="Requestor Name" id="txtRequestorName"></textarea>
                                         </div>
                                     </div>
-                                    <div style="display:none">
-                                     <div class="col-md-12" id="containerContact">
-                                        <div class="mb-3">
-                                            <label>Request date. <span style="font-size: 11px"></span></label>
-											<div><span id="spanERequestDate"></span></div>
-                                            <textarea maxlength="50"  style="display:none" name="txtContactNumber" rows="2" class="form-control" placeholder="Contact No." id="txtContactNumber"></textarea>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12">
-                                        <div class="mb-3">
-                                            <label>From</label>
-											<div><span id="spanEFrom"></span></div>
-                                            <div id="divSelRemarks">
-                                                <select name="search_Remarks"  style="display:none" id="search_Remarks" tabindex="10" multiple="multiple" class="form-control search_test" style="margin-bottom: 10px; background-color: white !important;"></select>
-                                            </div>
-                                            <textarea maxlength="100" style="display:none" name="task-description" rows="4" class="form-control" placeholder="Remarks" id="txtRemarks" style="display: inline-block;"></textarea>
-                                        </div>
-                                    </div>
-									
-									 <div class="col-md-12">
-                                        <div class="mb-3">
-                                            <label>To</label>
-											<div><span id="spanETo"></span></div>
-                                            
-                                               </div>
-                                    </div>
-									<div class="col-md-12">
-                                        <div class="mb-3">
-                                            <label>Task Type</label>
-											<div><span id="spanECat"></span></div>
-                                            
-                                               </div>
-                                    </div>
-									
-                                    <div id="divEditRemarks" class="col-md-12">
-
-                                        <div class="col-md-12" id="divPorterRemarks">
+                                    <div style="display: none">
+                                        <div class="col-md-12" id="containerContact">
                                             <div class="mb-3">
-                                                <label>Remarks</label>
-												<div><span id="spanERema"></span></div>
-                                                <textarea maxlength="100" style="display:none" name="task-description" rows="4" class="form-control" placeholder="Porter Remarks" id="txtPorterRemarks" style="display: inline-block;"></textarea>
+                                                <label>Request date. <span style="font-size: 11px"></span></label>
+                                                <div><span id="spanERequestDate"></span></div>
+                                                <textarea maxlength="50" style="display: none" name="txtContactNumber" rows="2" class="form-control" placeholder="Contact No." id="txtContactNumber"></textarea>
                                             </div>
                                         </div>
-                                        <br />
-                                        <div class="col-md-12" id="divCancelRemarks" style="display:none">
-                                            <label>Cancel Remarks</label>
-                                            <div id="divSelCRemarks">
-                                                <select name="selectFloor" id="search_CancelRemarks" tabindex="12" multiple="multiple" class="form-control search_test" style="margin-bottom: 10px; background-color: white !important;"></select>
+
+                                        <div class="col-md-12">
+                                            <div class="mb-3">
+                                                <label>From</label>
+                                                <div><span id="spanEFrom"></span></div>
+                                                <div id="divSelRemarks">
+                                                    <select name="search_Remarks" style="display: none; margin-bottom: 10px; background-color: white !important;" id="search_Remarks" tabindex="10" multiple="multiple" class="form-control search_test"></select>
+                                                </div>
+                                                <textarea maxlength="100" style="display: none" name="task-description" rows="4" class="form-control" placeholder="Remarks" id="txtRemarks"></textarea>
                                             </div>
-                                            <textarea maxlength="100" name="task-description" rows="3" class="form-control" placeholder="Cancel Remarks" id="txtCanceRemarks" style="display: inline-block;"></textarea>
                                         </div>
-                                    </div>
+
+                                        <div class="col-md-12">
+                                            <div class="mb-3">
+                                                <label>To</label>
+                                                <div><span id="spanETo"></span></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="mb-3">
+                                                <label>Task Type</label>
+                                                <div><span id="spanECat"></span></div>
+                                            </div>
+                                        </div>
+
+                                        <div id="divEditRemarks" class="col-md-12">
+
+                                            <div class="col-md-12" id="divPorterRemarks">
+                                                <div class="mb-3">
+                                                    <label>Remarks</label>
+                                                    <div><span id="spanERema"></span></div>
+                                                    <textarea maxlength="100" style="display: none" name="task-description" rows="4" class="form-control" placeholder="Porter Remarks" id="txtPorterRemarks"></textarea>
+                                                </div>
+                                            </div>
+                                            <br />
+                                            <div class="col-md-12" id="divCancelRemarks" style="display: none">
+                                                <label>Cancel Remarks</label>
+                                                <div id="divSelCRemarks">
+                                                    <select name="selectFloor" id="search_CancelRemarks" tabindex="12" multiple="multiple" class="form-control search_test" style="margin-bottom: 10px; background-color: white !important;"></select>
+                                                </div>
+                                                <textarea maxlength="100" name="task-description" rows="3" class="form-control" placeholder="Cancel Remarks" id="txtCanceRemarks" style="display: inline-block;"></textarea>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -2789,7 +3108,7 @@
                                     <div class="mb-3 row">
 
                                         <div class="col-sm-3" id="divIconAckPhoto" style="text-align: center; padding: 15px 10px;"></div>
-                                        <div class="col-sm-2" id="divIconAckSign" style="text-align: center; padding: 15px 10px;">></div>
+                                        <div class="col-sm-2" id="divIconAckSign" style="text-align: center; padding: 15px 10px;"></div>
                                         <div class="col-sm-3" id="divIconLog" style="text-align: center; padding: 15px 10px;"></div>
                                         <div class="col-sm-4">
                                             <button type="button" class="btn btn-outline w-100"
@@ -2805,22 +3124,25 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="modal fade" id="ModalImage" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md" style="min-width: 1050px;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <img id="imgAckHead" src="../images/Photo.png" alt="Logs" style="width: 35px;" />&nbsp;
+                           
                             <span style="font-size: 16px;"><span id="spanReqID"></span><span id="spanAckHead"></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            <span style="font-size: 16px; visibility: hidden;cursor:pointer" id="imgAckHolder1">1.
-                                <img id="imgAck1" src="../images/Photo.png" alt="Logs" style="width: 35px;" />&nbsp; </span>
-                                <span style="font-size: 16px; visibility: hidden;cursor:pointer" id="imgAckHolder2">2.
+                           
+                                <span style="font-size: 16px; visibility: hidden; cursor: pointer" id="imgAckHolder1">1.
+                               
+                                    <img id="imgAck1" src="../images/Photo.png" alt="Logs" style="width: 35px;" />&nbsp; </span>
+                                <span style="font-size: 16px; visibility: hidden; cursor: pointer" id="imgAckHolder2">2.
+                                   
                                     <img id="imgAck2" src="../images/Photo.png" alt="Logs" style="width: 35px;" />&nbsp;</span>
-                                <span style="font-size: 16px; visibility: hidden;cursor:pointer" id="imgAckHolder3">3.
+                                <span style="font-size: 16px; visibility: hidden; cursor: pointer" id="imgAckHolder3">3.
+                                   
                                     <img id="imgAck3" src="../images/Photo.png" alt="Logs" style="width: 35px;" />&nbsp;</span></span>
-
-
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="width: 20px; height: 20px;">
                             <img src="../images/close-white.svg">
@@ -2848,7 +3170,6 @@
                                                     <p id="ACK_CONTACT"></p>
                                                 </div>
                                             </div>
-
                                         </div>
                                     </div>
                                 </div>
@@ -2865,6 +3186,7 @@
                     <div class="modal-header">
                         <h5 class="modal-title">
                             <img src="../images/Logr.png" alt="Logs" style="width: 35px;" />&nbsp;
+                           
                             <span id="spanLogReq" style="font-size: 18px;"></span>
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="width: 20px; height: 20px;">
@@ -2874,7 +3196,6 @@
                     <div class="modal-body" style="height: 650px;">
                         <form>
                             <div class="row">
-
                                 <div class="col-md-12">
                                     <div id="divReqLogs" class="completeRemarks" style="display: none; max-height: 600px; overflow-y: auto; padding: 5px;">
                                     </div>
@@ -2885,6 +3206,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modalReqAlert" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
@@ -2911,6 +3233,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modalAlert" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
@@ -2937,6 +3260,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="modalSuccess" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
@@ -2960,6 +3284,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="ModalDoneAddRemarks" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
@@ -2977,7 +3302,7 @@
                                         <img src="../images/icon-success.gif" alt="Icon Success">
                                     </div>
                                     <div class="mb-3 text-center">
-                                        <span style="font-size: 11pt;">Notes subimtted Successfully </span>
+                                        <span style="font-size: 11pt;">Notes submitted Successfully </span>
                                     </div>
                                 </div>
                             </div>
@@ -2987,12 +3312,12 @@
             </div>
         </div>
 
-        <!-- Success Modal -->
         <div class="modal fade" id="ModalCompleteNotes" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Notes
+                           
                             <img src="../images/memo.png" alt="Notes" />
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
@@ -3001,13 +3326,10 @@
                     </div>
                     <div class="modal-body" style="height: 630px;">
                         <form>
-
                             <div class="row">
-
                                 <div id="divCompleteselect" class="col-md-12">
                                     <select name="selectFloor" id="search_CompleteRemarks" tabindex="11" multiple="multiple" class="form-control search_test" onchange="OnChangeRemarks(this,'txtCompleteRemarks');return false;" style="margin-bottom: 10px; background-color: white !important;"></select>
                                 </div>
-
                             </div>
                             <div class="row">
                                 <div class="col-md-8">
@@ -3023,13 +3345,13 @@
                                             <label style="font-weight: 600; color: white; margin-bottom: 6px; background-color: #0a57c7; padding: 5px; margin-left: -10px; text-decoration: underline;"
                                                 onclick="setCheckbyID('chkMitigationCom');">
                                                 Mitigation
+                                           
                                             </label>
                                         </div>
                                         <div class="col-md-8" align="right">
                                             <div class="col-sm-6">
                                                 <button type="button" class="btn btn-secondary " onclick="submitNotes();" style="padding: 7px 13px;">
-                                                    <img
-                                                        src="../images/envelope.png">
+                                                    <img src="../images/envelope.png">
                                                     Submit</button>
                                             </div>
                                         </div>
@@ -3046,7 +3368,7 @@
             </div>
         </div>
 
-        <div id="ModalLoading" class="modal fade" role="dialog" style="display: none; padding-right: 17px; background-color: whiteb3;">
+        <div id="ModalLoading" class="modal fade" role="dialog" style="display: none; padding-right: 17px; background-color: rgba(255,255,255,.7);">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-dialogLoc" align="center">
                     <table style="margin-top: 100px;">
@@ -3061,10 +3383,144 @@
             </div>
         </div>
 
-        <!-- JS CSS -->
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script src="../js/jquery.sumoselect.min.js"></script>
         <script src="../js/style.js"></script>
+        <script type="text/javascript">
+            function handleTraczoLogout(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                closeUserProfileDropdown();
+                try {
+                    sessionStorage.clear();
+                } catch (err) { }
+                window.location = "../Login.aspx";
+            }
+
+            function toggleUserProfileDropdown(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var dd = document.getElementById('userProfileDropdown');
+                var chip = document.getElementById('userChipTrigger');
+                if (!dd) return;
+                var willOpen = !dd.classList.contains('is-open');
+                dd.classList.toggle('is-open', willOpen);
+                if (chip) chip.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            }
+
+            function closeUserProfileDropdown() {
+                var dd = document.getElementById('userProfileDropdown');
+                var chip = document.getElementById('userChipTrigger');
+                if (dd) dd.classList.remove('is-open');
+                if (chip) chip.setAttribute('aria-expanded', 'false');
+            }
+
+            function setHomeChildrenExpanded(expanded) {
+                var subList = document.getElementById('homeChildDashboardsList');
+                var arrow = document.getElementById('homeExpandArrow');
+                if (subList) {
+                    subList.classList.toggle('is-open', !!expanded);
+                }
+                if (arrow) {
+                    arrow.classList.toggle('is-rotated', !!expanded);
+                }
+            }
+
+            function handleHomeMenuClick(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var subList = document.getElementById('homeChildDashboardsList');
+                var isOpen = subList && subList.classList.contains('is-open');
+                setHomeChildrenExpanded(!isOpen);
+            }
+
+            function toggleMastersSection(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var list = document.getElementById('mastersMenuList');
+                var chev = document.getElementById('mastersChevron');
+                if (!list) return;
+                var willOpen = !list.classList.contains('is-open');
+                list.classList.toggle('is-open', willOpen);
+                if (chev) chev.classList.toggle('is-rotated', willOpen);
+            }
+
+            function goHomeTab(tabId) {
+                try { sessionStorage.setItem('TraczoTargetTab', tabId); } catch (err) { }
+                window.location = "../Index/Index.aspx";
+            }
+
+
+            function initViewMore() {
+                var timer = null;
+
+                function processCells() {
+                    $('#tdDatewise:visible, #tdDatewises:visible').find('tr.rgRow td, tr.rgAltRow td').each(function () {
+                        var td = $(this);
+                        if (td.data('vm')) return;
+                        if (td.children().not('br').length) { td.data('vm', 1); return; }
+                        var html = $.trim(td.html());
+                        var text = $.trim(td.text());
+                        if (text.length < 24) { td.data('vm', 1); return; }
+                        td.data('vm', 1);
+                        td.empty();
+                        var box = $('<div class="vm-text"></div>').html(html).appendTo(td);
+                        var toggle = $('<a href="#" class="vm-toggle">View more</a>').appendTo(td);
+                        if (box[0].scrollHeight <= box[0].clientHeight + 1) toggle.hide();
+                    });
+                }
+
+                function schedule() {
+                    clearTimeout(timer);
+                    timer = setTimeout(processCells, 120);
+                }
+
+                $(document).on('click', '.vm-toggle', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var link = $(this);
+                    var open = link.prev('.vm-text').toggleClass('is-open').hasClass('is-open');
+                    link.text(open ? 'View less' : 'View more');
+                });
+
+                var host = document.getElementById('tblReports');
+                if (host && window.MutationObserver) {
+                    new MutationObserver(schedule).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+                }
+            }
+
+            $(function () {
+                initViewMore();
+                var userName = sessionStorage.getItem('NAME') || 'Admin';
+                $('#spndepNursname, #spanUserName').text(userName);
+                var initials = $.trim(userName).split(/\s+/).map(function (p) { return p.charAt(0).toUpperCase(); }).join('').substring(0, 2);
+                $('#leftFooterAvatar').text(initials || 'AD');
+
+                var roleId = parseInt(sessionStorage.getItem('ROLE'), 10), allowed = null;
+                if (roleId === 14) allowed = ['divTraczo', 'divPatientExp'];
+                else if (roleId === 15) allowed = ['divTraczo', 'divCommandCenter', 'divAIModules', 'divSLA', 'divPatientExp'];
+                if (allowed) {
+                    $('.home-child-link').each(function () {
+                        $(this).closest('li').toggle(allowed.indexOf($(this).attr('data-target-tab')) > -1);
+                    });
+                }
+
+                $(document).on('click', function (e) {
+                    if (!$(e.target).closest('#userProfileWrap').length) closeUserProfileDropdown();
+                });
+                $(document).on('keydown', function (e) {
+                    if (e.key === 'Escape') closeUserProfileDropdown();
+                });
+            });
+        </script>
     </form>
 </body>
 </html>

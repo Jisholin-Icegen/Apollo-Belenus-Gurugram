@@ -1,9 +1,23 @@
 ﻿var ETPorterID = '', ETTSec = '';
 
 var TrackState = {
-    data: [], lastKey: '', optKey: '', busy: false, again: false, timer: null,
-    pressing: false, pressTimer: null, busyTimer: null, confirmCb: null,
-    status: 'ALL', text: '', floor: '', zone: '', kitchen: '',
+    data: [],
+    lastKey: '',
+    optKey: '',
+    busy: false,
+    again: false,
+    timer: null,
+    pressing: false,
+    pressTimer: null,
+    busyTimer: null,
+    confirmCb: null,
+    inFlight: {},
+    initialized: false,
+    status: 'ALL',
+    text: '',
+    floor: '',
+    zone: '',
+    kitchen: '',
     msg: { name: '', tagId: '', porterId: '' }
 };
 
@@ -31,15 +45,30 @@ function enc(v) {
 }
 
 function truthy(v) {
-    return v === true || v === 1 || v === '1' || String(v).toLowerCase() === 'true';
+    if (v === true || v === 1) return true;
+    if (v === false || v === 0 || v == null) return false;
+    var s = String(v).trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'yes' || s === 'y';
 }
 
 function toArray(d) {
-    return $.isArray(d) ? d : [];
+    if ($.isArray(d)) return d;
+    if (d && typeof d === 'string') {
+        try {
+            var parsed = JSON.parse(d);
+            if ($.isArray(parsed)) return parsed;
+            if (parsed && typeof parsed === 'object') return [parsed];
+        } catch (e) { }
+    }
+    if (d && typeof d === 'object') return [d];
+    return [];
 }
 
 function isOk(d) {
-    return !!(d && d[0] && String(d[0].RESULT).toUpperCase() === 'TRUE');
+    var arr = toArray(d);
+    if (!arr.length || !arr[0]) return false;
+    var r = String(arr[0].RESULT == null ? '' : arr[0].RESULT).trim().toUpperCase();
+    return r === 'TRUE' || r === '1' || r === 'SUCCESS' || r === 'OK';
 }
 
 function porterKind(r) {
@@ -129,10 +158,9 @@ function callApi(query, onDone) {
         url: TrackUrl + query,
         type: 'POST',
         data: 'pData',
-        dataType: 'json',
         timeout: 20000
     }).done(function (d) {
-        onDone(isOk(d), d);
+        onDone(isOk(d), toArray(d));
     }).fail(function () {
         toast('Request failed. Please try again.', 'error');
     }).always(function () {
@@ -146,16 +174,15 @@ function refresh() {
     var g = getGrid();
     if (!g) { schedule(300); return; }
     TrackState.busy = true;
-    var svc = ServiceCode;
+    var svc = String(ServiceCode);
     $.ajax({
         async: true,
         url: TrackUrl + 'Process=PORTERWITHLOCAITON&NAME=&SERVICEID=' + enc(Encrypt(svc)),
         type: 'POST',
         data: 'pData',
-        dataType: 'json',
         timeout: 15000
     }).done(function (data) {
-        if (svc === ServiceCode) {
+        if (svc === String(ServiceCode)) {
             TrackState.data = toArray(data);
             setLive(true);
             render(false);
@@ -180,6 +207,8 @@ function schedule(ms) {
 
 function refreshNow() {
     clearTimeout(TrackState.timer);
+    TrackState.lastKey = '';
+    TrackState.pressing = false;
     refresh();
 }
 
@@ -212,9 +241,15 @@ function updateCounts() {
         c.ALL++;
         c[porterKind(r).toUpperCase()]++;
     });
-    $('.tz-chip').each(function () {
-        $(this).find('b').text(c[$(this).attr('data-status')] || 0);
-    });
+    var $sel = $('#fltStatus');
+    if ($sel.length) {
+        $sel.find('option[value="ALL"]').text('All Status (' + c.ALL + ')');
+        $sel.find('option[value="ACTIVE"]').text('Active (' + c.ACTIVE + ')');
+        $sel.find('option[value="IDLE"]').text('Idle (' + c.IDLE + ')');
+        $sel.find('option[value="BREAK"]').text('Break (' + c.BREAK + ')');
+        $sel.find('option[value="UNAVAILABLE"]').text('Unavailable (' + c.UNAVAILABLE + ')');
+        $sel.val(TrackState.status || 'ALL');
+    }
 }
 
 function uniqueValues(field) {
@@ -239,13 +274,14 @@ function syncOptions() {
     TrackState.optKey = key;
     fillSelect('fltFloor', 'All floors', f, TrackState.floor);
     fillSelect('fltZone', 'All zones', z, TrackState.zone);
-    fillSelect('fltKitchen', ServiceCode === '3' ? 'All cleaning zones' : 'All kitchens', k, TrackState.kitchen);
+    fillSelect('fltKitchen', String(ServiceCode) === '3' ? 'All cleaning zones' : 'All kitchens', k, TrackState.kitchen);
     TrackState.floor = $('#fltFloor').val() || '';
     TrackState.zone = $('#fltZone').val() || '';
     TrackState.kitchen = $('#fltKitchen').val() || '';
 }
 
 function syncServiceLabels(ServiceID) {
+    ServiceID = String(ServiceID);
     $('#fltKitchen').toggle(ServiceID === '2' || ServiceID === '3');
 }
 
@@ -257,9 +293,9 @@ function render(force) {
     var rows = applyFilters(TrackState.data);
     $('#tzShown').text(rows.length);
     $('#tzTotal').text(TrackState.data.length);
-    var key = ServiceCode + '|' + JSON.stringify(rows);
+    var key = String(ServiceCode) + '|' + JSON.stringify(rows);
     if (!force && key === TrackState.lastKey) return;
-    if (TrackState.pressing) return;
+    if (TrackState.pressing && !force) return;
     TrackState.lastKey = key;
     var mt = g.get_masterTableView();
     mt.set_dataSource(rows);
@@ -277,8 +313,7 @@ function resetFilters() {
     TrackState.lastKey = '';
     $('#TrackSearch').val('');
     $('#tzClear').hide();
-    $('.tz-chip').removeClass('is-active').attr('aria-pressed', 'false');
-    $('.tz-chip[data-status="ALL"]').addClass('is-active').attr('aria-pressed', 'true');
+    $('#fltStatus').val('ALL');
     $('#fltFloor,#fltZone,#fltKitchen').val('');
 }
 
@@ -320,11 +355,22 @@ function DataBound(sender, args) {
         var item = args.get_item();
         var k = function (n) { return item.getDataKeyValue(n); };
         var row = {
-            pid: k('PORTERID'), rid: k('REQUESTID'), tag: k('TAGID'), mac: k('MACID'),
-            name: k('NAME'), etime: k('ENDTIME') == null ? '-' : String(k('ENDTIME'))
+            pid: k('PORTERID'),
+            rid: k('REQUESTID'),
+            tag: k('TAGID'),
+            mac: k('MACID'),
+            name: k('NAME'),
+            etime: k('ENDTIME') == null ? '-' : String(k('ENDTIME'))
         };
-        var isBreak = truthy(k('ISBREAK')), isUnavail = truthy(k('ISUNAVAILABLE')), hold = truthy(k('ENDHOLD'));
-        var kind = porterKind({ STATUS: k('STATUS'), ISBREAK: k('ISBREAK'), ISUNAVAILABLE: k('ISUNAVAILABLE'), REQUESTID: k('REQUESTID') });
+        var isBreak = truthy(k('ISBREAK'));
+        var isUnavail = truthy(k('ISUNAVAILABLE'));
+        var hold = truthy(k('ENDHOLD'));
+        var kind = porterKind({
+            STATUS: k('STATUS'),
+            ISBREAK: k('ISBREAK'),
+            ISUNAVAILABLE: k('ISUNAVAILABLE'),
+            REQUESTID: k('REQUESTID')
+        });
 
         setCell(item, 'NAME', '<span class="tz-name' + (Number(k('SAMEZONE')) > 15 ? ' is-warn' : '') + '">' + esc(row.name) + '</span>');
 
@@ -349,7 +395,7 @@ function DataBound(sender, args) {
             setCell(item, 'BATTERYLEVEL', '<div class="tz-batt"><span class="tz-batt-bar"><i class="' + lvl + '" style="width:' + bt + '%"></i></span><em>' + bt + '%</em></div>');
         }
 
-        setCell(item, 'BREAK', switchBtn('break', isBreak, hold, isBreak ? 'End break' : 'Start break', row));
+        setCell(item, 'BREAK', switchBtn('break', isBreak, false, isBreak ? 'End break' : 'Start break', row));
         setCell(item, 'ISUNAVAILABLE', switchBtn('unavailable', isUnavail, false, isUnavail ? 'Mark available' : 'Mark not available', row));
 
         if (row.etime === 'ON-HOLD') {
@@ -372,12 +418,33 @@ function RowCreated(sender, args) { }
 
 function readRow($b) {
     return {
-        pid: $b.attr('data-pid'), rid: $b.attr('data-rid'), tag: $b.attr('data-tag'),
-        mac: $b.attr('data-mac'), name: $b.attr('data-name'), etime: $b.attr('data-etime')
+        pid: $b.attr('data-pid'),
+        rid: $b.attr('data-rid'),
+        tag: $b.attr('data-tag'),
+        mac: $b.attr('data-mac'),
+        name: $b.attr('data-name'),
+        etime: $b.attr('data-etime')
     };
 }
 
-function handleAction(act, r) {
+function optimisticToggle(act, pid) {
+    if (!pid) return;
+    $.each(TrackState.data, function (_, r) {
+        if (String(r.PORTERID) === String(pid)) {
+            if (act === 'break') {
+                r.ISBREAK = !truthy(r.ISBREAK);
+            } else if (act === 'unavailable') {
+                r.ISUNAVAILABLE = !truthy(r.ISUNAVAILABLE);
+            }
+        }
+    });
+    render(true);
+}
+
+function handleAction(act, r, $el) {
+    var lockKey = (act === 'break' || act === 'unavailable') ? (act + '_' + String(r.pid || '')) : '';
+    if (lockKey && TrackState.inFlight[lockKey]) return;
+
     switch (act) {
         case 'message':
             TrackState.msg = { name: r.name, tagId: r.tag, porterId: r.pid };
@@ -409,14 +476,30 @@ function handleAction(act, r) {
             });
             break;
         case 'break':
+            if (!r.pid) return;
+            TrackState.inFlight[lockKey] = true;
+            if ($el && $el.length) $el.prop('disabled', true);
             callApi('Process=BREAK&PORTERID=' + enc(r.pid), function (ok) {
-                if (!ok) toast('NO MORE BREAKS FOR THIS PORTER.', 'error');
+                delete TrackState.inFlight[lockKey];
+                if (!ok) {
+                    toast('NO MORE BREAKS FOR THIS PORTER.', 'error');
+                } else {
+                    optimisticToggle('break', r.pid);
+                }
                 refreshNow();
             });
             break;
         case 'unavailable':
+            if (!r.pid) return;
+            TrackState.inFlight[lockKey] = true;
+            if ($el && $el.length) $el.prop('disabled', true);
             callApi('Process=UNAVAILABLE&PORTERID=' + enc(r.pid), function (ok) {
-                if (!ok) toast('Status could not be changed', 'error');
+                delete TrackState.inFlight[lockKey];
+                if (!ok) {
+                    toast('Status could not be changed', 'error');
+                } else {
+                    optimisticToggle('unavailable', r.pid);
+                }
                 refreshNow();
             });
             break;
@@ -503,15 +586,14 @@ function fillPreset(data) {
 }
 
 function LoadPresetValues() {
-    var svc = ServiceCode;
+    var svc = String(ServiceCode);
     $.ajax({
         url: ServerBase + '/Master/Service/Service.aspx?Process=PRESET&ACTION=' + enc(Encrypt('PRESETMSGS')) + '&MSG=&GROUP=' + enc(Encrypt('MSG')) + '&ID=&SERVICEID=' + enc(Encrypt(svc)),
         type: 'POST',
         data: 'pData',
-        dataType: 'json',
         timeout: 15000,
         success: function (data) {
-            if (svc === ServiceCode) fillPreset(data);
+            if (svc === String(ServiceCode)) fillPreset(data);
         },
         error: function () { }
     });
@@ -529,7 +611,7 @@ function setRootServices(ele) {
 
 function bindToolbar() {
     var t = null;
-    $('#TrackSearch').on('input', function () {
+    $('#TrackSearch').off('input').on('input', function () {
         var v = this.value;
         clearTimeout(t);
         t = setTimeout(function () {
@@ -538,56 +620,54 @@ function bindToolbar() {
             render(true);
         }, 120);
     });
-    $('#tzClear').on('click', function () {
+    $('#tzClear').off('click').on('click', function () {
         $('#TrackSearch').val('').focus();
         TrackState.text = '';
         $(this).hide();
         render(true);
     });
-    $('.tz-chip').on('click', function () {
-        TrackState.status = $(this).attr('data-status');
-        $('.tz-chip').removeClass('is-active').attr('aria-pressed', 'false');
-        $(this).addClass('is-active').attr('aria-pressed', 'true');
+    $('#fltStatus').off('change').on('change', function () {
+        TrackState.status = $(this).val() || 'ALL';
         render(true);
     });
-    $('#fltFloor,#fltZone,#fltKitchen').on('change', function () {
+    $('#fltFloor,#fltZone,#fltKitchen').off('change').on('change', function () {
         TrackState.floor = $('#fltFloor').val() || '';
         TrackState.zone = $('#fltZone').val() || '';
         TrackState.kitchen = $('#fltKitchen').val() || '';
         render(true);
     });
-    $('#tzReset').on('click', function () {
+    $('#tzReset').off('click').on('click', function () {
         resetFilters();
         render(true);
     });
-    $('#TextMessage').on('input', function () {
+    $('#TextMessage').off('input').on('input', function () {
         $('#tzMsgCount').text(this.value.length);
     });
-    $('#cfmOk').on('click', function () {
+    $('#cfmOk').off('click').on('click', function () {
         var cb = TrackState.confirmCb;
         TrackState.confirmCb = null;
         HideModalPopUp('ModalConfirm');
         if (cb) cb();
     });
-    $(document).on('keydown', '#form1 input:not([type=submit]):not([type=button])', function (e) {
+    $(document).off('keydown.tzEnter').on('keydown.tzEnter', '#form1 input:not([type=submit]):not([type=button])', function (e) {
         if (e.which === 13) e.preventDefault();
     });
 }
 
 function bindGridActions() {
-    $(document).on('click', '.tz-grid [data-act]', function (e) {
+    $(document).off('click.tzAct').on('click.tzAct', '.tz-grid [data-act]', function (e) {
         e.preventDefault();
         e.stopPropagation();
         var $b = $(this);
         if ($b.prop('disabled')) return;
-        handleAction($b.attr('data-act'), readRow($b));
+        handleAction($b.attr('data-act'), readRow($b), $b);
     });
-    $(document).on('mousedown touchstart', '.tz-grid', function () {
+    $(document).off('mousedown.tzPress touchstart.tzPress').on('mousedown.tzPress touchstart.tzPress', '.tz-grid', function () {
         TrackState.pressing = true;
         clearTimeout(TrackState.pressTimer);
         TrackState.pressTimer = setTimeout(function () { TrackState.pressing = false; }, 1500);
     });
-    $(document).on('mouseup touchend touchcancel', function () {
+    $(document).off('mouseup.tzPress touchend.tzPress touchcancel.tzPress').on('mouseup.tzPress touchend.tzPress touchcancel.tzPress', function () {
         if (!TrackState.pressing) return;
         clearTimeout(TrackState.pressTimer);
         setTimeout(function () {
@@ -595,17 +675,22 @@ function bindGridActions() {
             render(false);
         }, 250);
     });
-    document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) refreshNow();
-    });
+    if (!TrackState.visBound) {
+        TrackState.visBound = true;
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) refreshNow();
+        });
+    }
 }
 
 function InitTrackPage() {
+    if (TrackState.initialized) return;
+    TrackState.initialized = true;
     bindToolbar();
     bindGridActions();
     if (typeof InitChangePassword === 'function') InitChangePassword();
 
-    $('.services-btn-icon').on('click', function () {
+    $('.services-btn-icon').off('click.tzSvc').on('click.tzSvc', function () {
         ServiceCode = $(this).attr('id').replace('divService', '');
         callFrom = 'Parent';
         setRootServices(this);

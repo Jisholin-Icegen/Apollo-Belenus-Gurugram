@@ -1,4 +1,5 @@
 ﻿var Tenantconfiguration = 1;
+var FoodDashboardConfig = 1;
 var dataSet = [];
 var allRoles = [];
 var allDepartments = [];
@@ -726,6 +727,10 @@ function renderPermissions() {
     var groups = getPermissionGroups();
     var groupOrder = Object.keys(groups);
     groupOrder.forEach(function (groupName) {
+        if (groupName === 'Food Dashboard' && Number(FoodDashboardConfig) === 0) {
+            return;
+        }
+
         var groupPerms = groups[groupName] || [];
         if (groupPerms.length > 0) {
             var groupHtml = '<div class="permission-group"><div class="permission-group-title">' + escapeHtml(groupName) + '</div><div class="permission-group-grid">';
@@ -759,6 +764,10 @@ function togglePermission(ele, permKey) {
 function getPermissionsTree() {
     var treeParts = [];
     permissionList.forEach(function (perm) {
+        if (perm.group === 'Food Dashboard' && Number(FoodDashboardConfig) === 0) {
+            return;
+        }
+
         if (currentPermissions[perm.key] === true) {
             treeParts.push(perm.id);
         }
@@ -849,6 +858,10 @@ function renderRolesTable(roles) {
 
         var permissions = [];
         permissionList.forEach(function (perm) {
+            if (perm.group === 'Food Dashboard' && Number(FoodDashboardConfig) === 0) {
+                return;
+            }
+
             if (role[perm.key] == 1 || role[perm.key] === true || role[perm.key] === '1') {
                 permissions.push(perm.label);
             }

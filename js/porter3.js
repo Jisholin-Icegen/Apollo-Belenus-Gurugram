@@ -1264,7 +1264,37 @@ function clearValidation(fieldId) {
     $('#' + fieldId).parent().find('.validation-message').remove();
 }
 
+/* ---- "Submitting" popup: built here, so Porter.aspx needs no change ---- */
+var userSubmitting = false, userSubmitSlowTimer = null;
+
+function showSubmitting() {
+    userSubmitting = true;
+    if (!$('#submittingOverlay').length) {
+        $('head').append('<style>@keyframes submitSpin { to { transform: rotate(360deg); } }</style>');
+        $('body').append(
+            '<div id="submittingOverlay" role="alert" style="position:fixed; inset:0; z-index:200000; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center;">' +
+            '<div style="background:#fff; border-radius:14px; padding:28px 40px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
+            '<div style="width:44px; height:44px; margin:0 auto 14px; border:4px solid #E3F1F5; border-top-color:#04475B; border-radius:50%; animation:submitSpin .8s linear infinite;"></div>' +
+            '<div id="submittingText" style="font-size:15px; font-weight:700; color:#102A36;"></div>' +
+            '</div></div>');
+    }
+    $('#submittingText').text('Submitting, please wait...');
+    $('#submittingOverlay').css('display', 'flex');
+    clearTimeout(userSubmitSlowTimer);
+    userSubmitSlowTimer = setTimeout(function () {
+        $('#submittingText').text('Still saving. Please keep this page open...');
+    }, 15000);
+}
+
+function hideSubmitting() {
+    userSubmitting = false;
+    clearTimeout(userSubmitSlowTimer);
+    $('#submittingOverlay').css('display', 'none');
+}
+
 function submitUser() {
+
+    if (userSubmitting) return false;   // ignore a second click while saving
 
     $('.form-control').css('border', '1px solid #ced4da');
     $('.SumoSelect .CaptionCont').css('border', '1px solid #ced4da');
@@ -1328,6 +1358,12 @@ function submitUser() {
     //    isValid = false;
     //}
 
+    if (!appId) {
+        $('#ddlAppId').closest('.SumoSelect').find('.CaptionCont').css('border', '1px solid red');
+        showValidationMessage('ddlAppId', 'App ID is required.');
+        isValid = false;
+    }
+
     if (Action == 'Add Operative') {
         if (!ktxtPwd) {
             $('#txtPwd').css('border', '1px solid red');
@@ -1364,6 +1400,9 @@ function submitUser() {
     }
 
     var PUserID = (Action == 'Add Operative') ? "new" : window.PUserID;
+
+    gender = gender || '';   // optional field: send blank, not the text "null"
+    showSubmitting();
 
 
     if (profilePictureFile) {
@@ -1403,7 +1442,17 @@ function submitUser() {
         );
     }
 }
-function AddUpdateuser(PUserID, UserName, MId, ktxtPwd, PShort, Pisact, department, categoryIds, floorIds, profilePicture, gender, appId, Action) {
+function AddUpdateuser() {
+    try {
+        sendUser.apply(this, arguments);
+    } catch (err) {
+        hideSubmitting();
+        console.error("Error saving operative:", err);
+        alert('Not saved: ' + err.message);
+    }
+}
+
+function sendUser(PUserID, UserName, MId, ktxtPwd, PShort, Pisact, department, categoryIds, floorIds, profilePicture, gender, appId, Action) {
 
 
     if (department) {
@@ -1513,7 +1562,8 @@ function AddUpdateuser(PUserID, UserName, MId, ktxtPwd, PShort, Pisact, departme
         data: 'pData',
         dataType: 'json',
         success: function (data) {
-            if (data[0].RESULT.split("_")[0] === 'TRUE') {
+            hideSubmitting();
+            if (data && data[0] && data[0].RESULT && data[0].RESULT.split("_")[0] === 'TRUE') {
                 $('#LBLRequestResult').html('Porter Details ' + ((Action == "UPDATE") ? 'Updated' : 'Added') + ' Successfully.. Porter Name. #' + UserName);
                 HideModalPopUp('addUser');
                 $('#LBLGenericSuccessResult').html('Porter Details ' + ((Action == "UPDATE") ? 'Updated' : 'Added') + ' Successfully!');
@@ -1527,8 +1577,13 @@ function AddUpdateuser(PUserID, UserName, MId, ktxtPwd, PShort, Pisact, departme
                 setTimeout("HideModalPopUp('modalAlert');", 3500);
             }
         },
-        error: function (data) {
-            $('#').html(data[0].RESULT);
+        error: function (xhr, status, error) {
+            hideSubmitting();
+            console.error("Error saving operative:", status, xhr.status, error);
+            var tooLong = (xhr.status === 404 || xhr.status === 414 || xhr.status === 400);
+            alert(tooLong
+                ? 'Not saved: the server rejected the request (' + xhr.status + '). If many categories are selected, the request may be longer than the server allows.'
+                : 'Could not confirm the save. Please check the list before submitting again.');
         }
     });
 }

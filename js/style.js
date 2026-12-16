@@ -773,12 +773,21 @@ var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 // })
 
 $(function () {
+    if (typeof window.jQuery === "undefined" || typeof document === "undefined") return;
+    var $ = window.jQuery;
+
+    var PAGE_URL_RE = /^(?:\.\.\/|\.\/|\/)/i;
+    var ASPX_URL_RE = /\.aspx(?:\?.*)?$/i;
+    var ICON_PATH_RE = /(?:^|\/)images?\//i;
+    var URL_SEG_RE = /^(?:https?:\/\/|\.\.\/|\.\/|\/|[a-z0-9_-]+\/|[a-z0-9_-]+\.aspx(?:\?.*)?$)/i;
+    var STYLE_JS_RE = /(?:^|\/)js\/style\.js(?:\?.*)?$/i;
+
     function detectAppRoot() {
         var scripts = document.getElementsByTagName("script");
         for (var i = scripts.length - 1; i >= 0; i--) {
             var src = scripts[i].getAttribute("src") || "";
-            if (/(?:^|\/)js\/style\.js(?:\?.*)?$/i.test(src)) {
-                var prefix = src.split("?")[0].replace(/(?:^|\/)js\/style\.js$/i, "");
+            if (STYLE_JS_RE.test(src)) {
+                var prefix = src.split("?")[0].replace(STYLE_JS_RE, "");
                 if (!prefix) return "./";
                 return prefix.charAt(prefix.length - 1) === "/" ? prefix : prefix + "/";
             }
@@ -787,12 +796,7 @@ $(function () {
     }
 
     var root = detectAppRoot();
-
-    function resolveAssetUrl(rawUrl) {
-        if (!rawUrl) return "";
-        if (/^https?:\/\//i.test(rawUrl) || rawUrl.charAt(0) === "/") return rawUrl;
-        return root + rawUrl.replace(/^(\.\.\/)+/, "");
-    }
+    var currentPath = (window.location.pathname || "").toLowerCase();
 
     function store(key, value) {
         try {
@@ -805,41 +809,322 @@ $(function () {
         try { return sessionStorage.getItem(key) || ""; } catch (e) { return ""; }
     }
 
+    function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch];
+        });
+    }
+
+    function toMultilineHtml(value) {
+        return String(value == null ? "" : value)
+            .replace(/\r\n|\r|\n/g, "<br>")
+            .split(/<br\s*\/?>/i)
+            .map(function (part) { return escapeHtml($.trim(part)); })
+            .join("<br>");
+    }
+
+    function toPlainText(value) {
+        return String(value == null ? "" : value)
+            .replace(/<br\s*\/?>|\r\n|\r|\n/gi, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function resolveAssetUrl(rawUrl) {
+        if (!rawUrl) return "";
+        var trimmed = $.trim(String(rawUrl));
+        if (!trimmed) return "";
+        if (/^(?:https?:\/\/|data:|\/)/i.test(trimmed)) return trimmed;
+        return root + trimmed.replace(/^(\.\.\/)+/, "");
+    }
+
+    function normalizePath(href) {
+        if (!href || href === "#") return "";
+        return href.split("?")[0].split("#")[0]
+            .replace(/^\.\//, "")
+            .replace(/^(\.\.\/)+/, "")
+            .replace(/^\/+/, "")
+            .toLowerCase();
+    }
+
+    function isCurrentPage(href) {
+        var cleanHref = normalizePath(href);
+        if (!cleanHref || !currentPath) return false;
+        return currentPath.indexOf("/" + cleanHref) !== -1 || currentPath.slice(-cleanHref.length) === cleanHref;
+    }
+
+    function isHomeEntry(page) {
+        var lbl = $.trim(String(page.label || "")).toLowerCase();
+        var href = normalizePath(page.href || "");
+        return lbl === "home" || href === "index/index.aspx" || href === "index.aspx";
+    }
+
+    /* ---------------- 1. Hospital Info (Old + New Left Panels) ---------------- */
+    function getHospitalControls() {
+        return {
+            $title: $(".hospital-title h6, #leftNavigationPanel .left-brand-text h6, .left-brand-text h6"),
+            $address: $(".hospital-title p, #leftNavigationPanel .left-brand-text p, .left-brand-text p"),
+            $img: $(".hospital-img img, #leftNavigationPanel .left-brand-image img, .left-brand-image img")
+        };
+    }
+
+    var initControls = getHospitalControls();
+    var fallback = {
+        name: $.trim(initControls.$title.first().text()),
+        address: $.trim(initControls.$address.first().text()),
+        logo: initControls.$img.first().attr("src") || "",
+        alt: initControls.$img.first().attr("alt") || ""
+    };
+
     function paintHospital(d) {
         if (!d) return;
-        var name = d.name || "";
-        var address = d.address || "";
-        var logo = resolveAssetUrl(d.logoUrl || "");
-        var $img = $(".hospital-img img");
+        var c = getHospitalControls();
+        var name = d.name || d.HospitalName || d.hospitalName || "";
+        var address = d.address || d.Address || d.hospitalAddress || "";
+        var logo = resolveAssetUrl(d.logoUrl || d.LogoUrl || d.logo || "");
 
-        if (name) $(".hospital-title h6").text(name);
-        $(".hospital-title p").text(address);
+        if (name && c.$title.length) {
+            c.$title.each(function () {
+                this.innerHTML = toMultilineHtml(name);
+            });
+        }
+        if (address && c.$address.length) {
+            c.$address.each(function () {
+                this.innerHTML = toMultilineHtml(address);
+            });
+        }
 
-        if (logo) {
-            $img.off("error.hosp").on("error.hosp", function () {
-                $(this).css("visibility", "hidden");
-            }).attr("src", logo).attr("alt", name).css("visibility", "visible");
-        } else {
-            $img.removeAttr("src").css("visibility", "hidden");
+        if (logo && c.$img.length) {
+            c.$img
+                .off("error.hosp")
+                .on("error.hosp", function () {
+                    $(this).off("error.hosp");
+                    if (fallback.logo) $(this).attr("src", fallback.logo);
+                })
+                .attr("src", logo)
+                .attr("alt", toPlainText(name) || fallback.alt)
+                .css("visibility", "visible");
         }
     }
 
-    paintHospital({
-        name: read("HOSPITAL_NAME"),
-        address: read("HOSPITAL_ADDRESS"),
-        logoUrl: read("HOSPITAL_LOGO")
-    });
+    function initHospital() {
+        paintHospital({
+            name: read("HOSPITAL_NAME"),
+            address: read("HOSPITAL_ADDRESS"),
+            logoUrl: read("HOSPITAL_LOGO")
+        });
 
-    $.ajax({
-        url: root + "GetHospitalInfo.ashx",
-        type: "GET",
-        dataType: "json",
-        cache: false
-    }).done(function (d) {
-        if (!d) return;
-        store("HOSPITAL_NAME", d.name);
-        store("HOSPITAL_ADDRESS", d.address);
-        store("HOSPITAL_LOGO", d.logoUrl);
-        paintHospital(d);
-    });
+        $.ajax({
+            url: root + "GetHospitalInfo.ashx",
+            type: "GET",
+            cache: false
+        }).done(function (res) {
+            var d = res;
+            if (typeof d === "string") {
+                try { d = JSON.parse(d); } catch (e) { d = null; }
+            }
+            if (!d || typeof d !== "object") return;
+
+            var name = d.name || d.HospitalName || d.hospitalName || "";
+            var address = d.address || d.Address || d.hospitalAddress || "";
+            var logoUrl = d.logoUrl || d.LogoUrl || d.logo || "";
+            if (!name && !address && !logoUrl) return;
+
+            if (name) store("HOSPITAL_NAME", name);
+            if (address) store("HOSPITAL_ADDRESS", address);
+            if (logoUrl) store("HOSPITAL_LOGO", logoUrl);
+
+            paintHospital({ name: name, address: address, logoUrl: logoUrl });
+        });
+    }
+
+    /* ---------------- 2. Role Menu (Old + New Left Panels) ---------------- */
+    function resolveMenuUrl(rawUrl) {
+        if (!rawUrl) return "#";
+        var trimmed = $.trim(String(rawUrl));
+        if (/^https?:\/\//i.test(trimmed) || trimmed.charAt(0) === "/" || trimmed === "#") {
+            return trimmed;
+        }
+        return root + trimmed.replace(/^(\.\.\/)+/, "");
+    }
+
+    function parseMenuEntries(resultString) {
+        if (!resultString || typeof resultString !== "string") return [];
+
+        var rawEntries = resultString.split(",");
+        var pages = [];
+
+        for (var idx = 0; idx < rawEntries.length; idx++) {
+            var trimmed = $.trim(rawEntries[idx]);
+            if (!trimmed) continue;
+
+            var parts = trimmed.split("_");
+            if (parts.length < 4) continue;
+            if ($.trim(parts[parts.length - 1]).toUpperCase() !== "PAGE") continue;
+
+            var iconIndex = -1;
+            var urlIndex = -1;
+
+            for (var i = 0; i < parts.length - 1; i++) {
+                if (ICON_PATH_RE.test($.trim(parts[i]))) {
+                    iconIndex = i;
+                    break;
+                }
+            }
+
+            var startUrlSearch = iconIndex !== -1 ? iconIndex + 1 : 1;
+            for (var j = startUrlSearch; j < parts.length - 1; j++) {
+                var uSeg = $.trim(parts[j]);
+                if (PAGE_URL_RE.test(uSeg) || ASPX_URL_RE.test(uSeg) || URL_SEG_RE.test(uSeg)) {
+                    urlIndex = j;
+                    break;
+                }
+            }
+
+            if (urlIndex === -1) continue;
+
+            var labelEnd = iconIndex !== -1 ? iconIndex : urlIndex;
+            var label = $.trim(parts.slice(0, labelEnd).join("_"));
+            var rawIcon = iconIndex !== -1 ? $.trim(parts[iconIndex]) : "";
+            var rawUrl = $.trim(parts[urlIndex]);
+
+            if (!label || !rawUrl) continue;
+
+            pages.push({
+                label: label,
+                icon: rawIcon ? resolveMenuUrl(rawIcon) : "",
+                href: resolveMenuUrl(rawUrl),
+                id: (urlIndex + 1 < parts.length - 1) ? $.trim(parts[urlIndex + 1]) : ""
+            });
+        }
+
+        return pages;
+    }
+
+    function getMenuTargets() {
+        var targets = [];
+        var $newList = $("#leftNavigationPanel .left-nav-list").not("#homeChildDashboardsList, #mastersMenuList").first();
+        var $oldList = $(".left-panel-menu > ul, .left-panel-menu ul").not(".home-child-dashboards").first();
+
+        if ($newList.length) targets.push({ $el: $newList, isNew: true });
+        if ($oldList.length && (!$newList.length || $oldList[0] !== $newList[0])) {
+            targets.push({ $el: $oldList, isNew: false });
+        }
+        return targets;
+    }
+
+    window.renderLeftMenuFromResult = function (resultString) {
+        var pages = parseMenuEntries(resultString);
+        if (!pages.length) return false;
+
+        var targets = getMenuTargets();
+        if (!targets.length) return false;
+
+        var rendered = false;
+
+        for (var t = 0; t < targets.length; t++) {
+            var $list = targets[t].$el;
+            var isNew = targets[t].isNew;
+            var html = [];
+
+            // Keep only ONE Home item (with all its child dashboards)
+            var $existingHomes = $list.find("#homeNavItem");
+            var $homeItem = $existingHomes.first();
+            if (!$homeItem.length && isNew) {
+                $homeItem = $("#homeNavItem").first();
+            }
+
+            if (isNew && $homeItem.length) {
+                html.push($homeItem[0].outerHTML);
+            }
+
+            var addedHomeFromDb = false;
+
+            for (var i = 0; i < pages.length; i++) {
+                var page = pages[i];
+
+                if (isHomeEntry(page)) {
+                    if (!isNew || !$homeItem.length) {
+                        if (addedHomeFromDb) continue;
+                        addedHomeFromDb = true;
+                    } else {
+                        continue;
+                    }
+                }
+
+                var active = isCurrentPage(page.href);
+                var liClass = isNew
+                    ? ("left-nav-item" + (active ? " is-active" : ""))
+                    : (active ? "current-menu-item active" : "");
+                var iconHtml = page.icon
+                    ? (isNew
+                        ? '<span class="left-nav-icon"><img src="' + escapeHtml(page.icon) + '" alt="' + escapeHtml(toPlainText(page.label)) + '"></span>'
+                        : '<span><img src="' + escapeHtml(page.icon) + '" alt="' + escapeHtml(toPlainText(page.label)) + '"></span> ')
+                    : "";
+                var labelHtml = isNew
+                    ? '<span class="left-nav-text">' + toMultilineHtml(page.label) + "</span>"
+                    : toMultilineHtml(page.label);
+
+                html.push(
+                    "<li" + (liClass ? ' class="' + liClass + '"' : "") + ">" +
+                    '<a href="' + escapeHtml(page.href) + '"' + (active ? ' class="active"' : "") + ">" +
+                    iconHtml + labelHtml +
+                    "</a></li>"
+                );
+            }
+
+            $list.html(html.join(""));
+            rendered = true;
+        }
+
+        return rendered;
+    };
+
+    function extractResultFromResponse(res) {
+        if (!res) return "";
+        if (typeof res === "string") {
+            var trimmed = $.trim(res);
+            if (!trimmed) return "";
+            try {
+                return extractResultFromResponse(JSON.parse(trimmed));
+            } catch (e) {
+                return trimmed;
+            }
+        }
+        if (Array.isArray(res) && res.length > 0 && res[0].RESULT) return String(res[0].RESULT);
+        if (res.RESULT) return String(res.RESULT);
+        if (res.d !== undefined) return extractResultFromResponse(res.d);
+        return "";
+    }
+
+    function initLeftMenuByRole() {
+        var cachedResult = read("ROLE_PAGES_RESULT") || read("MENU_RESULT") || "";
+        var roleVal = read("ROLE") || read("ROLEID") || "";
+
+        if (cachedResult && window.renderLeftMenuFromResult(cachedResult)) {
+            return;
+        }
+
+        if (!roleVal || typeof Encrypt !== "function") return;
+
+        var ajaxUrl = root + "MasterPage/Service/Service.aspx" +
+            "?Process=" + encodeURIComponent(Encrypt("GETMENU")) +
+            "&ROLEID=" + encodeURIComponent(Encrypt(roleVal));
+
+        $.ajax({
+            url: ajaxUrl,
+            type: "POST",
+            data: "pData",
+            cache: false
+        }).done(function (res) {
+            var resultStr = extractResultFromResponse(res);
+            if (!resultStr) return;
+
+            store("ROLE_PAGES_RESULT", resultStr);
+            window.renderLeftMenuFromResult(resultStr);
+        });
+    }
+
+    initHospital();
+    initLeftMenuByRole();
 });

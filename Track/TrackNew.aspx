@@ -8,9 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="../favicon.png" />
     <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css" />
-    <link rel="stylesheet" type="text/css" href="../css/sumoselect.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/sumoselect.min.css" />
     <link rel="stylesheet" type="text/css" href="../css/style.css" />
     <link href="../css/changepwd.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="../js/jquery-3.6.4.min.js" type="text/javascript"></script>
     <script src="../js/aes.js" type="text/javascript"></script>
@@ -34,287 +35,596 @@
     </telerik:RadCodeBlock>
     <style>
         :root {
-            --tz-ink: #142d52;
-            --tz-muted: #6b7a90;
-            --tz-line: #e6ebf2;
-            --tz-soft: #f4f7fb;
-            --tz-blue: #2784f4;
-            --tz-green: #16a34a;
-            --tz-amber: #f59e0b;
-            --tz-red: #dc2626;
+            --navy: #04475B;
+            --side: #02465C;
+            --teal: #007A9A;
+            --amber: #FDB913;
+            --page: #F3F6F8;
+            --line: #E1E8ED;
+            --ink: #102A36;
+            --muted: #5F7484;
+            --font: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', Arial, sans-serif;
+            --tz-ink: #102A36;
+            --tz-muted: #5F7484;
+            --tz-line: #E1E8ED;
+            --tz-soft: #F8FBFC;
+            --tz-surface: #FFFFFF;
+            --tz-bg: #F3F6F8;
+            --tz-accent: #007A9A;
+            --tz-accent-dark: #04475B;
+            --tz-accent-soft: #EEF6F9;
+            --tz-blue: #007A9A;
+            --tz-green: #16A34A;
+            --tz-amber: #FDB913;
+            --tz-red: #DC2626;
+        }
+
+        body {
+            background: var(--page) !important;
+            color: var(--ink) !important;
+            font-family: var(--font) !important;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .screen-left-panel,
+        .screen-left-panel .screen-left-sticky {
+            background: #02465C !important;
+            background-color: #02465C !important;
+            background-image: none !important;
+            color: #FFFFFF !important;
+            font-family: var(--font) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+            box-shadow: none !important;
+        }
+
+        .screen-left-panel .screen-left-sticky {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            min-height: 100vh !important;
+            padding: 16px 14px 14px !important;
+            box-sizing: border-box !important;
+        }
+
+        .screen-left-panel .traczo-logo {
+            display: none !important;
+        }
+
+        .screen-left-panel .hospital-img {
+            width: 100% !important;
+            height: 92px !important;
+            margin: 2px 0 12px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+            position: relative !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28) !important;
+        }
+
+        .screen-left-panel .hospital-img img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            display: block !important;
+            visibility: visible !important;
+            border-radius: 12px !important;
+        }
+
+        .screen-left-panel .hospital-img::after {
+            content: "" !important;
+            position: absolute !important;
+            inset: 0 !important;
+            background: linear-gradient(
+                to top,
+                rgba(2, 70, 92, 0.65) 0%,
+                rgba(2, 70, 92, 0.12) 60%,
+                rgba(2, 70, 92, 0) 100%
+            ) !important;
+            pointer-events: none !important;
+        }
+
+        .screen-left-panel .hospital-title {
+            text-align: left !important;
+            padding: 2px 4px 12px !important;
+        }
+
+        .screen-left-panel .hospital-title h5 {
+            margin: 0 0 2px !important;
+            color: #FDB913 !important;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            line-height: 18px !important;
+            letter-spacing: 0.2px !important;
+            text-align: left !important;
+        }
+
+        .screen-left-panel .hospital-title h6 {
+            margin: 2px 0 2px !important;
+            color: #FFFFFF !important;
+            font-size: 15.5px !important;
+            font-weight: 700 !important;
+            line-height: 20px !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        .screen-left-panel .hospital-title p {
+            margin: 0 !important;
+            color: rgba(255, 255, 255, 0.72) !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            line-height: 16px !important;
+            text-align: left !important;
+        }
+
+        .screen-left-panel .left-panel-menu {
+            margin-top: 4px !important;
+            flex: 1 1 auto !important;
+            overflow-y: auto !important;
+        }
+
+        .screen-left-panel .left-panel-menu::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .screen-left-panel .left-panel-menu::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+        }
+
+        .screen-left-panel .left-panel-menu ul {
+            list-style: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li {
+            list-style: none !important;
+            margin: 2px 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li a {
+            display: flex !important;
+            align-items: center !important;
+            gap: 11px !important;
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            border: none !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            color: rgba(255, 255, 255, 0.92) !important;
+            font-family: var(--font) !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            line-height: 18px !important;
+            text-decoration: none !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            position: relative !important;
+            transition: background 0.15s ease, color 0.15s ease !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li a:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            background-color: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li.current-menu-item > a,
+        .screen-left-panel .left-panel-menu ul li.active > a,
+        .screen-left-panel .left-panel-menu ul li > a.active {
+            background: rgba(255, 255, 255, 0.14) !important;
+            background-color: rgba(255, 255, 255, 0.14) !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li.current-menu-item > a::before,
+        .screen-left-panel .left-panel-menu ul li.active > a::before,
+        .screen-left-panel .left-panel-menu ul li > a.active::before {
+            content: "" !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 7px !important;
+            bottom: 7px !important;
+            width: 4px !important;
+            border-radius: 0 4px 4px 0 !important;
+            background: #FDB913 !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li a span {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 20px !important;
+            height: 20px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .screen-left-panel .left-panel-menu ul li a img {
+            width: 18px !important;
+            height: 18px !important;
+            object-fit: contain !important;
+            filter: brightness(0) invert(1) !important;
+            opacity: 0.92 !important;
+            display: block !important;
+        }
+
+        .screen-left-panel .profile-link {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            padding: 12px 10px 4px !important;
+            margin-top: 12px !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+            background: transparent !important;
+            color: #FFFFFF !important;
+            text-align: left !important;
+            position: relative !important;
+        }
+
+        .screen-left-panel .profile-designation {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            text-align: left !important;
+        }
+
+        .screen-left-panel .profile-designation h6,
+        .screen-left-panel .profile-designation span,
+        .screen-left-panel #spanUserName {
+            color: #FFFFFF !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            text-align: left !important;
+        }
+
+        .screen-left-panel .ImgUser {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            filter: brightness(0) invert(1) !important;
+            flex-shrink: 0 !important;
+        }
+
+        .screen-right-panel {
+            flex: 1;
+            min-width: 0;
+            background: var(--page) !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 16px !important;
+            padding: 16px 18px 20px !important;
+            color: var(--ink) !important;
+            font-family: var(--font) !important;
+        }
+
+        .screen-right-panel *,
+        .modal-content,
+        .modal-content .form-control,
+        .modal-content button,
+        .modal-content input,
+        .modal-content select,
+        .modal-content textarea {
+            font-family: var(--font) !important;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-bottom: 2px solid rgba(0, 122, 154, 0.16);
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(16, 42, 54, 0.05);
+        }
+
+        .section-head h5 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.25px;
+            color: var(--navy);
+            line-height: 26px;
         }
 
         .tz-live {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--tz-muted);
-            background: #fff;
-            border: 1px solid var(--tz-line);
+            height: 34px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--soft);
+            border: 1px solid var(--line);
             border-radius: 999px;
-            padding: 6px 14px;
+            padding: 0 14px;
         }
 
         .tz-live i {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #9aa7b8;
+            background: #94a3b8;
+        }
+
+        .tz-live.is-on {
+            color: #17663F;
+            border-color: #B7E4CC;
+            background: #E8F5EE;
         }
 
         .tz-live.is-on i {
-            background: var(--tz-green);
-            box-shadow: 0 0 0 4px rgba(22, 163, 74, .15);
+            background: #1E8E5A;
+            box-shadow: 0 0 0 4px rgba(30, 142, 90, 0.16);
+        }
+
+        .tz-live.is-off {
+            color: #B42323;
+            border-color: #FECACA;
+            background: #FEF2F2;
         }
 
         .tz-live.is-off i {
-            background: var(--tz-red);
-            box-shadow: 0 0 0 4px rgba(220, 38, 38, .15);
+            background: var(--red);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16);
         }
 
         .tz-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 14px;
-            background: #fff;
-            border: 1px solid var(--tz-line);
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--line);
             border-radius: 14px;
-            padding: 14px 16px;
+            padding: 12px 16px;
             margin-bottom: 14px;
-            box-shadow: 0 1px 2px rgba(16, 40, 80, .04);
+            box-shadow: 0 2px 8px rgba(16, 42, 54, 0.05);
             text-align: left;
         }
 
         .tz-search {
             position: relative;
             flex: 1 1 260px;
-            max-width: 380px;
+            max-width: 340px;
         }
 
         .tz-search svg {
             position: absolute;
-            left: 13px;
-            top: 12px;
-            color: #8a99ad;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
             pointer-events: none;
         }
 
         .tz-search input {
             width: 100%;
-            height: 42px;
-            border: 1px solid #d9e1ec;
-            border-radius: 10px;
-            padding: 0 36px 0 40px;
-            font-size: 14px;
-            color: var(--tz-ink);
-            background: #fff;
+            height: 36px;
+            border: 1px solid #C9D6DE;
+            border-radius: 9px;
+            padding: 0 34px 0 36px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--ink);
+            background: #FFFFFF;
             outline: none;
             transition: border-color .15s, box-shadow .15s;
         }
 
         .tz-search input:focus {
-            border-color: var(--active-color, var(--tz-blue));
-            box-shadow: 0 0 0 3px rgba(39, 132, 244, .15);
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(0, 122, 154, 0.14);
         }
 
         .tz-clear {
             position: absolute;
             right: 8px;
-            top: 8px;
-            width: 26px;
-            height: 26px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px !important;
+            height: 22px !important;
+            min-width: 22px !important;
+            max-width: 22px !important;
+            padding: 0 !important;
             border: 0;
             border-radius: 50%;
-            background: var(--tz-soft);
-            color: var(--tz-muted);
-            font-size: 16px;
-            line-height: 1;
+            background: #E3F1F5;
+            color: var(--navy);
+            font-size: 14px;
+            line-height: 22px;
+            text-align: center;
             cursor: pointer;
-        }
-
-        .tz-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .tz-chip {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            height: 38px;
-            padding: 0 8px 0 14px;
-            border: 1px solid #d9e1ec;
-            background: #fff;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--tz-ink);
-            cursor: pointer;
-            transition: background .15s, color .15s, border-color .15s;
+            justify-content: center;
+            flex: 0 0 22px;
+            transition: background .15s, color .15s;
         }
 
-        .tz-chip:hover {
-            border-color: #b9c6d8;
+        .tz-clear:hover {
+            background: var(--navy);
+            color: #FFFFFF;
         }
-
-        .tz-chip i {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .tz-chip b {
-            min-width: 24px;
-            height: 24px;
-            line-height: 24px;
-            padding: 0 7px;
-            border-radius: 12px;
-            background: var(--tz-soft);
-            font-size: 12px;
-            text-align: center;
-        }
-
-        .tz-chip.is-active {
-            background: var(--tz-ink);
-            border-color: var(--tz-ink);
-            color: #fff;
-        }
-
-        .tz-chip.is-active b {
-            background: rgba(255, 255, 255, .18);
-            color: #fff;
-        }
-
-        .d-all { background: #94a3b8; }
-        .d-active { background: var(--tz-blue); }
-        .d-idle { background: var(--tz-green); }
-        .d-break { background: var(--tz-amber); }
-        .d-unavailable { background: var(--tz-red); }
 
         .tz-selects {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 8px;
             margin-left: auto;
         }
 
         .tz-select {
-            height: 38px;
-            min-width: 140px;
-            border: 1px solid #d9e1ec;
-            border-radius: 10px;
-            background: #fff;
-            padding: 0 10px;
-            font-size: 13px;
+            height: 36px;
+            min-width: 148px;
+            border: 1px solid #C9D6DE;
+            border-radius: 9px;
+            background: var(--surface);
+            padding: 0 12px;
+            font-size: 12.5px;
             font-weight: 600;
-            color: var(--tz-ink);
+            color: var(--ink);
             outline: none;
+            cursor: pointer;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .tz-select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(0, 122, 154, 0.14);
         }
 
         .tz-reset {
-            height: 38px;
-            padding: 0 14px;
-            border: 1px solid #d9e1ec;
-            border-radius: 10px;
-            background: var(--tz-soft);
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--tz-muted);
+            height: 36px;
+            padding: 0 16px;
+            border: 1px solid #C9D6DE;
+            border-radius: 9px;
+            background: #F8FBFC;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--navy);
             cursor: pointer;
+            transition: background .15s, color .15s, border-color .15s;
         }
 
         .tz-reset:hover {
-            color: var(--tz-ink);
+            background: #E3F1F5;
+            border-color: var(--teal);
+            color: var(--navy);
+        }
+
+        .table-wrap {
+            padding: 0 !important;
         }
 
         .tz-grid {
-            background: #fff;
-            border: 1px solid var(--tz-line);
+            background: var(--surface);
+            border: 1px solid var(--line);
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 1px 2px rgba(16, 40, 80, .04);
+            box-shadow: 0 8px 24px -10px rgba(4, 71, 91, 0.10);
         }
 
         .tz-grid .RadGrid_Metro {
             border: 0 !important;
-            background: #fff !important;
+            background: var(--surface) !important;
         }
 
         .tz-grid .RadGrid_Metro .rgHeader,
         .tz-grid .RadGrid_Metro .rgHeader a,
         .tz-grid .RadGrid_Metro th.rgResizeCol {
-            background: var(--tz-soft) !important;
-            color: #46607f !important;
-            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif !important;
-            font-size: 11.5px !important;
+            background: var(--navy) !important;
+            color: #FFFFFF !important;
+            font-family: var(--font) !important;
+            font-size: 11px !important;
             font-weight: 700 !important;
-            letter-spacing: .06em;
+            letter-spacing: .05em;
             text-transform: uppercase;
             text-align: center !important;
             vertical-align: middle !important;
             height: auto !important;
-            padding: 15px 10px !important;
+            padding: 13px 10px !important;
             border: 0 !important;
-            border-bottom: 1px solid var(--tz-line) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
         }
 
         .tz-grid .RadGrid_Metro .rgRow td,
         .tz-grid .RadGrid_Metro .rgAltRow td {
-            height: 60px;
+            height: 56px;
             padding: 10px !important;
             border: 0 !important;
-            border-bottom: 1px solid #eef2f7 !important;
-            background: #fff !important;
-            color: var(--tz-ink) !important;
-            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif !important;
-            font-size: 13.5px !important;
+            border-bottom: 1px solid var(--line) !important;
+            background: var(--surface) !important;
+            color: var(--ink) !important;
+            font-family: var(--font) !important;
+            font-size: 13px !important;
             font-weight: 500 !important;
             text-align: center !important;
             vertical-align: middle !important;
             overflow: hidden;
+            transition: background .12s ease;
+        }
+
+        .tz-grid .RadGrid_Metro .rgAltRow td {
+            background: #F8FAFB !important;
         }
 
         .tz-grid .RadGrid_Metro .rgRow:hover td,
         .tz-grid .RadGrid_Metro .rgAltRow:hover td,
         .tz-grid .RadGrid_Metro .rgHoveredRow td {
-            background: #f7faff !important;
+            background: #EEF6F9 !important;
         }
 
         .tz-grid .RadGrid_Metro .rgDataDiv {
+            position: relative;
             height: calc(100vh - 340px) !important;
             min-height: 380px;
         }
 
+        .tz-grid .RadGrid_Metro .rgDataDiv .rgNoRecords {
+            position: static;
+        }
+
+        .tz-grid .RadGrid_Metro .rgDataDiv .rgNoRecords td {
+            position: absolute;
+            inset: 0;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding: 24px !important;
+            border: 0 !important;
+            background: transparent !important;
+        }
+
         .tz-name {
             font-weight: 700;
-            font-size: 14px;
-            color: var(--tz-ink);
+            font-size: 13px;
+            color: var(--ink);
         }
 
         .tz-name.is-warn {
-            color: var(--tz-red);
+            color: var(--red);
         }
 
         .tz-tag {
             display: inline-block;
             padding: 4px 10px;
             border-radius: 8px;
-            background: var(--tz-soft);
-            color: #3b5278;
-            font-size: 12.5px;
-            font-weight: 600;
+            background: #E3F1F5;
+            color: var(--navy);
+            font-size: 11.5px;
+            font-weight: 700;
         }
 
         .tz-muted {
-            color: #9aa7b8;
+            color: #94a3b8;
         }
 
         .tz-time {
-            font-weight: 700;
+            font-weight: 600;
             font-variant-numeric: tabular-nums;
         }
 
@@ -322,9 +632,9 @@
             display: inline-block;
             padding: 4px 10px;
             border-radius: 8px;
-            background: #fff4e0;
-            color: #a15c00;
-            font-size: 11.5px;
+            background: #FEF3C7;
+            color: #92400E;
+            font-size: 11px;
             font-weight: 700;
             letter-spacing: .04em;
         }
@@ -332,28 +642,28 @@
         .tz-st {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 5px 12px;
+            gap: 6px;
+            padding: 5px 11px;
             border-radius: 999px;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: .03em;
+            letter-spacing: .04em;
             text-transform: uppercase;
             white-space: nowrap;
         }
 
         .tz-st::before {
             content: "";
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: currentColor;
         }
 
-        .tz-st-active { background: #e8f1fe; color: #1b63c4; }
-        .tz-st-idle { background: #e6f6ec; color: #15803d; }
-        .tz-st-break { background: #fff4e0; color: #a15c00; }
-        .tz-st-unavailable { background: #fdeaea; color: #b91c1c; }
+        .tz-st-active { background: #E3F1F5; color: #04475B; }
+        .tz-st-idle { background: #E8F5EE; color: #17663F; }
+        .tz-st-break { background: #FEF3C7; color: #B45309; }
+        .tz-st-unavailable { background: #FEE2E2; color: #B91C1C; }
 
         .tz-batt {
             display: inline-flex;
@@ -363,38 +673,38 @@
 
         .tz-batt-bar {
             width: 48px;
-            height: 8px;
-            border-radius: 4px;
-            background: #e6ebf2;
+            height: 7px;
+            border-radius: 999px;
+            background: #E1E8ED;
             overflow: hidden;
         }
 
         .tz-batt-bar i {
             display: block;
             height: 100%;
-            border-radius: 4px;
+            border-radius: 999px;
         }
 
-        .tz-batt-bar i.high { background: var(--tz-green); }
-        .tz-batt-bar i.mid { background: var(--tz-amber); }
-        .tz-batt-bar i.low { background: var(--tz-red); }
+        .tz-batt-bar i.high { background: #16A34A; }
+        .tz-batt-bar i.mid { background: #F59E0B; }
+        .tz-batt-bar i.low { background: #DC2626; }
 
         .tz-batt em {
             font-style: normal;
             font-size: 12px;
             font-weight: 700;
-            color: #46607f;
+            color: var(--ink);
             min-width: 34px;
             text-align: left;
         }
 
         .tz-switch {
             position: relative;
-            width: 42px;
-            height: 24px;
+            width: 40px;
+            height: 22px;
             border: 0;
             border-radius: 999px;
-            background: #cbd5e1;
+            background: #CBD5E1;
             padding: 0;
             cursor: pointer;
             transition: background .2s;
@@ -402,46 +712,46 @@
 
         .tz-switch span {
             position: absolute;
-            top: 3px;
-            left: 3px;
+            top: 2px;
+            left: 2px;
             width: 18px;
             height: 18px;
             border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+            background: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(16, 42, 54, 0.25);
             transition: transform .2s;
         }
 
-        .tz-switch.is-on { background: var(--tz-amber); }
-        .tz-switch[data-act="unavailable"].is-on { background: var(--tz-red); }
+        .tz-switch.is-on { background: #F59E0B; }
+        .tz-switch[data-act="unavailable"].is-on { background: #DC2626; }
         .tz-switch.is-on span { transform: translateX(18px); }
         .tz-switch:disabled { opacity: .4; cursor: not-allowed; }
 
         .tz-act {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid #dbe4f0;
-            background: #fff;
-            color: #3b5278;
-            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--navy);
+            border-radius: 9px;
             padding: 0;
             cursor: pointer;
             transition: background .15s, color .15s, border-color .15s, transform .15s;
         }
 
         .tz-act:hover:not(:disabled) {
-            background: var(--active-color, var(--tz-blue));
-            border-color: var(--active-color, var(--tz-blue));
-            color: #fff;
+            background: var(--teal);
+            border-color: var(--teal);
+            color: #FFFFFF;
             transform: translateY(-1px);
         }
 
         .tz-act-danger:hover:not(:disabled) {
-            background: var(--tz-red);
-            border-color: var(--tz-red);
+            background: var(--red);
+            border-color: var(--red);
         }
 
         .tz-act:disabled {
@@ -458,23 +768,37 @@
         }
 
         .tz-empty {
-            padding: 48px 10px;
-            color: var(--tz-muted);
-            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 28px;
+            border-radius: 12px;
+            background: #F8FBFC;
+            border: 1px dashed #C9D6DE;
+            color: var(--muted);
+            font-size: 13px;
             font-weight: 600;
         }
 
         .tz-foot {
             display: flex;
             justify-content: space-between;
-            padding: 12px 4px 0;
-            font-size: 12.5px;
-            color: var(--tz-muted);
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
             text-align: left;
+            box-shadow: 0 2px 8px rgba(16, 42, 54, 0.05);
         }
 
         .tz-foot b {
-            color: var(--tz-ink);
+            color: var(--navy);
+            font-weight: 800;
         }
 
         .tz-toasts {
@@ -492,17 +816,17 @@
             max-width: 360px;
             padding: 12px 16px;
             border-radius: 10px;
-            background: var(--tz-ink);
-            color: #fff;
-            font-size: 13.5px;
-            font-weight: 600;
-            box-shadow: 0 8px 24px rgba(16, 40, 80, .25);
+            background: var(--navy);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px -5px rgba(4, 71, 91, 0.28);
             transition: opacity .35s, transform .35s;
             text-align: left;
         }
 
-        .tz-toast-success { background: #15803d; }
-        .tz-toast-error { background: #b91c1c; }
+        .tz-toast-success { background: #17663F; }
+        .tz-toast-error { background: #B42323; }
         .tz-toast.is-out { opacity: 0; transform: translateX(16px); }
 
         .tz-busy {
@@ -512,7 +836,7 @@
             display: none;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, .55);
+            background: rgba(255, 255, 255, .65);
         }
 
         .tz-busy.is-on {
@@ -521,11 +845,11 @@
 
         .tz-busy::after {
             content: "";
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            border: 4px solid #d9e1ec;
-            border-top-color: var(--active-color, var(--tz-blue));
+            border: 3.5px solid #DCE8ED;
+            border-top-color: var(--teal);
             animation: tzspin .7s linear infinite;
         }
 
@@ -536,21 +860,101 @@
         .tz-count {
             text-align: right;
             font-size: 12px;
-            color: var(--tz-muted);
+            color: var(--muted);
             margin-top: 6px;
         }
 
         .tz-modal-label {
             display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--tz-ink);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink);
             margin: 0 0 6px;
             text-align: left;
         }
 
+        .modal-content {
+            border: 1px solid var(--line) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 24px 60px rgba(4, 71, 91, 0.24) !important;
+            background: #FFFFFF !important;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #04475B 0%, #007A9A 100%) !important;
+            border-bottom: 0 !important;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 14px 20px !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-header .modal-title,
+        .modal-header h5,
+        .modal-header h6 {
+            color: #FFFFFF !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            letter-spacing: .2px;
+            margin: 0 !important;
+        }
+
+        .modal-header .btn-close {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border: 0 !important;
+            border-radius: 50% !important;
+            box-shadow: none !important;
+            padding: 4px !important;
+            opacity: 1 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .modal-header .btn-close img {
+            width: 16px;
+            height: 16px;
+        }
+
+        .modal-body {
+            padding: 18px 20px !important;
+            color: var(--ink) !important;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--line) !important;
+            border-radius: 0 0 16px 16px !important;
+            padding: 12px 20px !important;
+            background: #F8FBFC !important;
+        }
+
+        .btn-secondary {
+            background: var(--amber) !important;
+            border-color: var(--amber) !important;
+            color: #102A36 !important;
+            font-weight: 700 !important;
+            border-radius: 9px !important;
+        }
+
+        .btn-secondary:hover {
+            background: #FFC93C !important;
+            border-color: #FFC93C !important;
+            color: #102A36 !important;
+        }
+
+        .btn-outline {
+            background: #FFFFFF !important;
+            border: 1px solid #C9D6DE !important;
+            color: var(--ink) !important;
+            font-weight: 700 !important;
+            border-radius: 9px !important;
+        }
+
         .SumoSelect > .optWrapper > .options li label {
-            font-size: 14px !important;
+            font-size: 13.5px !important;
         }
 
         .SumoSelect .select-all > span, .SumoSelect > .optWrapper.multiple > .options li.opt span {
@@ -563,7 +967,7 @@
         }
 
         @media (max-width: 991px) {
-            .tz-selects { margin-left: 0; }
+            .tz-selects { margin-left: 0; width: 100%; }
             .tz-search { max-width: none; }
         }
     </style>
@@ -581,7 +985,7 @@
                 <div class="main-screen-wrap">
                     <div class="main-screen-inner">
 
-                        <div class="screen-left-panel">
+                        <div class="screen-left-panel" id="leftNavigationPanel">
                             <div class="screen-left-sticky">
                                 <div>
                                     <div class="traczo-logo">
@@ -590,7 +994,7 @@
                                         </a>
                                     </div>
                                     <div class="hospital-img">
-                                        <img src="" alt="" style="visibility: hidden">
+                                        <img src="../images/hospital.jpg" alt="Hospital">
                                     </div>
                                     <div class="hospital-title">
                                         <h5>Welcome</h5>
@@ -763,14 +1167,14 @@
                                     <input type="text" id="TrackSearch" maxlength="40" autocomplete="off" placeholder="Search porter, floor, zone or status" />
                                     <button type="button" id="tzClear" class="tz-clear" aria-label="Clear search" style="display: none">&times;</button>
                                 </div>
-                                <div class="tz-chips" role="group" aria-label="Status filter">
-                                    <button type="button" class="tz-chip is-active" data-status="ALL" aria-pressed="true"><i class="d-all"></i>All <b>0</b></button>
-                                    <button type="button" class="tz-chip" data-status="ACTIVE" aria-pressed="false"><i class="d-active"></i>Active <b>0</b></button>
-                                    <button type="button" class="tz-chip" data-status="IDLE" aria-pressed="false"><i class="d-idle"></i>Idle <b>0</b></button>
-                                    <button type="button" class="tz-chip" data-status="BREAK" aria-pressed="false"><i class="d-break"></i>Break <b>0</b></button>
-                                    <button type="button" class="tz-chip" data-status="UNAVAILABLE" aria-pressed="false"><i class="d-unavailable"></i>Unavailable <b>0</b></button>
-                                </div>
                                 <div class="tz-selects">
+                                    <select id="fltStatus" class="tz-select" aria-label="Status">
+                                        <option value="ALL">All Status (0)</option>
+                                        <option value="ACTIVE">Active (0)</option>
+                                        <option value="IDLE">Idle (0)</option>
+                                        <option value="BREAK">Break (0)</option>
+                                        <option value="UNAVAILABLE">Unavailable (0)</option>
+                                    </select>
                                     <select id="fltFloor" class="tz-select" aria-label="Floor">
                                         <option value="">All floors</option>
                                     </select>
@@ -834,10 +1238,10 @@
                                                 <telerik:GridImageColumn HeaderText="BUZZER" Display="true" UniqueName="BUZZER" ImageUrl="../images/buzzer.png"
                                                     HeaderStyle-Width="80px">
                                                 </telerik:GridImageColumn>
-                                                <telerik:GridImageColumn HeaderText="LOCATE" UniqueName="LOCATE" ImageUrl="../images/location.png"
+                                                <telerik:GridImageColumn HeaderText="LOCATE" Display="true" UniqueName="LOCATE" ImageUrl="../images/location.png"
                                                     HeaderStyle-Width="80px">
                                                 </telerik:GridImageColumn>
-                                                <telerik:GridImageColumn HeaderText="RELEASE" UniqueName="RELEASE" ImageUrl="../images/release.png"
+                                                <telerik:GridImageColumn HeaderText="RELEASE" Display="true" UniqueName="RELEASE" ImageUrl="../images/release.png"
                                                     HeaderStyle-Width="90px">
                                                 </telerik:GridImageColumn>
                                                 <telerik:GridImageColumn HeaderText="END SHIFT" UniqueName="ENDSHIFT" ImageUrl="images/close.png"
@@ -971,6 +1375,7 @@
                                             </td>
                                             <td align="center">
                                                 <asp:TextBox ID="TxtCurPassword" runat="server" Width="180px" class="txtpwd" ClientIDMode="Static"
+                                                    autocomplete="new-password"
                                                     Style="border: 1px solid #ded6d6 !important; margin-bottom: 0px !important; padding-left: 5px"
                                                     TextMode="Password"></asp:TextBox>
                                                 <asp:Label ID="ErCurrent" runat="server" Text="*" ForeColor="Red" Font-Size="Medium"
@@ -982,6 +1387,7 @@
                                             </td>
                                             <td align="center">
                                                 <asp:TextBox ID="TxtPassword" runat="server" Width="180px" class="txtpwd" ClientIDMode="Static"
+                                                    autocomplete="new-password"
                                                     Style="border: 1px solid #ded6d6 !important; margin-bottom: 0px !important; padding-left: 5px"
                                                     TextMode="Password"></asp:TextBox>
                                                 <asp:Label ID="ErPassword" runat="server" Text="*" ForeColor="Red" Font-Size="Medium"
@@ -993,6 +1399,7 @@
                                             </td>
                                             <td align="center">
                                                 <asp:TextBox ID="TxtConfirmPassword" runat="server" Width="180px" class="txtpwd" ClientIDMode="Static"
+                                                    autocomplete="new-password"
                                                     Style="border: 1px solid #ded6d6 !important; margin-bottom: 0px !important; padding-left: 5px"
                                                     TextMode="Password"></asp:TextBox>
                                                 <asp:Label ID="ErCPassword" runat="server" Text="*" ForeColor="Red" Font-Size="Medium"

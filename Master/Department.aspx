@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Department.aspx.cs" Inherits="Master_Department" EnableEventValidation="false" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Department.aspx.cs" Inherits="Master_Department" EnableEventValidation="false" %>
 
 <html lang="en">
 
@@ -129,100 +129,11 @@
         </script>
     </telerik:RadCodeBlock>
     <style type="text/css">
-        .category-master .category-master-item .card.card-top .btn.btn-tertiary {
-            background-color: #2196f3 !important;
-            color: #303537;
-        }
-
         .MultiPorter {
             display: block;
             margin-top: 15px;
             margin-left: 15px;
             cursor: pointer;
-        }
-
-        .RadGrid_Metro .rgHeader, .RadGrid_Metro th.rgResizeCol, .RadGrid_Metro .rgMultiHeaderRow th.rgHeader, .RadGrid_Metro .rgMultiHeaderRow th.rgResizeCol {
-            border: 0 !important;
-            border-bottom: 0px solid #e5e5e5 !important;
-            border-left: 0px solid #e5e5e5 !important;
-        }
-
-        table#ctl00_ContentMaster_GridUser_ctl00_Header thead tr th:last-child {
-            border-radius: 0 10px 10px 0;
-            border: none !important;
-        }
-
-        .RadGrid_Metro .rgHeader, .RadGrid_Metro .rgHeader a {
-            color: #000000 !important;
-            background-color: #C5DCF8 !important;
-            font-family: monospace !important;
-            font-size: 14px !important;
-            height: 25px !important;
-            vertical-align: middle !important;
-            border-right: 1px solid #C5DCF8 !important;
-            padding: 15px 20px !important;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .RadGrid_Metro .rgRow td, .RadGrid_Metro .rgAltRow td, .RadGrid_Metro .rgEditRow td, .RadGrid_Metro .rgFooter td {
-            border-style: none !important;
-            border-width: 0 0 0px 0px !important;
-        }
-
-        .RadGrid_Metro .rgHeader {
-            font-weight: bold !important;
-            color: #000000 !important;
-            font-size: 16px !important;
-        }
-
-        .RadGrid_Metro .rgMasterTable .rgSelectedCell, .RadGrid_Metro .rgSelectedRow {
-            color: #fff !important;
-            background: #9E9E9E !important;
-        }
-
-        .RadGrid_Metro .rgAltRow, .RadGrid_Metro .rgHoveredRow {
-            background-color: White !important;
-        }
-
-        .RadGrid .rgClipCells .rgHeader, .RadGrid .rgClipCells .rgFilterRow > td, .RadGrid .rgClipCells .rgRow > td, .RadGrid .rgClipCells .rgAltRow > td, .RadGrid .rgClipCells .rgEditRow > td, .RadGrid .rgClipCells .rgFooter > td {
-            overflow: hidden !important;
-            vertical-align: middle !important;
-            /*text-align: center !important;*/
-            font-size: 14px !important;
-            padding: 10px !important;
-            font-family: monospace !important;
-        }
-
-        table#ctl00_ContentMaster_GridUser_ctl00 {
-            font-weight: bold;
-        }
-
-        .RadGrid_Metro {
-            border-color: #ffffff !important;
-            border-color: #ffffff !important;
-            padding: 15px;
-            border-radius: 10px;
-        }
-
-        table.ctl00_ContentMaster_GridUser_ctl00_Header thead tr th {
-            background: #C5DCF8 !important;
-            text-align: center;
-            padding: 15px 20px;
-            border-right: 1px solid #2784F4 !important;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .bordernone {
-            border-right: 1px solid #ffffff !important;
-            border: none !important;
-        }
-
-        .RadGrid_Metro td.rgPagerCell {
-            border: 1px solid !important;
-            border-color: #E1F5FE !important;
-            padding: 8px !important;
         }
 
         .msgContainer {
@@ -288,34 +199,6 @@
                     margin-top: 5px;
                 }
 
-                .custom-tabs {
-                    background-color: #f1f3f6;
-                    padding: 6px;
-                    border-radius: 10px;
-                    gap: 6px;
-                }
-
-                .custom-tabs .nav-link {
-                    border-radius: 8px;
-                    padding: 10px 30px;
-                    font-weight: 600;
-                    font-size: 14px;
-                    color: #555;
-                    background-color: transparent;
-                    border: none;
-                    transition: all 0.3s ease;
-                }
-
-                .custom-tabs .nav-link.active {
-                    background-color: #2f6fed;
-                    color: #fff;
-                    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-                }
-
-                .custom-tabs .nav-link:hover {
-                    background-color: #e2e6f0;
-                    color: #000;
-                }
                 #txtDepartmentId option[disabled][selected] {
                     color: #6c757d;
                 }
@@ -325,6 +208,952 @@
                 }
 
 
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        /* ===== Theme copied from Index.aspx ===== */
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 400;
+            src: url('../webfonts/Inter-Regular.woff2') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 500;
+            src: url('../webfonts/Inter-Medium.woff2') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 600;
+            src: url('../webfonts/Inter-SemiBold.woff2') format('woff2');
+        }
+
+        @font-face {
+            font-family: 'Inter';
+            font-weight: 700;
+            src: url('../webfonts/Inter-Bold.woff2') format('woff2');
+        }
+        :root {
+            --navy: #04475B;
+            --side: #02465C;
+            --teal: #007A9A;
+            --amber: #FDB913;
+            --page: #F3F6F8;
+            --line: #E1E8ED;
+            --ink: #102A36;
+            --muted: #5F7484;
+            --font: 'Plus Jakarta Sans','Inter','Segoe UI',Arial,sans-serif
+        }
+
+        #mainRightPanel, #mainRightPanel button, #mainRightPanel input, #mainRightPanel select, #mainRightPanel textarea, .modal-content, .modal-content .form-control {
+            font-family: var(--font) !important;
+            -webkit-font-smoothing: antialiased
+        }
+
+        .screen-left-panel,
+        .screen-left-panel .screen-left-sticky {
+            background: var(--side) !important;
+            background-color: var(--side) !important;
+            color: #fff !important;
+        }
+
+            .screen-left-panel .hospital-title h5,
+            .screen-left-panel .hospital-title h6,
+            .screen-left-panel .hospital-title p,
+            .screen-left-panel .left-panel-menu a,
+            .screen-left-panel .profile-designation h6 {
+                color: #E2EEF2 !important;
+            }
+
+            .screen-left-panel .left-panel-menu ul li > a {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+
+        .home-menu-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border: 0;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .home-expand-arrow {
+            display: inline-block;
+            font-size: 11px;
+            transition: transform .2s ease;
+        }
+
+            .home-expand-arrow.is-rotated {
+                transform: rotate(180deg);
+            }
+
+        .home-child-dashboards {
+            display: none;
+            list-style: none;
+            margin: 4px 0 6px 14px;
+            padding: 4px 0 4px 10px;
+            border-left: 1.5px solid rgba(255, 255, 255, 0.28);
+        }
+
+            .home-child-dashboards.is-open {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+        .home-child-link {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 6px 10px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: #CFE2E8;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+
+            .home-child-link:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: #fff;
+            }
+
+            .home-child-link.is-active {
+                background: rgba(255, 255, 255, 0.18);
+                color: #fff;
+                font-weight: 700;
+            }
+
+        .screen-left-panel .add-task-link {
+            display: none !important;
+        }
+
+        #btnTraczoTabToggle,
+        .btn-traczo-menu-toggle,
+        .traczo-menu-popover {
+            display: none !important;
+        }
+
+        .app-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column
+        }
+
+        .app-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            padding: 10px 18px;
+            min-height: 68px
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0
+        }
+
+        .crumb {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: .7px;
+            text-transform: uppercase;
+            line-height: 15px
+        }
+
+            .crumb b {
+                color: var(--ink);
+                font-weight: 700
+            }
+
+        #dashboardMainTitle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 2px 0 0;
+            font-size: 22px;
+            line-height: 28px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: -.3px
+        }
+
+        #watchTutorial {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 24px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: #fff;
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-left: auto
+        }
+
+        .btn-add-task-top {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px;
+            height: 36px !important;
+            padding: 0 16px !important;
+            border: 0 !important;
+            border-radius: 9px !important;
+            background-color: var(--amber) !important;
+            background: var(--amber) !important;
+            color: #102A36 !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            cursor: pointer;
+            white-space: nowrap;
+            opacity: 1 !important;
+            visibility: visible !important;
+            box-shadow: 0 2px 8px rgba(253, 185, 19, 0.35);
+        }
+
+            .btn-add-task-top:hover {
+                background: #FFC93C !important;
+                color: #102A36 !important;
+            }
+
+            .btn-add-task-top span {
+                color: #102A36 !important;
+            }
+
+        .refresh-button {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--navy);
+            font-size: 17px;
+            cursor: pointer
+        }
+
+            .refresh-button:hover {
+                background: #EEF6F9
+            }
+
+            .refresh-button.refresh-spinning span {
+                display: inline-block;
+                animation: spinOnce .75s ease-in-out
+            }
+
+        @keyframes spinOnce {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .user-profile-wrap {
+            position: relative;
+            display: flex;
+            align-items: center
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 10px 0 6px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: background .15s ease,border-color .15s ease
+        }
+
+            .user-chip:hover {
+                background: #F3FAFC;
+                border-color: var(--teal)
+            }
+
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+            .user-avatar svg {
+                width: 14px;
+                height: 14px;
+                fill: none;
+                stroke: #fff;
+                stroke-width: 2
+            }
+
+        .user-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 16px;
+            white-space: nowrap
+        }
+
+        .user-caret {
+            width: 14px;
+            height: 14px;
+            stroke: var(--muted);
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0
+        }
+
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: 44px;
+            right: 0;
+            min-width: 176px;
+            padding: 6px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(4,40,55,.16);
+            z-index: 3500;
+            text-align: left
+        }
+
+            .user-dropdown.is-open {
+                display: block
+            }
+
+        .user-dropdown-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 11px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer
+        }
+
+            .user-dropdown-btn:hover {
+                background: #F3FAFC;
+                color: var(--navy)
+            }
+
+            .user-dropdown-btn.is-logout {
+                color: var(--navy);
+                border-top: 1px solid var(--line);
+                margin-top: 4px;
+                padding-top: 10px;
+                border-radius: 0 0 8px 8px
+            }
+
+            .user-dropdown-btn svg {
+                width: 15px;
+                height: 15px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 1.9;
+                flex-shrink: 0
+            }
+
+        #mainRightPanel.screen-right-panel {
+            min-width: 0;
+            padding: 0 !important;
+            background: var(--page) !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 16px;
+            color: var(--ink);
+            font-size: 13.5px;
+            text-align: left;
+            overflow: visible !important
+        }
+
+        #mainRightPanel * {
+            box-sizing: border-box
+        }
+
+        #mainRightPanel .app-top {
+            position: relative;
+            z-index: 50;
+            border-radius: 16px 16px 0 0;
+            padding: 10px 16px
+        }
+        #leftNavigationPanel.screen-left-panel,
+        #leftNavigationPanel .screen-left-sticky,
+        .screen-left-panel, .screen-left-panel .screen-left-sticky {
+            background: #02465C !important;
+            background-color: #02465C !important;
+            background-image: none !important;
+            color: #fff !important;
+            border-right: 1px solid rgba(255,255,255,.12) !important;
+        }
+
+        #leftNavigationPanel .left-panel-menu ul li > div.home-menu-head,
+        #leftNavigationPanel .hospital-title h5,
+        #leftNavigationPanel .hospital-title h6,
+        #leftNavigationPanel .hospital-title p,
+        #leftNavigationPanel .profile-designation h6 {
+            color: #E2EEF2 !important;
+        }
+
+        #leftNavigationPanel .home-child-link.is-active {
+            background: rgba(255,255,255,.18) !important;
+            color: #fff !important;
+        }
+
+        #leftNavigationPanel .left-panel-inner {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 16px 12px 14px;
+            box-sizing: border-box
+        }
+
+        #leftNavigationPanel .left-brand {
+            padding: 2px 2px 12px
+        }
+
+        #leftNavigationPanel .left-brand-image {
+            width: 100%;
+            height: 88px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 6px 16px rgba(0,0,0,.3)
+        }
+
+            #leftNavigationPanel .left-brand-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block
+            }
+
+            #leftNavigationPanel .left-brand-image::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 55%;
+                background: linear-gradient(to top,rgba(2,70,92,.92) 0%,rgba(2,70,92,.35) 55%,rgba(2,70,92,0) 100%)
+            }
+
+        #leftNavigationPanel .left-brand-text {
+            padding: 10px 4px 0
+        }
+
+        #leftNavigationPanel .left-brand-welcome {
+            display: block;
+            color: var(--amber);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .3px
+        }
+
+        #leftNavigationPanel .left-brand-text h6 {
+            margin: 1px 0 0;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 18px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-brand-text p {
+            margin: 1px 0 0;
+            color: rgba(255,255,255,.66);
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-add-task {
+            display: none
+        }
+
+        #leftNavigationPanel .left-nav {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            margin: 0 -2px;
+            padding: 0 2px
+        }
+
+            #leftNavigationPanel .left-nav::-webkit-scrollbar {
+                width: 6px
+            }
+
+            #leftNavigationPanel .left-nav::-webkit-scrollbar-thumb {
+                background: rgba(255,255,255,.18);
+                border-radius: 4px
+            }
+
+        #leftNavigationPanel .left-nav-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 14px 10px 6px;
+            color: rgba(255,255,255,.5);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .6px;
+            text-transform: uppercase
+        }
+
+        #leftNavigationPanel .left-nav-section-toggle {
+            cursor: pointer;
+            border-radius: 8px
+        }
+
+            #leftNavigationPanel .left-nav-section-toggle:hover {
+                background: rgba(255,255,255,.06);
+                color: rgba(255,255,255,.78)
+            }
+
+        #leftNavigationPanel .left-nav-list {
+            list-style: none;
+            margin: 0 0 4px;
+            padding: 0
+        }
+
+        #leftNavigationPanel .left-nav-item > a,
+        #leftNavigationPanel .left-nav-item > .left-nav-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: rgba(255,255,255,.86);
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+            transition: background .15s ease,color .15s ease
+        }
+
+            #leftNavigationPanel .left-nav-item > a:hover,
+            #leftNavigationPanel .left-nav-item > .left-nav-row:hover {
+                background: rgba(255,255,255,.08);
+                color: #fff
+            }
+
+        #leftNavigationPanel .left-nav-item.is-active > .left-nav-row {
+            background: rgba(255,255,255,.13);
+            color: #fff;
+            font-weight: 700
+        }
+
+            #leftNavigationPanel .left-nav-item.is-active > .left-nav-row::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 7px;
+                bottom: 7px;
+                width: 4px;
+                border-radius: 0 4px 4px 0;
+                background: var(--amber)
+            }
+
+        #leftNavigationPanel .left-nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            flex-shrink: 0;
+            color: rgba(255,255,255,.92)
+        }
+
+            #leftNavigationPanel .left-nav-icon svg {
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.9;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                display: block
+            }
+
+        #leftNavigationPanel .left-nav-text {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-nav-chevron {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            transition: transform .2s ease;
+            color: rgba(255,255,255,.7)
+        }
+
+            #leftNavigationPanel .left-nav-chevron svg {
+                width: 14px;
+                height: 14px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round
+            }
+
+            #leftNavigationPanel .left-nav-chevron.is-rotated {
+                transform: rotate(90deg)
+            }
+
+        #leftNavigationPanel .left-nav-children {
+            display: none;
+            list-style: none;
+            margin: 2px 0 8px 12px;
+            padding: 0 0 0 10px;
+            border-left: 1.5px solid rgba(255,255,255,.18)
+        }
+
+            #leftNavigationPanel .left-nav-children.is-open {
+                display: block
+            }
+
+            #leftNavigationPanel .left-nav-children li {
+                margin: 0
+            }
+
+        #leftNavigationPanel .home-child-link {
+            display: block;
+            width: 100%;
+            padding: 5px 8px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: rgba(255,255,255,.72);
+            font-family: var(--font);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .1px;
+            line-height: 1.3;
+            text-align: left;
+            cursor: pointer;
+            transition: background .15s ease,color .15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+            #leftNavigationPanel .home-child-link::before {
+                content: "–";
+                color: var(--amber);
+                margin-right: 6px;
+                font-weight: 700
+            }
+
+            #leftNavigationPanel .home-child-link:hover {
+                background: rgba(255,255,255,.09);
+                color: #fff
+            }
+
+            #leftNavigationPanel .home-child-link.is-active {
+                background: rgba(255,255,255,.18);
+                color: #fff;
+                font-weight: 700
+            }
+
+        #leftNavigationPanel .left-nav-masters {
+            display: none
+        }
+
+            #leftNavigationPanel .left-nav-masters.is-open {
+                display: block
+            }
+
+        #leftNavigationPanel .left-footer {
+            flex: 0 0 auto;
+            margin-top: 10px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,.14);
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        #leftNavigationPanel .left-footer-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.18);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0
+        }
+
+        #leftNavigationPanel .left-footer-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1
+        }
+
+        #leftNavigationPanel .left-footer-name {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        #leftNavigationPanel .left-footer-sub {
+            color: rgba(255,255,255,.6);
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        #leftNavigationPanel .left-footer-logout {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s ease
+        }
+
+            #leftNavigationPanel .left-footer-logout:hover {
+                background: rgba(255,255,255,.14)
+            }
+
+            #leftNavigationPanel .left-footer-logout svg {
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.9;
+                stroke-linecap: round;
+                stroke-linejoin: round
+            }
+
+        #leftNavigationPanel .home-menu-toggle-btn,
+        #leftNavigationPanel .home-menu-head,
+        #leftNavigationPanel .home-expand-arrow,
+        #leftNavigationPanel .home-child-dashboards {
+            display: none !important
+        }
+        .modal-content {
+            border: 0 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 24px 60px rgba(4,71,91,.28) !important;
+            background: #fff
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg,#04475B 0%,#007A9A 100%) !important;
+            border-bottom: 0 !important;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 14px 20px !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+            .modal-header .modal-title {
+                color: #fff !important;
+                font-size: 15px !important;
+                font-weight: 700 !important;
+                letter-spacing: .2px;
+                margin: 0 !important
+            }
+
+            .modal-header .btn-close {
+                background: transparent !important;
+                border: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                opacity: 1 !important;
+                display: flex;
+                align-items: center;
+                cursor: pointer
+            }
+
+                .modal-header .btn-close img {
+                    width: 18px;
+                    height: 18px
+                }
+
+        .modal-body {
+            padding: 18px 20px !important;
+            color: #102A36
+        }
+
+        .modal-footer {
+            border-top: 1px solid #E5EEF1 !important;
+            border-radius: 0 0 16px 16px !important;
+            padding: 12px 20px !important;
+            background: #F8FBFC
+        }
+
+        #addTask .addtask-header {
+            padding: 14px 18px !important;
+            border-radius: 10px;
+            margin: 0 0 16px
+        }
+
+            #addTask .addtask-header h5, #addTask .addtask-header span {
+                font-weight: 700 !important
+            }
+
+            #addTask .addtask-header .btn-close {
+                border: 0;
+                border-radius: 50%;
+                padding: 6px;
+                opacity: 1;
+                display: flex;
+                align-items: center;
+                cursor: pointer
+            }
+
+                #addTask .addtask-header .btn-close img, #addTask .floating.btn-close img {
+                    width: 18px;
+                    height: 18px
+                }
+
+        #leftNavigationPanel .left-nav-icon img,
+        #leftNavigationPanel .left-footer-logout img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.92;
+            display: block;
+        }
+
+        #leftNavigationPanel .left-nav-chevron img {
+            width: 14px;
+            height: 14px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.75;
+            display: block;
+        }
+
+        /* ===== Department page layout ===== */
+        body { background: var(--page); font-family: var(--font); color: var(--ink); }
+        .dept-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 3px 10px rgba(16,42,54,.05); }
+        .dept-toolbar .dept-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+        #mainRightPanel .dept-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--amber); color: var(--ink); font-size: 12.5px; font-weight: 700; text-decoration: none; cursor: pointer; }
+        #mainRightPanel .dept-btn:hover { background: #FFC93C; color: var(--ink); }
+        
+        .dept-search { position: relative; width: 280px; max-width: 100%; }
+        #mainRightPanel #TextSearchLocation { width: 100%; height: 36px; padding: 0 44px 0 10px; border: 1px solid #C9D6DE; border-radius: 8px; font-size: 12.5px; }
+        #mainRightPanel .dept-search .search-submit { position: absolute; top: 0; right: 0; transform: none; width: 36px; height: 36px; border: 0; border-radius: 0 8px 8px 0; cursor: pointer; background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 15px no-repeat; }
+        .custom-tabs { gap: 6px; padding: 6px; background: #EEF3F6; border-radius: 12px; }
+        .custom-tabs .nav-link { padding: 9px 22px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+        .custom-tabs .nav-link:hover { background: #E3F1F5; color: var(--ink); }
+        .custom-tabs .nav-link.active, .custom-tabs .nav-link.active:hover { background: var(--navy); color: #fff; box-shadow: 0 6px 14px rgba(4,71,91,.25); }
+
+        /* add / edit popup */
+        #addUser label { color: var(--muted); font-size: 11.5px; font-weight: 700; }
+        #addUser .form-control, #addUser .SumoSelect > .CaptionCont { border: 1px solid #C9D6DE; border-radius: 8px; font-size: 13px; }
+        #addUser .RequestIcons .btn { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 700; }
+        #addUser .RequestIcons .btn img { width: 16px; height: 16px; object-fit: contain; }
+        #addUser .RequestIcons .btn-outline { border: 1px solid #C9D6DE; background: #fff; color: var(--ink); }
+        #addUser .RequestIcons .btn-secondary { border: 0; background: var(--navy); color: #fff; }
+        #addUser #btnDeleteDepartment, #addUser #btnDeleteSubDepartment { border: 0; background: #C0392B !important; color: #fff; }
+        #addUser .RequestIcons table, #addUser .RequestIcons tbody, #addUser .RequestIcons tr { display: flex; align-items: center; gap: 6px; }
+        #addUser .RequestIcons td { padding: 0; }
+
+        /* icons */
+        #addUser #btnDeleteDepartment .dept-ico, #addUser #btnDeleteSubDepartment .dept-ico { color: #fff; }
+        .dept-ico { flex: 0 0 auto; }
+        /* row edit button: the image is added by Department.js, so it is redrawn here */
+        #mainRightPanel .RadGrid .add-task-link a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: #E3F1F5; }
+        #mainRightPanel .RadGrid .add-task-link a:hover { background: #CBE6EE; }
+        #mainRightPanel .RadGrid .add-task-link img, #mainRightPanel .RadGrid .rgRow td:first-child img, #mainRightPanel .RadGrid .rgAltRow td:first-child img { box-sizing: border-box; width: 18px !important; height: 18px !important; object-fit: none; object-position: -999px -999px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304475B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9M16.5 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center / contain no-repeat; }
+        /* page size box in the grid pager */
+        #mainRightPanel .RadGrid .rgPager .RadComboBox { width: 72px !important; }
+        #mainRightPanel .RadGrid .rgPager .RadComboBox input.rcbInput { width: 100% !important; height: 24px !important; min-height: 0 !important; margin: 0 !important; padding: 0 4px !important; color: var(--ink) !important; font-size: 12.5px !important; line-height: 24px !important; opacity: 1 !important; }
+
+        /* ===== Grid ===== */
+        #mainRightPanel .RadGrid { max-width: calc(100vw - 320px); text-align: left; border: 1px solid var(--line) !important; border-radius: 14px; overflow: hidden; background: #fff; font-family: var(--font); }
+        #mainRightPanel .RadGrid .rgHeader, #mainRightPanel .RadGrid th.rgResizeCol, #mainRightPanel .RadGrid .rgHeaderDiv, #mainRightPanel .RadGrid .rgHeaderWrapper { background: var(--navy) !important; border: 0 !important; }
+        #mainRightPanel .RadGrid .rgHeader, #mainRightPanel .RadGrid .rgHeader a { color: #fff !important; font-family: var(--font) !important; font-size: 12px !important; font-weight: 700 !important; padding: 12px 8px !important; vertical-align: middle !important; }
+        #mainRightPanel .RadGrid .rgRow td, #mainRightPanel .RadGrid .rgAltRow td { padding: 10px 8px !important; border-style: none none solid !important; border-width: 0 0 1px !important; border-color: var(--line) !important; font-family: var(--font) !important; font-size: 12.5px !important; vertical-align: middle !important; overflow: hidden; overflow-wrap: anywhere; }
+        #mainRightPanel .RadGrid .rgRow td { background: #fff; }
+        #mainRightPanel .RadGrid .rgAltRow td { background: #F8FAFB; }
+        #mainRightPanel .RadGrid .rgHoveredRow td { background: #EEF6F9; }
+        #mainRightPanel .RadGrid .rgSelectedRow td { background: #E3F1F5 !important; color: var(--ink) !important; }
+        #mainRightPanel .RadGrid .TatExceed td, #mainRightPanel .RadGrid tr.TatExceed > td { background-color: #fce4ec; }
+        #mainRightPanel .RadGrid .rgPager td { padding: 8px 10px; background: #fff; border: 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+        @media (max-width: 900px) {
+            #mainRightPanel .RadGrid { max-width: calc(100vw - 40px); }
+            #mainRightPanel .rpt-toolbar > [class*="col-"]:last-child { margin-left: 0; }
+        }
+        #mainRightPanel .rpt-toolbar > .rpt-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; flex: 0 1 auto; max-width: 100%; }
+        #mainRightPanel .rpt-period > .row { flex-wrap: nowrap; }
+        #mainRightPanel .rpt-period > .rpt-org { flex-basis: 100%; }
+        #tdGridPorter .RadGrid { max-width: 440px !important; }
     </style>
 </head>
 <body>
@@ -340,44 +1169,24 @@
         <asp:HiddenField ID="HFDWExportHeader" runat="server" ClientIDMode="Static" />
 
         <asp:HiddenField ID="HFDWSearchQuery" runat="server" ClientIDMode="Static" />
-                <style>
-            @keyframes tutorialBlink {
-                0%, 100% {
-                    opacity: 1;
-                    transform: scale(1);
-                }
-
-                50% {
-                    opacity: .35;
-                    transform: scale(1.25);
-                }
-            }
-        </style>
-
-        <div id="tutorialPopup"
-             style="position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 100001;">
-            <div style="width: 910px; max-width: 95%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.35);">
-
-                <div style="height: 78px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ECECEC; background: #fff;">
-                    <div style="display: flex; align-items: center; gap: 14px;">
-                        <div style="width: 38px; height: 38px; border-radius: 50%; background: #DDF8EF; color: #00A86B; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: 0 0 auto;">?</div>
+        <div id="tutorialPopup" style="position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 100001;">
+            <div style="width: 910px; max-width: 95%; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35);">
+                <div style="height: 68px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ECECEC; background: #fff;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 34px; height: 34px; border-radius: 50%; background: #DBEAFE; color: #1E40AF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">?</div>
                         <div>
-                            <h3 style="margin: 0; font-size: 20px; color: #16213E; font-weight: 700; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">Video Tutorial</h3>
-                            <p style="margin: 2px 0 0; font-size: 14px; color: #8A94A6; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">A quick walkthrough of the admin console</p>
+                            <h3 style="margin: 0; font-size: 17px; color: #111827; font-weight: 700;">Video Tutorial</h3>
+                            <p style="margin: 1px 0 0; font-size: 12px; color: #6B7280;">A quick walkthrough of the admin console</p>
                         </div>
                     </div>
-                    <button type="button" id="closeTutorial"
-                            style="width: 42px; height: 42px; min-width: 42px; min-height: 42px; border: none; border-radius: 50%; background: #EEF3F8; color: #6B7280; font-size: 20px; font-weight: 700; cursor: pointer; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; font-family: Arial, sans-serif;">&#10005;</button>
+                    <button type="button" id="closeTutorial" style="width: 36px; height: 36px; border: none; border-radius: 50%; background: #F3F4F6; color: #4B5563; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;">&#10005;</button>
                 </div>
-
-                <div style="background: #1B1B1B; min-height: 420px; display: flex; align-items: center; justify-content: center;">
-                    <video id="tutorialVideo" controls preload="metadata"
-                           style="width: 100%; display: block; background: #000; min-height: 420px; max-height: 520px;">
+                <div style="background: #1B1B1B; min-height: 400px; display: flex; align-items: center; justify-content: center;">
+                    <video id="tutorialVideo" controls preload="metadata" style="width: 100%; display: block; background: #000; min-height: 400px; max-height: 500px;">
                         <source src="/videos/AdminTutorial.mp4" type="video/mp4">
                         Your browser does not support the video tag.
                     </video>
                 </div>
-
             </div>
         </div>
 
@@ -439,219 +1248,152 @@
                 <div class="main-screen-inner">
 
                     <!-- Left Panel -->
-                    <div class="screen-left-panel">
+                    <div class="screen-left-panel" id="leftNavigationPanel">
                         <div class="screen-left-sticky">
-                            <div>
-                                <div class="traczo-logo">
-                                    <a href="../Index/Index.aspx">
-                                        <img src="../images/Traczo.svg" alt="Traczo">
-                                    </a>
+                            <div class="left-panel-inner">
+                                <div class="left-brand">
+                                    <div class="left-brand-image">
+                                        <img src="../images/hospital.jpg" alt="Hospital">
+                                    </div>
+                                    <div class="left-brand-text">
+                                        <span class="left-brand-welcome">Welcome</span>
+                                        <h6>Apollo Hospitals</h6>
+                                        <p>Jubilee Hills, Hyderabad</p>
+                                    </div>
                                 </div>
-                                <div class="hospital-img">
-                                    <img src="../images/hospitaleq.jpg" alt="Hospital">
-                                </div>
-                                <div class="hospital-title">
-                                    <h5>Welcome</h5>
-                                    <h6>Burjeel Medical City (BMC)</h6>
-                                    <p>Mohamed Bin Zayed City - Abu Dhabi - United Arab Emirates</p>
-                                </div>
-                                <div class="left-panel-menu">
-                                    <ul>
-                                        <li>
-                                            <a href="../Index/Index.aspx">
-                                                <span>
-                                                    <img src="../images/home.png" alt="Home"></span> Home
-                                            </a>
+                                <nav class="left-nav">
+                                    <div class="left-nav-section">Operations</div>
+                                    <ul class="left-nav-list">
+                                        <li class="left-nav-item is-open" id="homeNavItem">
+                                            <div class="left-nav-row" onclick="handleHomeMenuClick(event);">
+                                                <span class="left-nav-icon">
+                                                    <img src="../images/home.png" alt="Home"></span>
+                                                <span class="left-nav-text">Home</span>
+                                                <span class="left-nav-chevron is-rotated" id="homeExpandArrow">
+                                                    <img src="../images/right-arrow.png" alt=""></span>
+                                            </div>
+                                            <ul id="homeChildDashboardsList" class="left-nav-children is-open">
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divExecutiveDashboard" onclick="goHomeTab(&#39;divExecutiveDashboard&#39;);">Executive / Operations</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divCommandCenter" onclick="goHomeTab(&#39;divCommandCenter&#39;);">Department Command</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divWorkforce" onclick="goHomeTab(&#39;divWorkforce&#39;);">Workforce Optimization</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divAIModules" onclick="goHomeTab(&#39;divAIModules&#39;);">AI Modules</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divPatientExp" onclick="goHomeTab(&#39;divPatientExp&#39;);">Patient Experience</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divPredictive" onclick="goHomeTab(&#39;divPredictive&#39;);">Predictive Demand</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divSLA" onclick="goHomeTab(&#39;divSLA&#39;);">SLA &amp; Compliance</button>
+                                                </li>
+                                                <li>
+                                                    <button type="button" class="home-child-link" data-target-tab="divTraczo" onclick="goHomeTab(&#39;divTraczo&#39;);">Dial 50 Tasks</button>
+                                                </li>
+                                            </ul>
                                         </li>
-                                        <li style="display: none">
-                                            <a href="dashboard.html">
-                                                <span>
-                                                    <img src="../images/dashboard.png" alt="Dashboard"></span> Dashboard
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#" onclick="redirectFloorwiseTrac()">
-                                                <span>
-                                                    <img src="../images/world-map.png" alt="Map"></span> Map
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Track/TrackNew.aspx">
-                                                <span>
-                                                    <img src="../images/doc.png" alt="Track"></span> Track
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Reports/Report.aspx">
-                                                <span>
-                                                    <img src="../images/clipboard.png" alt="Reports"></span> Reports
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Planner/Planner.aspx">
-                                                <span>
-                                                    <img src="../images/spiral-calendar.png" alt="Planner"></span> Planner
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/Category.aspx">
-                                                <span>
-                                                    <img src="../images/category-master.png" alt="Task Types"></span> Task Types
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Porter.aspx">
-                                                <span>
-                                                    <img src="../images/porter-master.png" alt="Porter Master"></span> Porter Master
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/Users.aspx">
-                                                <span>
-                                                    <img src="../images/porter-master.png" alt="Location Master"></span> User Master
-                                            </a>
-                                        </li>
-                                            <li>
-                                            <a href="../Master/Equipment.aspx">
-                                                <span>
-                                                    <img src="../images/Equipment.png" alt="Location Master"></span> Equipment Master
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Locations.aspx">
-                                                <span>
-                                                    <img src="../images/location.png" alt="Location Master"></span> Location Master
-                                            </a>
-                                        </li>
-                                           <li class="current-menu-item">
-                                            <a href="../Master/Department.aspx">
-                                                <span>
-                                                    <img src="../images/location.png" alt="Location Master"></span> Department Master
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="../Master/PerformLogs.aspx">
-                                                <span>
-                                                    <img src="../images/priority.png" alt="Location Master"></span> P3rform Logs
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a onclick="javascript:Bulk();" href="#">
-                                                <span>
-                                                    <img src="../images/upload-task.png" alt="Upload Tasks"></span> Upload Tasks
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Group.aspx">
-                                                <span>
-                                                    <img src="../images/group-master.png" alt="Group Master"></span> Group Master
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="../Master/Remarks.aspx">
-                                                <span>
-                                                    <img src="../images/memo.png" alt="Group Master"></span> Remarks Master
-                                            </a>
-                                        </li>
+                                        <li class="left-nav-item"><a href="../Reports/Report.aspx"><span class="left-nav-icon">
+                                            <img src="../images/clipboard.png" alt="Reports"></span><span class="left-nav-text">Reports</span></a></li>
+                                        <li class="left-nav-item"><a href="../Track/TrackNew.aspx"><span class="left-nav-icon">
+                                            <img src="../images/doc.png" alt="Track"></span><span class="left-nav-text">Track</span></a></li>
+                                        <li class="left-nav-item tz-hide" id="pageLinkPlanner"><a href="../Planner/Planner.aspx"><span class="left-nav-icon">
+                                            <img src="../images/spiral-calendar.png" alt="Planner"></span><span class="left-nav-text">Planner</span></a></li>
+                                        <li class="left-nav-item tz-hide"><a href="#" onclick="Bulk();return false;"><span class="left-nav-icon">
+                                            <img src="../images/upload-task.png" alt="Upload Tasks"></span><span class="left-nav-text">Upload Tasks</span></a></li>
                                     </ul>
+                                </nav>
+                                <div class="left-footer">
+                                    <div class="left-footer-avatar" id="leftFooterAvatar">AD</div>
+                                    <div class="left-footer-info">
+                                        <span class="left-footer-name" id="spanUserName">admin</span>
+                                        <span class="left-footer-sub">Powered by Dial50</span>
+                                    </div>
+                                    <button type="button" class="left-footer-logout" onclick="handleTraczoLogout(event);" title="Logout" aria-label="Logout">
+                                        <img src="../images/logout.png" alt="Logout">
+                                    </button>
                                 </div>
-                            </div>
-                            <br />
-                            <br />
-                            <br />
-                            <div>
-                                <div class="profile-link" onmouseover="HoverOpenSideBar()" onmouseout="OutOpenSideBar()">
-                                    <div class="profile-img">
-                                        <%--<img src="../images/User.png" class="ImgUser" alt="Profile">--%>
-                                    </div>
-                                    <div class="profile-designation">
-                                        <h6><span id="spanUserName"> </span> <br /> <br /> <span style="text-decoration: underline; font-size: 12px;">Log out</span></h6>
-                                    </div>
-                                    <a href="../login.aspx" class="stretched-link"></a>
-                                    <img src="../images/User.png" class="ImgUser" onmouseover="HoverOpenSideBar()" alt="Profile" />
-
-
-                                    <div class="DivPassword" id="DivPassword" style="display: none" align="left">
-                                        <ul class='Pmenu'>
-                                            <li><a onclick="ChangePassword();">Change Password </a></li>
-
-                                        </ul>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
-
-
                     </div>
 
 
                     <!-- /Left Panel -->
 
                     <!-- Right Panel -->
-                    <div class="screen-right-panel">
-                        <div class="section-head">
-                            <div class="section-head-left">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <h5>Department</h5>
-
-                                    </div>
-
-                                    <div class="col-md-6">
-
-                                    <button type="button" class="btn btn-primary w-100" id="BtnRemarks" onclick="addDepartment();">
-                                        <img src="../images/memo.png">
-                                        <span id="txtBtnRemarks">Add</span>
-
-                                    </button>
-                                    </div>
-                                                                         <div style="display: flex; justify-content: flex-start; padding: 4px 0 10px 2px;">
-                                            <button type="button" id="watchTutorial"
-                                                title="Diet Type Management Info"
-                                                onmouseover="this.style.background='rgba(100,116,139,.18)';"
-                                                onmouseout="this.style.background='rgba(100,116,139,.10)';"
-                                                style="background: rgba(100,116,139,.10); border: 1px solid rgba(100,116,139,.18); border-radius: 20px; height: 30px; padding: 0 11px 0 8px; display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; font-weight: 600; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: pointer; transition: .2s;">
-
-                                                <svg viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    style="width: 16px; height: 16px; flex-shrink: 0;">
-                                                    <circle cx="12" cy="12" r="9"
-                                                        stroke="currentColor"
-                                                        stroke-width="2.5" />
-                                                    <path d="M12 10.5V16"
-                                                        stroke="currentColor"
-                                                        stroke-width="2.5"
-                                                        stroke-linecap="round" />
-                                                    <circle cx="12" cy="7.5" r="1.4"
-                                                        fill="currentColor" />
-                                                </svg>
-
-                                                <span>Info</span>
-
-                                            </button>
-                                </div>
+                    <div class="screen-right-panel" id="mainRightPanel">
+                        <div class="app-top">
+                            <div class="top-left">
+                                <div>
+                                    <div class="crumb">Masters &amp; settings / <b>Department</b></div>
+                                    <h1 id="dashboardMainTitle">
+                                        <span>Department</span>
+                                        <button type="button" id="watchTutorial" title="Diet Type Management Info">
+                                            <svg viewBox="0 0 24 24" fill="none" style="width: 12px; height: 12px;">
+                                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                                                <path d="M12 10.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                                <circle cx="12" cy="7.5" r="1.2" fill="currentColor" />
+                                            </svg>
+                                            <span>Info</span>
+                                        </button>
+                                    </h1>
                                 </div>
                             </div>
-                            <div class="section-head-right d-flex align-items-center">
-                                 <div id="tdExport">
-
-                                    <asp:LinkButton ID="ExportLocations" runat="server" class="GridHeader" OnClientClick="return DatValidate();"
-                                        OnClick="Export_Department"> <img src="../images/Exports.PNG" style="max-width:40px;margin-right: 20px;">
-                                    </asp:LinkButton>
-
-                                </div>
-                                <div class="search-wrap shadow w-100">
-                                    <div class="search-box">
-                                        <form>
-                                            <input type="search" maxlength="30" autocomplete="off webauthn" id="TextSearchLocation" class="form-control">
-                                            <input type="submit" value="" class="search-submit" onclick="LoadProcess(); return false;">
-                                        </form>
+                            <div class="top-right">
+                                <div class="user-profile-wrap" id="userProfileWrap">
+                                    <button type="button" class="user-chip" id="userChipTrigger" onclick="toggleUserProfileDropdown(event);" aria-expanded="false" aria-haspopup="true">
+                                        <div class="user-avatar">
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="M20 21v-2c0-2.200-1.800-4-4-4H8c-2.200 0-4 1.800-4 4v2" />
+                                                <circle cx="12" cy="7" r="4" />
+                                            </svg>
+                                        </div>
+                                        <span class="user-name" id="spndepNursname">Loading...</span>
+                                        <svg class="user-caret" viewBox="0 0 24 24">
+                                            <path d="M6 9l6 6 6-6" />
+                                        </svg>
+                                    </button>
+                                    <div class="user-dropdown" id="userProfileDropdown" role="menu">
+                                        <button type="button" class="user-dropdown-btn" onclick="closeUserProfileDropdown(); ChangePassword();">
+                                            <svg viewBox="0 0 24 24">
+                                                <rect x="3" y="11" width="18" height="11" rx="2" />
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                            </svg>
+                                            <span>Change Password</span>
+                                        </button>
+                                        <button type="button" class="user-dropdown-btn is-logout" onclick="handleTraczoLogout(event);">
+                                            <svg viewBox="0 0 24 24">
+                                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                                            </svg>
+                                            <span>Logout</span>
+                                        </button>
                                     </div>
+                                    <div class="user-dept" style="display: none;"><span id="spnUserTypeLabel"></span><span id="spndepNurslocdept"></span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="app-content">
+                        <div class="dept-toolbar">
+                            <button type="button" class="dept-btn" id="BtnRemarks" onclick="addDepartment();">
+                                <svg class="dept-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                <span id="txtBtnRemarks">Add</span>
+                            </button>
+                            <div class="dept-right">
+                                <div id="tdExport">
+                                    <asp:LinkButton ID="ExportLocations" runat="server" class="GridHeader dept-btn" OnClientClick="return DatValidate();"
+                                        OnClick="Export_Department"> <svg class="dept-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> <span>Export</span>
+                                    </asp:LinkButton>
+                                </div>
+                                <div class="search-box dept-search">
+                                    <input type="search" maxlength="30" autocomplete="off webauthn" id="TextSearchLocation" class="form-control">
+                                    <input type="submit" value="" class="search-submit" onclick="LoadProcess(); return false;">
                                 </div>
                             </div>
                         </div>
@@ -715,6 +1457,7 @@
 
                         <div class="loaderElement" style="display: none">
                             <div class="loader-spinner"></div>
+                        </div>
                         </div>
                     </div>
                     <!-- /Right Panel -->
@@ -913,7 +1656,7 @@
                                                                     </div>
                                                                     <div class="col-sm-4">
                                                                         <button type="button" class="btn btn-secondary w-100" onclick="submitDepartment('main');">
-                                                                            <img src="../images/envelope.png"> Submit
+                                                                            <svg class="dept-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Submit
                                                                         </button>
                                                                     </div>
                                                                     <div class="col-sm-4">
@@ -921,7 +1664,7 @@
                                                                             <table>
                                                                                 <tr>
                                                                                     <td align="center">
-                                                                                        <img src="../images/delete.png">
+                                                                                        <svg class="dept-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
                                                                                     </td>
                                                                                 </tr>
                                                                                 <tr>
@@ -997,7 +1740,7 @@
                                                                     </div>
                                                                     <div class="col-sm-4">
                                                                         <button type="button" class="btn btn-secondary w-100" onclick="submitDepartment('sub');">
-                                                                            <img src="../images/envelope.png"> Submit
+                                                                            <svg class="dept-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Submit
                                                                         </button>
                                                                     </div>
                                                                     <div class="col-sm-4">
@@ -1005,7 +1748,7 @@
                                                                             <table>
                                                                                 <tr>
                                                                                     <td align="center">
-                                                                                        <img src="../images/delete.png">
+                                                                                        <svg class="dept-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
                                                                                     </td>
                                                                                 </tr>
                                                                                 <tr>
@@ -1160,6 +1903,103 @@
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script src="../js/jquery.sumoselect.min.js"></script>
         <script src="../js/style.js"></script>
+        <script type="text/javascript">
+            function handleTraczoLogout(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                closeUserProfileDropdown();
+                try {
+                    sessionStorage.clear();
+                } catch (err) { }
+                window.location = "../Login.aspx";
+            }
+
+            function toggleUserProfileDropdown(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var dd = document.getElementById('userProfileDropdown');
+                var chip = document.getElementById('userChipTrigger');
+                if (!dd) return;
+                var willOpen = !dd.classList.contains('is-open');
+                dd.classList.toggle('is-open', willOpen);
+                if (chip) chip.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            }
+
+            function closeUserProfileDropdown() {
+                var dd = document.getElementById('userProfileDropdown');
+                var chip = document.getElementById('userChipTrigger');
+                if (dd) dd.classList.remove('is-open');
+                if (chip) chip.setAttribute('aria-expanded', 'false');
+            }
+
+            function setHomeChildrenExpanded(expanded) {
+                var subList = document.getElementById('homeChildDashboardsList');
+                var arrow = document.getElementById('homeExpandArrow');
+                if (subList) {
+                    subList.classList.toggle('is-open', !!expanded);
+                }
+                if (arrow) {
+                    arrow.classList.toggle('is-rotated', !!expanded);
+                }
+            }
+
+            function handleHomeMenuClick(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var subList = document.getElementById('homeChildDashboardsList');
+                var isOpen = subList && subList.classList.contains('is-open');
+                setHomeChildrenExpanded(!isOpen);
+            }
+
+            function toggleMastersSection(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var list = document.getElementById('mastersMenuList');
+                var chev = document.getElementById('mastersChevron');
+                if (!list) return;
+                var willOpen = !list.classList.contains('is-open');
+                list.classList.toggle('is-open', willOpen);
+                if (chev) chev.classList.toggle('is-rotated', willOpen);
+            }
+
+            /* Home child menus live on Index.aspx: remember the chosen tab, then open Index */
+            function goHomeTab(tabId) {
+                try { sessionStorage.setItem('TraczoTargetTab', tabId); } catch (err) { }
+                window.location = "../Index/Index.aspx";
+            }
+
+            $(function () {
+                var userName = sessionStorage.getItem('NAME') || 'Admin';
+                $('#spndepNursname, #spanUserName').text(userName);
+                var initials = $.trim(userName).split(/\s+/).map(function (p) { return p.charAt(0).toUpperCase(); }).join('').substring(0, 2);
+                $('#leftFooterAvatar').text(initials || 'AD');
+
+                /* same role-wise child menus as Index.aspx */
+                var roleId = parseInt(sessionStorage.getItem('ROLE'), 10), allowed = null;
+                if (roleId === 14) allowed = ['divTraczo', 'divPatientExp'];
+                else if (roleId === 15) allowed = ['divTraczo', 'divCommandCenter', 'divAIModules', 'divSLA', 'divPatientExp'];
+                if (allowed) {
+                    $('.home-child-link').each(function () {
+                        $(this).closest('li').toggle(allowed.indexOf($(this).attr('data-target-tab')) > -1);
+                    });
+                }
+
+                $(document).on('click', function (e) {
+                    if (!$(e.target).closest('#userProfileWrap').length) closeUserProfileDropdown();
+                });
+                $(document).on('keydown', function (e) {
+                    if (e.key === 'Escape') closeUserProfileDropdown();
+                });
+            });
+        </script>
 
     </form>
 </body>
