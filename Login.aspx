@@ -1,5 +1,6 @@
 <%@ Page Language="C#" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="Login" %>
 
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <title>DIAL 50 | AI Healthcare System</title>
@@ -10,359 +11,157 @@
 
 <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; width: 100%; overflow: hidden; }
-
-    body.login-screen {
-        font-family: 'Segoe UI', 'SF Pro Text', 'Helvetica Neue', sans-serif;
-        font-weight: 500;
-        min-height: 100vh;
-        background-image: url('images/login-img_old.png');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
-        position: relative;
-        overflow: hidden;
-    }
-
+    html { background: #04222F; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body.login-screen { min-height: 100vh; font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #102A36; -webkit-font-smoothing: antialiased; }
+    /* only the hospital photo, on its own fixed layer so it never flickers */
     body.login-screen::before {
-        content: '';
-        position: fixed; inset: 0; z-index: 0;
-        background: rgba(0, 0, 0, 0.4);
+        content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1;
+        background-color: #04222F;
+        background-image: linear-gradient(90deg, rgba(3,30,42,.94) 0%, rgba(3,38,52,.80) 45%, rgba(3,38,52,.45) 100%), url('images/login-img_old.png');
+        background-size: cover; background-position: center; background-repeat: no-repeat;
     }
+    input, button, label { font-family: inherit; }
 
-    body.login-screen::after {
-        content: '';
-        position: fixed; inset: 0; z-index: 0; pointer-events: none;
-        background-image: linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px);
-        background-size: 52px 52px;
-    }
+    .shell { display: flex; flex-direction: column; min-height: 100vh; padding: 28px 5vw 18px; }
+    .stage { flex: 1 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 48px; width: 100%; max-width: 1280px; margin: 0 auto; }
 
-    .orb { position: fixed; border-radius: 50%; filter: blur(100px); z-index: 0; pointer-events: none; animation: driftOrb 22s ease-in-out infinite; }
-    .orb-a { width: 600px; height: 600px; background: rgba(29,78,216,0.24); top: -18%; left: -15%; animation-delay: 0s; }
-    .orb-b { width: 450px; height: 450px; background: rgba(59,130,246,0.16); bottom: -10%; right: -2%; animation-delay: -9s; }
-    .orb-c { width: 300px; height: 300px; background: rgba(99,102,241,0.12); top: 30%; right: 20%; animation-delay: -16s; }
-    @keyframes driftOrb {
-        0%,100% { transform: translate(0,0) scale(1); }
-        33% { transform: translate(28px,-20px) scale(1.04); }
-        66% { transform: translate(-20px,16px) scale(0.97); }
-    }
+    /* ===== Left: text only, straight on the photo ===== */
+    .intro { flex: 1 1 0; min-width: 0; max-width: 620px; color: #fff; }
+    .wordmark { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 40px; }
+    .wordmark b { font-size: 30px; font-weight: 800; letter-spacing: 5px; white-space: nowrap; }
+    .wordmark b em { font-style: normal; color: #FDB913; }
+    .wordmark span { padding-left: 14px; border-left: 2px solid rgba(255,255,255,.35); font-size: 11px; font-weight: 700; letter-spacing: 2px; line-height: 1.7; text-transform: uppercase; color: #CFE3EA; }
+    .intro h1 { font-size: 46px; font-weight: 800; line-height: 1.15; letter-spacing: -1px; }
+    .intro h1 em { display: block; font-style: normal; color: #FDB913; }
+    .intro p { max-width: 500px; margin-top: 16px; font-size: 15px; line-height: 1.7; color: #D3E5EC; }
+    .feat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 22px 28px; gap: 22px 28px; margin-top: 38px; list-style: none; }
+    .feat-list li { padding-top: 14px; border-top: 1px solid rgba(255,255,255,.22); font-size: 13.5px; font-weight: 700; }
+    .feat-list span { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: #AFC9D3; }
 
-    .page-wrapper { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
+    /* ===== Right: sign-in card ===== */
+    .login-card { flex: 0 0 440px; max-width: 100%; background: #fff; border-top: 5px solid #FDB913; border-radius: 16px; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+    .signin-pane { padding: 34px 38px 28px; }
+    .footer { max-width: 1280px; width: 100%; margin: 14px auto 0; font-size: 11.5px; color: #AFC9D3; }
 
-    .card-shell {
-        display: flex; width: 100%; max-width: 1100px;
-        height: calc(100vh - 48px); max-height: 860px; min-height: 560px;
-        border-radius: 28px; overflow: hidden;
-        box-shadow: 0 0 0 1px rgba(59,130,246,0.22), 0 40px 90px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.05);
-        animation: riseCard 0.65s cubic-bezier(.22,.68,0,1.15) both;
-    }
-    @keyframes riseCard {
-        from { opacity: 0; transform: translateY(30px) scale(0.97); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    .hospital-select-wrap { margin-bottom: 18px; }
+    .chosen { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px 9px 9px; border: 1px solid #BFE0E9; border-radius: 12px; background: #EAF6F9; color: #5F7484; font-size: 12px; text-align: left; cursor: pointer; }
+    .chosen:hover { border-color: #007A9A; }
+    .chosen:focus-visible { outline: 3px solid #007A9A; outline-offset: 2px; }
+    .chosen:disabled { cursor: default; border-color: #BFE0E9; }
+    .chosen img { flex-shrink: 0; width: 64px; height: 44px; object-fit: cover; border-radius: 8px; background: #CFE3EA; }
+    .chosen > span { flex: 1; min-width: 0; }
+    .chosen strong { display: block; font-size: 14px; color: #04475B; overflow-wrap: anywhere; word-break: break-word; }
+    .chosen .change { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #007A9A; }
+    .chosen:disabled .change { display: none; }
+    .no-hospital { padding: 14px; text-align: center; font-size: 13px; color: #A5281B; border: 1px dashed #E3B5AF; border-radius: 12px; }
 
-    .panel-left {
-        flex: 0 0 420px; padding: 52px 44px;
-        background: rgba(4, 10, 26, 0.65);
-        backdrop-filter: blur(32px) saturate(150%);
-        -webkit-backdrop-filter: blur(32px) saturate(150%);
-        border-right: 1px solid rgba(59,130,246,0.15);
-        display: flex; flex-direction: column; justify-content: space-between;
-        position: relative; overflow: hidden;
-    }
+    /* ===== Hospital picker window ===== */
+    .picker { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9000; align-items: center; justify-content: center; padding: 16px; background: rgba(2,28,38,.78); }
+    .picker.open { display: flex; }
+    .picker-box { display: flex; flex-direction: column; width: 100%; max-width: 900px; max-height: 100%; padding: 22px; border-radius: 18px; background: #fff; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+    .picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .picker-head h2 { font-size: 19px; font-weight: 800; color: #04475B; }
+    .picker-close { flex-shrink: 0; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #EEF3F6; color: #102A36; font-size: 20px; cursor: pointer; }
+    .hospital-search { display: none; position: relative; margin-bottom: 12px; }
+    .hospital-search i { position: absolute; left: 14px; top: 50%; margin-top: -7px; font-size: 14px; color: #5F7484; pointer-events: none; }
+    .hospital-search input { display: block; width: 100%; height: 42px; padding: 0 12px 0 40px; border: 1px solid #C9D6DE; border-radius: 10px; background: #fff; font-size: 14px; color: #102A36; outline: none; }
+    .hospital-search input:focus { border-color: #007A9A; box-shadow: 0 0 0 3px rgba(0,122,154,.18); }
 
-    .ring { position: absolute; border-radius: 50%; pointer-events: none; border: 1px solid rgba(59,130,246,0.10); }
-    .ring-1 { width: 300px; height: 300px; bottom: -100px; right: -100px; animation: spinRing 40s linear infinite; }
-    .ring-2 { width: 200px; height: 200px; bottom: -52px; right: -52px; animation: spinRing 28s linear infinite reverse; }
-    @keyframes spinRing { to { transform: rotate(360deg); } }
-
-    .logo-wrap { width: 100%; display: flex; justify-content: center; margin-top: -38px; margin-bottom: 12px; position: relative; z-index: 2; }
-    .logo-wrap img { width: 200px; height: 200px; object-fit: contain; filter: drop-shadow(0 0 24px rgba(59,130,246,0.70)) drop-shadow(0 0 8px rgba(59,130,246,0.50)) brightness(1.15); animation: floatLogo 4s ease-in-out infinite; }
-    @keyframes floatLogo { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-
-    .brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 2; margin-bottom: 24px; }
-    .brand-title { font-family: 'Segoe UI', 'SF Pro Display', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 4px; color: #ffffff; text-transform: uppercase; line-height: 1; margin-left: -70px !important; }
-    .brand-sub { display: block; font-size: 10px; font-weight: 600; letter-spacing: 3px; color: #6a85b0; text-transform: uppercase; margin-top: 5px; margin-left: -70px; }
-
-    .left-body { flex: 1; position: relative; z-index: 2; min-height: 0; }
-    .panel-headline { font-size: 32px; font-weight: 800; line-height: 1.25; color: #ffffff; margin-bottom: 12px; }
-    .panel-headline em { font-style: normal; color: #60a5fa; }
-    .panel-desc { font-size: 14px; color: #8a9ec0; line-height: 1.78; margin-bottom: 28px; font-weight: 400; }
-
-    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .feat-item { display: flex; align-items: center; gap: 14px; padding: 13px 17px; background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.18); border-radius: 12px; transition: all .25s ease; cursor: default; }
-    .feat-item:hover { background: rgba(59,130,246,0.18); border-color: rgba(59,130,246,0.40); }
-    .feat-icon { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(59,130,246,0.25); color: #80b4ff; font-size: 14px; }
-    .feat-copy strong { display: block; font-size: 14px; font-weight: 700; color: #e0e8f5; }
-    .feat-copy span { font-size: 12px; font-weight: 500; color: #7a8eb0; }
-
-    .left-foot { position: relative; z-index: 2; padding-top: 24px; border-top: 1px solid rgba(59,130,246,0.15); font-size: 11px; font-weight: 500; color: #ffffff; letter-spacing: 0.5px; }
-
-    .panel-right {
-        flex: 1; min-width: 0; padding: 40px 68px;
-        background: rgba(5, 12, 30, 0.55);
-        backdrop-filter: blur(32px) saturate(150%);
-        -webkit-backdrop-filter: blur(32px) saturate(150%);
-        display: flex; flex-direction: column;
-        overflow-y: auto; overflow-x: hidden;
-    }
-    .panel-right::before, .panel-right::after { content: ''; flex: 1 0 0; }
-    .panel-right::-webkit-scrollbar { width: 6px; }
-    .panel-right::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.35); border-radius: 6px; }
-
-    .eyebrow {
-        display: inline-flex; align-items: center; gap: 9px;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif;
-        font-size: 11px; font-weight: 600; letter-spacing: 2.5px;
-        color: #80b4ff; text-transform: uppercase;
-        background: rgba(59,130,246,0.12);
-        border: 1px solid rgba(59,130,246,0.25);
-        padding: 6px 16px; border-radius: 100px;
-        margin-bottom: 16px; width: fit-content; flex-shrink: 0;
-    }
-    .eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3b82f6; animation: blinkDot 1.8s ease-in-out infinite; }
-    @keyframes blinkDot { 0%,100% { opacity: 1; } 50% { opacity: 0.15; } }
-
-    .form-title { font-size: 38px; font-weight: 800; line-height: 1.2; color: #ffffff; letter-spacing: -0.5px; margin-bottom: 10px; flex-shrink: 0; }
-    .form-subtitle { font-size: 15px; color: #8a9ec0; margin-bottom: 18px; font-weight: 400; line-height: 1.6; flex-shrink: 0; }
-
-    .error-bar {
-        display: none; align-items: center; gap: 12px;
-        background: rgba(220, 38, 38, 0.14);
-        border: 1px solid rgba(248,113,113,0.40);
-        border-left: 4px solid #ef4444;
-        border-radius: 10px; padding: 14px 18px;
-        color: #fca5a5; font-size: 14px; font-weight: 500;
-        margin-bottom: 20px; flex-shrink: 0;
-    }
-    .error-bar.show { display: flex; animation: shakeIn 0.4s cubic-bezier(.36,.07,.19,.97); }
-    .error-bar i { font-size: 16px; color: #f87171; flex-shrink: 0; }
-    @keyframes shakeIn {
-        0% { transform: translateX(-8px); opacity: 0; }
-        40% { transform: translateX(6px); }
-        70% { transform: translateX(-4px); }
-        100% { transform: translateX(0); opacity: 1; }
-    }
-
-    #formLogin { flex-shrink: 0; }
-    .field { margin-bottom: 18px; }
-    .field-label {
-        display: flex; align-items: center; gap: 9px;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif;
-        font-size: 11px; font-weight: 600; letter-spacing: 2px;
-        text-transform: uppercase; color: #ffffff; margin-bottom: 11px;
-    }
-    .field-label i { color: #3b82f6; font-size: 12px; }
-
-    body.login-screen input.dial-input {
-        display: block !important; width: 100% !important;
-        padding: 16px 20px !important;
-        background: rgba(3, 7, 18, 0.85) !important;
-        border: 1px solid rgba(59,130,246,0.30) !important;
-        border-radius: 12px !important;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif !important;
-        font-size: 15px !important; font-weight: 500 !important;
-        color: #ffffff !important; letter-spacing: 0.3px !important;
-        outline: none !important; transition: all .25s ease !important;
-    }
-    body.login-screen input.dial-input:focus {
-        border-color: #3b82f6 !important;
-        background: rgba(3, 7, 18, 0.95) !important;
-        box-shadow: 0 0 0 4px rgba(59,130,246,0.15) !important;
-    }
-    body.login-screen input.dial-input.input-error {
-        border-color: rgba(239,68,68,0.60) !important;
-        box-shadow: 0 0 0 4px rgba(239,68,68,0.10) !important;
-    }
-    body.login-screen input.dial-input::placeholder { color: #3a4a6e; font-weight: 400; font-size: 14px; }
-
-    body.login-screen input.dial-btn {
-        display: block !important; width: 100% !important;
-        padding: 17px 24px !important;
-        background: #2563eb !important; border: none !important;
-        border-radius: 12px !important;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif !important;
-        font-size: 14px !important; font-weight: 700 !important;
-        letter-spacing: 3px !important; text-transform: uppercase !important;
-        color: #ffffff !important; cursor: pointer !important;
-        transition: all .25s ease !important; margin-top: 10px !important;
-    }
-    body.login-screen input.dial-btn:hover {
-        background: #1d4ed8 !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 12px 32px rgba(37,99,235,0.45) !important;
-    }
-    body.login-screen input.dial-btn:active { transform: translateY(0) !important; }
-    body.login-screen input.dial-btn:disabled {
-        background: #1a2a4a !important; color: #3a4a6e !important;
-        cursor: not-allowed !important; transform: none !important;
-        box-shadow: none !important; opacity: 0.5 !important;
-    }
-
-    .sec-row {
-        display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; text-align: center;
-        margin-top: 22px; flex-shrink: 0;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif;
-        font-size: 11px; font-weight: 500; color: #ffffff; letter-spacing: 0.5px;
-    }
-    .sec-row i { color: #22c55e; font-size: 12px; }
-
-    .modern-loader { padding: 50px 60px; }
-    .spinner-wrap { position: relative; width: 70px; height: 70px; margin: 0 auto 20px; }
-    .spin-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(59,130,246,0.15); }
-    .spin-ring.ring1 { border-top: 3px solid #3b82f6; animation: spinFast 1s linear infinite; box-shadow: 0 0 15px rgba(59,130,246,0.4); }
-    .spin-ring.ring2 { inset: 6px; border-top: 3px solid #60a5fa; animation: spinSlow 1.6s linear infinite reverse; }
-    @keyframes spinFast { to { transform: rotate(360deg); } }
-    @keyframes spinSlow { to { transform: rotate(-360deg); } }
-
-    .loading-title { font-size: 16px; font-weight: 700; color: #ffffff; letter-spacing: 1px; margin-top: 10px; }
-    .loading-sub { display: block; margin-top: 6px; font-size: 12px; color: #7a8eb0; }
-
-    .page-loader { position: fixed; inset: 0; z-index: 9999; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
-    .page-loader img { width: 180px; max-width: 60vw; }
-    .loader-track { width: 180px; height: 4px; border-radius: 4px; background: #e5e7eb; overflow: hidden; }
-    .loader-fill { width: 40%; height: 100%; border-radius: 4px; background: #2563eb; animation: loaderSlide 1.1s ease-in-out infinite; }
-    @keyframes loaderSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-
-    #LblLoginError { color: #fca5a5; font-weight: 500; margin: 0; }
-
-    .auth-modal {
-        display: none; position: fixed; inset: 0; z-index: 10000;
-        background: rgba(2,4,14,0.90);
-        backdrop-filter: blur(22px);
-        align-items: center; justify-content: center;
-    }
-    .auth-modal-box {
-        background: rgba(4,10,26,0.90);
-        border: 1px solid rgba(59,130,246,0.30);
-        border-radius: 24px; padding: 50px 64px; text-align: center;
-        box-shadow: 0 0 70px rgba(37,99,235,0.22);
-    }
-
-    .hospital-select-wrap { margin-bottom: 16px; flex-shrink: 0; width: 100%; }
-
-    .hospital-label {
-        display: flex; align-items: center; gap: 9px;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif;
-        font-size: 11px; font-weight: 600; letter-spacing: 2px;
-        text-transform: uppercase; color: #ffffff; margin-bottom: 10px;
-    }
-    .hospital-label i { color: #3b82f6; font-size: 12px; }
-
-    .hospital-search { position: relative; margin-bottom: 10px; display: none; }
-    .hospital-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #5d7cb0; font-size: 12px; pointer-events: none; }
-    .hospital-search input {
-        display: block; width: 100%; padding: 11px 14px 11px 36px;
-        background: rgba(3, 7, 18, 0.85); border: 1px solid rgba(59,130,246,0.30);
-        border-radius: 10px; color: #ffffff; font-size: 13px; font-weight: 500;
-        font-family: 'Segoe UI', 'SF Pro Text', sans-serif; outline: none; transition: all .25s ease;
-    }
-    .hospital-search input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-    .hospital-search input::placeholder { color: #3a4a6e; font-weight: 400; }
-
-    .hospital-options {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
-        align-items: stretch;
-    }
-    .hospital-select-wrap.is-many .hospital-options {
-        max-height: 268px; overflow-y: auto; padding: 4px 8px 4px 4px; margin: -4px -8px -4px -4px;
-        scrollbar-width: thin; scrollbar-color: rgba(59,130,246,0.45) transparent;
-    }
-    .hospital-select-wrap.is-many .hospital-options::-webkit-scrollbar { width: 6px; }
-    .hospital-select-wrap.is-many .hospital-options::-webkit-scrollbar-thumb { background: rgba(59,130,246,0.45); border-radius: 6px; }
-
-    .hospital-options.is-single { grid-template-columns: minmax(0, 260px); justify-content: center; }
-    .hospital-options:not(.is-single) .hospital-option:last-child:nth-child(odd):not(.is-hidden) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
-
-    .hospital-option { cursor: pointer; display: block; position: relative; min-width: 0; }
+    .hospital-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: max-content; align-content: start; grid-gap: 12px; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px; scrollbar-width: thin; scrollbar-color: #9DB6C2 transparent; }
+    .hospital-options::-webkit-scrollbar { width: 8px; }
+    .hospital-options::-webkit-scrollbar-thumb { background: #9DB6C2; border-radius: 8px; }
+    .hospital-options.is-single { grid-template-columns: minmax(0, 220px); justify-content: center; align-content: center; }
+    .hospital-option { display: block; position: relative; min-width: 0; cursor: pointer; }
     .hospital-option.is-hidden { display: none; }
-    .hospital-option input[type="radio"],
-    .hospital-option input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+    .hospital-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .hospital-card { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; padding: 8px 8px 10px; background: #fff; border: 2px solid #E1E8ED; border-radius: 14px; text-align: center; }
+    .hospital-card img { display: block; width: 100%; height: 104px; object-fit: cover; border-radius: 9px; background: #E9F0F3; }
+    .hospital-name { max-width: 100%; margin-top: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; word-break: break-word; }
+    .hospital-sub { margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #5F7484; }
+    .hospital-option:hover .hospital-card { border-color: #7FB3C4; }
+    .hospital-option input:focus-visible + .hospital-card { box-shadow: 0 0 0 3px rgba(0,122,154,.45); }
+    .hospital-option input:checked + .hospital-card { border-color: #007A9A; background: #EAF6F9; }
+    .hospital-option input:checked + .hospital-card::after { content: '\2713'; position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 50%; background: #FDB913; font-size: 13px; font-weight: 800; }
+    .hospital-none, .hospital-empty { grid-column: 1 / -1; padding: 20px 12px; text-align: center; font-size: 13px; color: #A5281B; border: 1px dashed #E3B5AF; border-radius: 12px; }
+    .hospital-empty { display: none; margin-top: 8px; color: #5F7484; border-color: #C9D6DE; }
 
-    .hospital-card {
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 9px; padding: 13px 12px;
-        min-height: 170px; height: 100%;
-        background: rgba(3, 7, 18, 0.85);
-        border: 1px solid rgba(59,130,246,0.30);
-        border-radius: 15px;
-        transition: all .25s ease;
-        position: relative;
-    }
-    .hospital-card img {
-        display: block;
-        width: 150px !important; max-width: 100%;
-        height: 85px !important;
-        object-fit: cover !important; object-position: center;
-        border-radius: 10px; padding: 0;
-        filter: drop-shadow(0 0 8px rgba(59,130,246,0.40));
-        transition: transform .25s ease;
-    }
-    .hospital-name { font-family: 'Segoe UI', sans-serif; font-size: 14px; font-weight: 700; color: #e0e8f5; letter-spacing: .8px; text-align: center; margin-top: 3px; max-width: 100%; overflow-wrap: anywhere; }
-    .hospital-sub { font-size: 9px; font-weight: 600; color: #7a8eb0; text-transform: uppercase; letter-spacing: 1.8px; text-align: center; }
+    .form-title { font-size: 26px; font-weight: 800; color: #04475B; letter-spacing: -.3px; }
+    .form-subtitle { margin: 4px 0 18px; font-size: 13px; line-height: 1.55; color: #5F7484; }
+    .error-bar { display: none; align-items: center; gap: 10px; margin-bottom: 14px; padding: 11px 14px; border: 1px solid #F3C6C1; border-left: 4px solid #C0392B; border-radius: 10px; background: #FDF0EF; font-size: 12.5px; }
+    .error-bar.show { display: flex; }
+    .error-bar i { color: #C0392B; }
+    #LblLoginError { font-weight: 700; color: #A5281B; }
+    .field { margin-bottom: 16px; }
+    .field-label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .control { position: relative; }
+    .control > i { position: absolute; left: 15px; top: 50%; margin-top: -7px; font-size: 14px; color: #007A9A; pointer-events: none; }
+    body.login-screen input.dial-input { display: block; width: 100%; height: 48px; padding: 0 46px 0 42px; border: 1px solid #C9D6DE; border-radius: 10px; background: #fff; font-size: 16px; color: #102A36; outline: none; -webkit-appearance: none; appearance: none; }
+    body.login-screen input.dial-input:focus { border-color: #007A9A; box-shadow: 0 0 0 3px rgba(0,122,154,.18); }
+    body.login-screen input.dial-input.input-error { border-color: #C0392B; box-shadow: 0 0 0 3px rgba(192,57,43,.14); }
+    body.login-screen input.dial-input::placeholder { color: #8296A3; font-size: 14px; }
+    input::-ms-reveal { display: none; }
+    .eye { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #5F7484; cursor: pointer; }
+    .eye:hover, .eye:focus-visible { background: #EEF3F6; }
+    body.login-screen input.dial-btn { display: block; width: 100%; height: 50px; margin-top: 4px; border: 0; border-radius: 10px; background: #04475B; color: #fff; font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: .5px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    body.login-screen input.dial-btn:hover { background: #007A9A; }
+    body.login-screen input.dial-btn:focus-visible { outline: 3px solid #FDB913; outline-offset: 2px; }
+    body.login-screen input.dial-btn:disabled { background: #C9D6DE; color: #5F7484; cursor: not-allowed; }
+    .sec-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 18px; font-size: 11.5px; font-weight: 600; color: #5F7484; text-align: center; }
+    .sec-row i { color: #1E9E62; }
 
-    .hospital-option:hover .hospital-card {
-        transform: translateY(-3px);
-        border-color: rgba(59,130,246,0.70);
-        background: rgba(59,130,246,0.10);
-        box-shadow: 0 7px 20px rgba(37,99,235,0.15);
-    }
-    .hospital-option:hover .hospital-card img { transform: scale(1.04); }
-    .hospital-option input:focus-visible + .hospital-card { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.35); }
+    /* ===== Loaders ===== */
+    .page-loader { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #fff; }
+    .loader-name { font-size: 30px; font-weight: 800; letter-spacing: 5px; color: #04475B; }
+    .loader-track { width: 180px; height: 4px; border-radius: 4px; background: #E1E8ED; overflow: hidden; }
+    .loader-fill { width: 40%; height: 100%; background: #04475B; animation: loaderSlide 1.1s ease-in-out infinite; }
+    @keyframes loaderSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    .auth-modal { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10000; align-items: center; justify-content: center; padding: 16px; background: rgba(2,28,38,.72); }
+    .auth-modal-box { padding: 34px 54px; border-radius: 18px; background: #fff; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    .spinner { width: 54px; height: 54px; margin: 0 auto 16px; border: 4px solid #E1E8ED; border-top-color: #007A9A; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-title { font-size: 15px; font-weight: 800; color: #04475B; }
+    .loading-sub { display: block; margin-top: 4px; font-size: 12px; color: #5F7484; }
 
-    .hospital-option input:checked + .hospital-card {
-        border: 1.5px solid #3b82f6;
-        background: rgba(59,130,246,0.18);
-        box-shadow: 0 0 0 3px rgba(59,130,246,0.15), 0 8px 22px rgba(37,99,235,0.25);
+    /* ===== Screen sizes ===== */
+    @media (max-width: 980px) {
+        .shell { padding: 24px 16px 14px; }
+        .stage { flex-direction: column; justify-content: center; gap: 22px; }
+        .intro { flex: 0 0 auto; width: 100%; max-width: 440px; text-align: center; }
+        .wordmark { justify-content: center; margin-bottom: 14px; }
+        .intro h1 { font-size: 26px; }
+        .intro h1 em { display: inline; }
+        .intro p, .feat-list { display: none; }
+        .login-card { flex: 0 0 auto; width: 100%; max-width: 440px; }
+        .footer { text-align: center; }
     }
-    .hospital-option input:checked + .hospital-card img { filter: drop-shadow(0 0 9px rgba(59,130,246,0.55)); }
-    .hospital-option input:checked + .hospital-card .hospital-name { color: #93c5fd; }
-    .hospital-option input:checked + .hospital-card::after {
-        content: '\f00c';
-        font-family: 'Font Awesome 5 Free'; font-weight: 900;
-        position: absolute; top: 9px; right: 10px;
-        width: 25px; height: 25px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 11px; color: #ffffff;
-        background: #3b82f6; border-radius: 50%;
-        box-shadow: 0 3px 10px rgba(37,99,235,0.35);
-    }
-
-    .hospital-none, .hospital-empty { grid-column: 1 / -1; padding: 22px 12px; text-align: center; font-size: 13px; color: #fca5a5; background: rgba(3,7,18,0.6); border: 1px dashed rgba(248,113,113,0.35); border-radius: 12px; }
-    .hospital-empty { display: none; color: #8a9ec0; border-color: rgba(59,130,246,0.30); margin-top: 4px; }
-
-    @media (max-width:960px) {
-        .panel-left { flex: 0 0 340px; padding: 44px 28px; }
-        .panel-right { padding: 40px 36px; }
-        .form-title { font-size: 30px; }
-    }
-
-    @media (max-width:700px) {
-        html, body { overflow: auto; }
-        .panel-left { display: none; }
-        .panel-right { padding: 36px 22px; overflow: visible; }
-        body.login-screen { overflow: auto; }
-        .page-wrapper { align-items: flex-start; min-height: 100vh; padding: 20px 12px; }
-        .card-shell { height: auto; max-height: none; min-height: 0; }
-        .form-title { font-size: 28px; }
-    }
-
     @media (max-width: 480px) {
-        .hospital-options { gap: 10px; }
-        .hospital-card { min-height: 150px; padding: 11px 8px; gap: 8px; }
-        .hospital-card img { width: 125px !important; height: 72px !important; }
-        .hospital-name { font-size: 12px; }
-        .hospital-sub { font-size: 8px; }
+        .shell { padding: 18px 10px 12px; }
+        .wordmark b { font-size: 24px; }
+        .wordmark span { font-size: 9.5px; }
+        .intro h1 { font-size: 21px; }
+        .signin-pane { padding: 24px 18px 20px; }
+        .picker { padding: 8px; }
+        .picker-box { padding: 14px 10px; }
+        .hospital-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .hospital-card img { height: 80px; }
     }
-
-    @media (max-height: 720px) and (min-width: 701px) {
-        .panel-left { padding: 36px 36px; }
-        .panel-desc { margin-bottom: 18px; }
-        .feat-item { padding: 9px 14px; }
-        .form-title { font-size: 32px; }
+    @media (min-width: 981px) and (max-height: 720px) {
+        .shell { padding-top: 14px; padding-bottom: 10px; }
+        .wordmark { margin-bottom: 20px; }
+        .intro h1 { font-size: 36px; }
+        .feat-list { margin-top: 22px; gap: 14px 24px; }
+        .signin-pane { padding: 18px 32px 14px; }
+        .form-subtitle { margin-bottom: 12px; }
+        .hospital-select-wrap { margin-bottom: 12px; }
+        .field { margin-bottom: 10px; }
+        body.login-screen input.dial-input { height: 42px; }
+        .eye { width: 34px; height: 34px; }
+        body.login-screen input.dial-btn { height: 44px; }
+        .sec-row { margin-top: 10px; }
+        .footer { margin-top: 8px; }
     }
 </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="js/jquery-3.6.4.min.js"></script>
     <script language="javascript" type="text/javascript">
@@ -426,7 +225,65 @@
         window.onpageshow = function (evt) { if (evt.persisted) disableBack(); };
 
         $(document).ready(function () {
-            $('#pageLoader').fadeOut(200);
+            // The loader stays until the hospital list has arrived, so the page does not jump
+            function showPage() {
+                $('#pageLoader').fadeOut(200);
+                showChosenHospital();
+            }
+            $(document).one('ajaxStop', showPage);
+            setTimeout(showPage, 6000);
+
+            function showChosenHospital() {
+                var $all = $('#hospitalList input[name="hospital"]');
+                var $card = $all.filter(':checked').closest('.hospital-option');
+                $('#openPicker').toggle($card.length > 0).prop('disabled', $all.length < 2);
+                $('#noHospital').toggle($card.length === 0);
+                $('#chosenName').text($card.find('.hospital-name').text());
+                if ($card.length) $('#chosenLogo').attr('src', $card.find('img').attr('src'));
+            }
+            $('#hospitalList').on('change', 'input[name="hospital"]', showChosenHospital);
+
+            function openPicker() {
+                $('#hospitalSearch').val('').trigger('input');
+                $('#hospitalPicker').addClass('open');
+                var $focus = $('#hospitalSearch:visible');
+                ($focus.length ? $focus : $('#hospitalList input:checked')).focus();
+            }
+            function closePicker(next) {
+                $('#hospitalPicker').removeClass('open');
+                $(next).focus();
+            }
+            $('#openPicker').on('click', openPicker);
+            $('#closePicker').on('click', function () { closePicker('#openPicker'); });
+            $('#hospitalPicker').on('click', function (e) {
+                if (e.target === this) closePicker('#openPicker');
+            });
+            // a mouse or touch pick closes the window; arrow keys only move the selection
+            $('#hospitalList').on('click', '.hospital-card', function () {
+                var radio = $(this).prev('input').prop('checked', true).trigger('change');
+                selectedHospital = radio.val();
+                closePicker('#userid');
+            });
+            $('#hospitalPicker').on('keydown', function (e) {
+                if (e.key === 'Escape') closePicker('#openPicker');
+                if ((e.key === 'Enter' || e.key === ' ') && $(e.target).is('input[type="radio"]')) {
+                    e.preventDefault();
+                    closePicker('#userid');
+                }
+                if (e.key === 'Tab') {
+                    var $items = $(this).find('button, input[type="search"], input:checked').filter(':visible, :checked');
+                    var last = $items.length - 1, at = $items.index(e.target);
+                    if (e.shiftKey && at <= 0) { e.preventDefault(); $items.eq(last).focus(); }
+                    else if (!e.shiftKey && at === last) { e.preventDefault(); $items.eq(0).focus(); }
+                }
+            });
+
+            $('#togglePassword').on('click', function () {
+                var hidden = $('#password').attr('type') === 'password';
+                $('#password').attr('type', hidden ? 'text' : 'password');
+                $(this).attr('aria-label', hidden ? 'Hide password' : 'Show password')
+                    .find('i').toggleClass('fa-eye', !hidden).toggleClass('fa-eye-slash', hidden);
+            });
 
             var protocol = location.protocol.replace(":", "");
             if ((typeof ConProtocol === "undefined") || (ConProtocol !== protocol)) {
@@ -440,138 +297,106 @@
 
 <body class="login-screen" ondragstart="return false;" ondrop="return false;">
 
-    <div class="orb orb-a"></div>
-    <div class="orb orb-b"></div>
-    <div class="orb orb-c"></div>
-
     <div id="pageLoader" class="page-loader">
-        <img src="images/Traczo.svg" alt="DIAL 50">
+        <span class="loader-name">DIAL 50</span>
         <div class="loader-track">
             <div class="loader-fill"></div>
         </div>
     </div>
 
-    <div class="page-wrapper">
-        <div class="card-shell">
+    <div class="shell">
 
-            <div class="panel-left">
-                <div class="ring ring-1"></div>
-                <div class="ring ring-2"></div>
+        <main class="stage">
+            <section class="intro">
+                <div class="wordmark">
+                    <b>DIAL <em>50</em></b>
+                    <span>AI Healthcare<br>System</span>
+                </div>
+                <h1>Intelligent care, <em>precisely delivered.</em></h1>
+                <p>A unified clinical intelligence platform engineered for modern healthcare operations across the globe.</p>
+                <ul class="feat-list">
+                    <li>Neural Task Allocation<span>AI-driven workflow distribution</span></li>
+                    <li>Predictive Analytics<span>Real-time clinical decision support</span></li>
+                    <li>Encrypted Infrastructure<span>End-to-end data protection</span></li>
+                    <li>AI Decision Engine<span>Adaptive intelligence at the core</span></li>
+                </ul>
+            </section>
 
-                <div class="logo-wrap">
-                    <img src="images/login-img.png" alt="DIAL 50 Logo">
-                    <div class="brand">
-                        <div>
-                            <div class="brand-title">DIAL 50</div>
-                            <span class="brand-sub">AI Healthcare System</span>
+            <div class="login-card">
+                <div class="signin-pane">
+                    <h2 class="form-title">Welcome back</h2>
+                    <p class="form-subtitle">Sign in with your username and password.</p>
+
+                    <div class="hospital-select-wrap" id="hospitalWrap" style="display: none;">
+                        <button type="button" class="chosen" id="openPicker" aria-haspopup="dialog">
+                            <img id="chosenLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">
+                            <span>Signing in to<strong id="chosenName"></strong></span>
+                            <span class="change">Change</span>
+                        </button>
+                        <div class="no-hospital" id="noHospital" style="display: none;">No hospitals configured.</div>
+
+                        <div class="picker" id="hospitalPicker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+                            <div class="picker-box">
+                                <div class="picker-head">
+                                    <h2 id="pickerTitle">Select your hospital</h2>
+                                    <button type="button" class="picker-close" id="closePicker" aria-label="Close">&times;</button>
+                                </div>
+                                <div class="hospital-search" id="hospitalSearchWrap">
+                                    <i class="fas fa-search"></i>
+                                    <input type="search" id="hospitalSearch" placeholder="Search hospital" autocomplete="off" spellcheck="false" aria-label="Search hospital">
+                                </div>
+                                <div class="hospital-options" id="hospitalList">
+                                </div>
+                                <div class="hospital-empty" id="hospitalEmpty">No hospital matches your search.</div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="left-body">
-                    <h2 class="panel-headline">Intelligent care,<br>
-                        <em>precisely delivered.</em></h2>
-                    <p class="panel-desc">A unified clinical intelligence platform engineered for modern healthcare operations across the globe.</p>
 
-                    <ul class="feat-list">
-                        <li class="feat-item">
-                            <div class="feat-icon"><i class="fas fa-microchip"></i></div>
-                            <div class="feat-copy">
-                                <strong>Neural Task Allocation</strong>
-                                <span>AI-driven workflow distribution</span>
-                            </div>
-                        </li>
-                        <li class="feat-item">
-                            <div class="feat-icon"><i class="fas fa-chart-line"></i></div>
-                            <div class="feat-copy">
-                                <strong>Predictive Analytics</strong>
-                                <span>Real-time clinical decision support</span>
-                            </div>
-                        </li>
-                        <li class="feat-item">
-                            <div class="feat-icon"><i class="fas fa-shield-alt"></i></div>
-                            <div class="feat-copy">
-                                <strong>Encrypted Infrastructure</strong>
-                                <span>End-to-end data protection</span>
-                            </div>
-                        </li>
-                        <li class="feat-item">
-                            <div class="feat-icon"><i class="fas fa-brain"></i></div>
-                            <div class="feat-copy">
-                                <strong>AI Decision Engine</strong>
-                                <span>Adaptive intelligence at the core</span>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="left-foot">ICEGEN &copy; 2026 &nbsp;&middot;&nbsp; v5.0 AI Core</div>
-            </div>
-
-            <div class="panel-right">
-
-                <div class="eyebrow">Authenticated Access</div>
-                <h1 class="form-title">Sign In to<br>
-                    Your Account</h1>
-                <p class="form-subtitle">Enter your credentials to access the DIAL 50 clinical platform.</p>
-
-                <div class="hospital-select-wrap" id="hospitalWrap" style="display: none;">
-                    <label class="hospital-label">
-                        <i class="fas fa-hospital"></i> Select Hospital
-                    </label>
-
-                    <div class="hospital-search" id="hospitalSearchWrap">
-                        <i class="fas fa-search"></i>
-                        <input type="search" id="hospitalSearch" placeholder="Search hospital" autocomplete="off" spellcheck="false">
+                    <div id="errorBar" class="error-bar" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="errorMsg">
+                            <label id="LblLoginError">Incorrect username or password. Please try again.</label></span>
                     </div>
 
-                    <div class="hospital-options" id="hospitalList">
+                    <form id="formLogin" novalidate>
+                        <div class="field">
+                            <label class="field-label" for="userid">Username</label>
+                            <div class="control">
+                                <i class="fas fa-user"></i>
+                                <input id="userid" class="dial-input" type="text"
+                                    placeholder="Enter your username"
+                                    autocomplete="username" autocapitalize="none" spellcheck="false">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label class="field-label" for="password">Password</label>
+                            <div class="control">
+                                <i class="fas fa-lock"></i>
+                                <input id="password" class="dial-input" type="password"
+                                    placeholder="Enter your password"
+                                    autocomplete="current-password">
+                                <button type="button" class="eye" id="togglePassword" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </div>
+
+                        <input id="authBtn" type="submit" class="dial-btn" value="Sign In">
+                    </form>
+
+                    <div class="sec-row">
+                        <i class="fas fa-lock"></i>
+                        256-bit encrypted &nbsp;&middot;&nbsp; Secure session &nbsp;&middot;&nbsp; Compliance-ready
                     </div>
-                    <div class="hospital-empty" id="hospitalEmpty">No hospital matches your search.</div>
-                </div>
-
-                <div id="errorBar" class="error-bar" role="alert">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <span id="errorMsg">
-                        <label id="LblLoginError">Incorrect username or password. Please try again.</label></span>
-                </div>
-
-                <form id="formLogin" novalidate>
-                    <div class="field">
-                        <label class="field-label" for="userid">
-                            <i class="fas fa-id-badge"></i>User Identifier
-                        </label>
-                        <input id="userid" class="dial-input" type="text"
-                            placeholder="Enter your user identifier"
-                            autocomplete="username" spellcheck="false">
-                    </div>
-
-                    <div class="field">
-                        <label class="field-label" for="password">
-                            <i class="fas fa-lock"></i>Access Key
-                        </label>
-                        <input id="password" class="dial-input" type="password"
-                            placeholder="Enter your access key"
-                            autocomplete="current-password">
-                    </div>
-
-                    <input id="authBtn" type="submit" class="dial-btn" value="AUTHENTICATE">
-                </form>
-
-                <div class="sec-row">
-                    <i class="fas fa-lock"></i>
-                    256-bit encrypted &nbsp;&middot;&nbsp; Secure session &nbsp;&middot;&nbsp; Compliance-ready
                 </div>
             </div>
+        </main>
 
-        </div>
+        <footer class="footer">ICEGEN &copy; 2026 &nbsp;&middot;&nbsp; v1.0 AI Core</footer>
     </div>
 
     <div id="ModalLoading" class="auth-modal" role="dialog" style="display: none;">
-        <div class="auth-modal-box modern-loader">
-            <div class="spinner-wrap">
-                <div class="spin-ring ring1"></div>
-                <div class="spin-ring ring2"></div>
-            </div>
+        <div class="auth-modal-box">
+            <div class="spinner"></div>
             <p class="loading-title">Authenticating...</p>
             <span class="loading-sub">Securing your session</span>
         </div>

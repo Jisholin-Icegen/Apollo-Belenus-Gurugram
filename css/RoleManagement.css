@@ -809,7 +809,6 @@
     .modal-close-btn:hover {
         color: #0f172a;
         background: #f0f3f8;
-        transform: rotate(90deg);
     }
 
 .modal-body {
@@ -1933,7 +1932,7 @@
     width: 30%;
     min-width: 160px;
     font-weight: 600;
-    color: #0b1b33;
+ 
     letter-spacing: 0.4px;
 }
 

@@ -3,6 +3,7 @@
     background: #f5f7fb !important;
     min-height: 100vh !important;
     position: relative;
+    overflow: visible !important;
 }
 
 .um-top-chip-wrap {
@@ -206,9 +207,18 @@
     }
 }
 
+/*.user-management-page .notification-wrapper {
+    position: relative;
+}*/
+
 .user-management-page .notification-wrapper {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    --notif-top: 36px; 
+    --notif-right: 0px; 
 }
+
 
 .user-management-page .notification-bell {
     position: relative;
@@ -260,9 +270,9 @@
     }
 
 .user-management-page .notification-dropdown {
-    position: absolute;
-    right: 0;
-    top: 46px;
+    position: absolute !important;
+    right: 0 !important;
+    top: -55px !important;
     width: 380px;
     max-height: 460px;
     background: #fff;
@@ -270,12 +280,12 @@
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
     border: 1px solid rgba(0, 0, 0, 0.06);
     overflow: hidden;
-    z-index: 1000;
+    z-index: 3500 !important;
     display: none;
 }
 
     .user-management-page .notification-dropdown.show {
-        display: block;
+        display: block !important;
     }
 
 .user-management-page .notification-header {
@@ -1378,7 +1388,8 @@ select.form-input {
 
         .user-management-page .notification-dropdown {
             width: 320px;
-            right: -40px;
+            right: var(--notif-right, -40px);
+            top: var(--notif-top, 36px);
         }
 }
 

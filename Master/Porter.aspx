@@ -948,7 +948,7 @@
                 text-align: left;
                 vertical-align: middle !important;
                 overflow: hidden;
-                overflow-wrap: anywhere;
+                overflow-wrap: break-word;
                 background: #fff;
             }
 
@@ -1221,6 +1221,12 @@
         #mainRightPanel #TextSearchLocation { width: 100%; height: 36px; padding: 0 44px 0 10px; border: 1px solid #C9D6DE; border-radius: 8px; font-size: 12.5px; }
         #mainRightPanel .dept-search .search-submit { position: absolute; top: 0; right: 0; transform: none; width: 36px; height: 36px; border: 0; border-radius: 0 8px 8px 0; cursor: pointer; background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 15px no-repeat; }
         #mainRightPanel .dept-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        /* small screens / zoomed browsers: keep the columns readable and scroll sideways.
+           Without this the CATEGORIES column shrinks to nothing and each row grows thousands of pixels tall. */
+        #mainRightPanel .RadGrid .rgHeaderDiv table.rgMasterTable,
+        #mainRightPanel .RadGrid .rgDataDiv table.rgMasterTable { min-width: 1520px; }
+        #mainRightPanel .RadGrid .rgDataDiv { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+
         #watchTutorial {
             display: inline-flex;
             align-items: center;
@@ -1520,6 +1526,7 @@
                                             </telerik:GridBoundColumn>
 
                                             <telerik:GridBoundColumn HeaderText="CATEGORIES" DataField="CATEGORY_NAMES" UniqueName="CATEGORY_NAMES">
+                                                <HeaderStyle Width="300px" />
                                             </telerik:GridBoundColumn>
 
                                             <telerik:GridBoundColumn HeaderText="FLOORS" DataField="FLOOR_NAMES" UniqueName="FLOOR_NAMES">
@@ -1982,6 +1989,15 @@
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script src="../js/jquery.sumoselect.min.js"></script>
         <script src="../js/style.js"></script>
+        <script type="text/javascript">
+            // keeps the header in line with the rows when the grid is scrolled sideways
+            document.addEventListener('scroll', function (e) {
+                var data = e.target;
+                if (!data.classList || !data.classList.contains('rgDataDiv')) return;
+                var header = data.parentNode.querySelector('.rgHeaderDiv');
+                if (header) header.scrollLeft = data.scrollLeft;
+            }, true);
+        </script>
         <script type="text/javascript">
             function handleTraczoLogout(e) {
                 if (e) {

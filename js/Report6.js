@@ -189,6 +189,7 @@ function selectReport(Opt, PageFrom) {
 
                 setDateDW('CURRENT');
                 loadAllEscalationReports();
+                alreadyLoaded = true;
             }
 
             else if (Opt == "Report0") {
@@ -638,11 +639,11 @@ function bindEscalationChartToContainer(msg, containerId, xAxis, yAxis, chartTit
             showValues: "1",
             placeValuesInside: "0",
             valuePosition: "ABOVE",
-            valuePadding: "10",
+            valuePadding: "6",
+            canvasTopPadding: "20",
             valueFontColor: "#0F172A",
             valueFontSize: "11",
             valueFontBold: "1",
-            showZeroValue: "0",
             showSum: "0",
             showCanvasBorder: "0",
             showAxisLines: "1",
@@ -1155,11 +1156,101 @@ function FusionRender(Type, RenderAt, width, xAxis, yAxis, msg) {
     });
 }
 
+//function SValidate(FromDocReady, Sfrom, Sto) {
+//    var from = (FromDocReady) ? Sfrom + "T00:00" : convertDate(Sfrom.value + "T00:00"),
+//        to = (FromDocReady) ? Sto + "T23:59" : convertDate(Sto.value + "T23:59"),
+//        HayWoodQuery = getHaywoodQuery();
+//    var FromDate = new Date(from), ToDate = new Date(to);
+
+//    var userId = sessionStorage.getItem('ID') || 0;
+//    var locationIds = getSumoSelectValues('#search_NurseLocation');
+//    var departmentIds = getSumoSelectValues('#search_Department');
+
+//    var locationIdParam = "", departmentIdParam = "";
+
+//    if (locationIds.length > 0) {
+//        locationIds = locationIds.filter(function (id) {
+//            return id !== "All" && id !== "0";
+//        });
+//        if (locationIds.length > 0) {
+//            locationIdParam = locationIds.join(',');
+//        }
+//    }
+
+//    if (departmentIds.length > 0) {
+//        departmentIds = departmentIds.filter(function (id) {
+//            return id !== "All" && id !== "0";
+//        });
+//        if (departmentIds.length > 0) {
+//            departmentIdParam = departmentIds.join(',');
+//        }
+//    }
+
+//      var reportType = "";
+//        if (InnerOption == 'Option1') {
+//            reportType = "DATEWISE";
+//        } else if (InnerOption == 'Option2') {
+//            reportType = "HOURLYASSIGNWAIT";
+//        } else if (InnerOption == 'Option3') {
+//            reportType = "HOURLYPROGRESSWAIT";
+//        } else {
+//            reportType = "DATEWISE";
+//        }
+
+//    var chartType = $('#ChartType').val();
+//    if (!chartType || chartType === '') {
+//        $('#ChartType').val('column2d');
+//    }
+
+//    var apiUrl = ReportUrl + "PROCESS=" + encodeURIComponent(Encrypt("REPORT")) +
+//        "&From=" + encodeURIComponent(Encrypt(from)) +
+//        "&To=" + encodeURIComponent(Encrypt(to)) +
+//        "&HospitalLoc=" + encodeURIComponent(Encrypt(HayWoodQuery)) +
+//        "&SERVICEID=" + encodeURIComponent(Encrypt(ServiceCode)) +
+//        "&Type=" + encodeURIComponent(Encrypt(reportType)) +
+//        "&PorterId=" + encodeURIComponent(Encrypt("")) +
+//        "&Search=" + encodeURIComponent(Encrypt("")) +
+//        "&UserId=" + encodeURIComponent(Encrypt(userId)) +
+//        "&LocationId=" + encodeURIComponent(Encrypt(locationIdParam)) +
+//        "&DepartmentId=" + encodeURIComponent(Encrypt(departmentIdParam));
+
+
+//    var xAxis = 'REQUEST STATUS';
+//    var yAxis = 'NO. OF REQUESTS';
+
+//    if (FromDocReady) {
+//        ShowModalPopUp('ModalLoading');
+//        GetChartData(apiUrl, xAxis, yAxis);
+//    }
+//    else if (Sfrom.value.length == 0) {
+//        Sfrom.focus();
+//    } else if (Sto.value.length == 0) {
+//        Sto.focus();
+//    } else if (FromDate > ToDate) {
+//        Sto.focus();
+//    } else {
+//        $('.loaderElement').css("display", "inline-block");
+//        GetChartData(apiUrl, xAxis, yAxis);
+//        return false;
+//    }
+//}
+
 function SValidate(FromDocReady, Sfrom, Sto) {
-    var from = (FromDocReady) ? Sfrom + "T00:00" : convertDate(Sfrom.value + "T00:00"),
-        to = (FromDocReady) ? Sto + "T23:59" : convertDate(Sto.value + "T23:59"),
-        HayWoodQuery = getHaywoodQuery();
-    var FromDate = new Date(from), ToDate = new Date(to);
+    var from = (FromDocReady)
+        ? Sfrom + " 00:00:00"
+        : convertDate(Sfrom.value + "T00:00").replace("T", " "),
+        to = (FromDocReady)
+            ? Sto + " 23:59:59"
+            : convertDate(Sto.value + "T23:59").replace("T", " ");
+
+    if (!FromDocReady) {
+        if (from && from.length === 16) from += ":00";
+        if (to && to.length === 16) to += ":59";
+    }
+
+    var HayWoodQuery = getHaywoodQuery();
+    var FromDate = new Date(from.replace(" ", "T")),
+        ToDate = new Date(to.replace(" ", "T"));
 
     var userId = sessionStorage.getItem('ID') || 0;
     var locationIds = getSumoSelectValues('#search_NurseLocation');
@@ -1185,22 +1276,23 @@ function SValidate(FromDocReady, Sfrom, Sto) {
         }
     }
 
-      var reportType = "";
-        if (InnerOption == 'Option1') {
-            reportType = "DATEWISE";
-        } else if (InnerOption == 'Option2') {
-            reportType = "HOURLYASSIGNWAIT";
-        } else if (InnerOption == 'Option3') {
-            reportType = "HOURLYPROGRESSWAIT";
-        } else {
-            reportType = "DATEWISE";
-        }
+    var reportType = "";
+    if (InnerOption == 'Option1') {
+        reportType = "DATEWISE";
+    } else if (InnerOption == 'Option2') {
+        reportType = "HOURLYASSIGNWAIT";
+    } else if (InnerOption == 'Option3') {
+        reportType = "HOURLYPROGRESSWAIT";
+    } else {
+        reportType = "DATEWISE";
+    }
 
     var chartType = $('#ChartType').val();
     if (!chartType || chartType === '') {
         $('#ChartType').val('column2d');
+        chartType = 'column2d';
     }
-    
+
     var apiUrl = ReportUrl + "PROCESS=" + encodeURIComponent(Encrypt("REPORT")) +
         "&From=" + encodeURIComponent(Encrypt(from)) +
         "&To=" + encodeURIComponent(Encrypt(to)) +
@@ -1212,7 +1304,6 @@ function SValidate(FromDocReady, Sfrom, Sto) {
         "&UserId=" + encodeURIComponent(Encrypt(userId)) +
         "&LocationId=" + encodeURIComponent(Encrypt(locationIdParam)) +
         "&DepartmentId=" + encodeURIComponent(Encrypt(departmentIdParam));
-
 
     var xAxis = 'REQUEST STATUS';
     var yAxis = 'NO. OF REQUESTS';
@@ -1233,6 +1324,7 @@ function SValidate(FromDocReady, Sfrom, Sto) {
         return false;
     }
 }
+
 
 function convertDate(inputFormat) {
     function pad(s) { return (s < 10) ? '0' + s : s; }

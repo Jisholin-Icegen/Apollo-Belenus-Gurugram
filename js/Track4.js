@@ -151,6 +151,17 @@ function AskConfirm(title, text, cb) {
     ShowModalPopUp('ModalConfirm');
 }
 
+function extractApiReason(arr, fallback) {
+    if ($.isArray(arr) && arr.length && arr[0] && typeof arr[0] === 'object') {
+        var row = arr[0];
+        var raw = row.MESSAGE || row.MSG || row.REASON || row.ERROR || row.ErrorMessage || row.Detail || '';
+        if ($.trim(String(raw))) return $.trim(String(raw));
+        var res = $.trim(String(row.RESULT == null ? '' : row.RESULT));
+        if (res && !/^(FALSE|0|FAIL|FAILED|ERROR)$/i.test(res)) return res;
+    }
+    return fallback;
+}
+
 function callApi(query, onDone) {
     setBusy(true);
     $.ajax({
@@ -161,12 +172,15 @@ function callApi(query, onDone) {
         timeout: 20000
     }).done(function (d) {
         onDone(isOk(d), toArray(d));
-    }).fail(function () {
-        toast('Request failed. Please try again.', 'error');
+    }).fail(function (xhr) {
+        var txt = (xhr && xhr.responseText) ? $.trim(String(xhr.responseText)) : '';
+        var msg = (txt && txt.indexOf('<') === -1) ? txt.slice(0, 160) : 'Request failed. Please try again.';
+        toast(msg, 'error');
     }).always(function () {
         setBusy(false);
     });
 }
+
 
 function refresh() {
     if (TrackState.busy) { TrackState.again = true; return; }
@@ -395,8 +409,13 @@ function DataBound(sender, args) {
             setCell(item, 'BATTERYLEVEL', '<div class="tz-batt"><span class="tz-batt-bar"><i class="' + lvl + '" style="width:' + bt + '%"></i></span><em>' + bt + '%</em></div>');
         }
 
-        setCell(item, 'BREAK', switchBtn('break', isBreak, false, isBreak ? 'End break' : 'Start break', row));
-        setCell(item, 'ISUNAVAILABLE', switchBtn('unavailable', isUnavail, false, isUnavail ? 'Mark available' : 'Mark not available', row));
+        var inTask = (kind === 'active' || Number(row.rid) > 0);
+        var breakDisabled = inTask && !isBreak;
+        var unavailDisabled = inTask && !isUnavail;
+        var breakTitle = breakDisabled ? 'Porter is currently in a task' : (isBreak ? 'End break' : 'Start break');
+        var unavailTitle = unavailDisabled ? 'Porter is currently in a task' : (isUnavail ? 'Mark available' : 'Mark not available');
+        setCell(item, 'BREAK', switchBtn('break', isBreak, breakDisabled, breakTitle, row));
+        setCell(item, 'ISUNAVAILABLE', switchBtn('unavailable', isUnavail, unavailDisabled, unavailTitle, row));
 
         if (row.etime === 'ON-HOLD') {
             setCell(item, 'ENDTIME', '<span class="tz-pill">ON-HOLD</span>');
@@ -477,12 +496,19 @@ function handleAction(act, r, $el) {
             break;
         case 'break':
             if (!r.pid) return;
+            if (Number(r.rid) > 0 && !truthy($el && $el.attr('aria-pressed'))) {
+                toast('Porter is currently in a task (Request #' + r.rid + '). Cannot set break.', 'error');
+                return;
+            }
             TrackState.inFlight[lockKey] = true;
             if ($el && $el.length) $el.prop('disabled', true);
-            callApi('Process=BREAK&PORTERID=' + enc(r.pid), function (ok) {
+            callApi('Process=BREAK&PORTERID=' + enc(r.pid), function (ok, arr) {
                 delete TrackState.inFlight[lockKey];
                 if (!ok) {
-                    toast('NO MORE BREAKS FOR THIS PORTER.', 'error');
+                    var fallback = Number(r.rid) > 0
+                        ? 'Porter is currently in a task (Request #' + r.rid + '). Cannot set break.'
+                        : 'NO MORE BREAKS FOR THIS PORTER.';
+                    toast(extractApiReason(arr, fallback), 'error');
                 } else {
                     optimisticToggle('break', r.pid);
                 }
@@ -491,12 +517,19 @@ function handleAction(act, r, $el) {
             break;
         case 'unavailable':
             if (!r.pid) return;
+            if (Number(r.rid) > 0 && !truthy($el && $el.attr('aria-pressed'))) {
+                toast('Porter is currently in a task (Request #' + r.rid + '). Cannot mark unavailable.', 'error');
+                return;
+            }
             TrackState.inFlight[lockKey] = true;
             if ($el && $el.length) $el.prop('disabled', true);
-            callApi('Process=UNAVAILABLE&PORTERID=' + enc(r.pid), function (ok) {
+            callApi('Process=UNAVAILABLE&PORTERID=' + enc(r.pid), function (ok, arr) {
                 delete TrackState.inFlight[lockKey];
                 if (!ok) {
-                    toast('Status could not be changed', 'error');
+                    var fallback = Number(r.rid) > 0
+                        ? 'Porter is currently in a task (Request #' + r.rid + '). Cannot mark unavailable.'
+                        : 'Status could not be changed';
+                    toast(extractApiReason(arr, fallback), 'error');
                 } else {
                     optimisticToggle('unavailable', r.pid);
                 }
